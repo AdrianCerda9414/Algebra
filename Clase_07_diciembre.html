@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra · Unidad 1 · En vivo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+  .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
+  .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+  .tabs button.on{background:var(--verde)}
+  .vista{display:none;padding:1rem;max-width:980px;margin:0 auto}
+  .vista.on{display:block}
+  body.alumno .docente-only{display:none!important}
+  body:not(.alumno) .alumno-only{display:none!important}
+  body.alumno #slides{display:none}
+
+  /* Diapositivas */
+  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+         background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
+  .slide.on{display:flex}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
+  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
+  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide ul,.slide ol{margin-left:1.4rem}
+  .centro{text-align:center}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .qr-box canvas,.qr-box img{display:block;margin:auto}
+
+  /* Controles */
+  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  button.b:hover{filter:brightness(1.15)}
+  .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
+  .btn:hover:not(:disabled){filter:brightness(1.12)}
+  .btn:disabled{opacity:.4;cursor:default}
+  select{padding:.6rem;border-radius:12px;font-size:1rem;max-width:100%;width:min(640px,100%)}
+  input{width:100%;padding:.8rem 1rem;border-radius:12px;border:none;font-size:1.05rem;margin:.3rem 0}
+
+  /* Barras de resultados */
+  .barra-fila{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr 60px;gap:.8rem;align-items:center;margin:.5rem 0;font-size:1.05rem}
+  .pista{background:rgba(255,255,255,.1);border-radius:999px;height:30px;overflow:hidden;border:1px solid var(--borde)}
+  .relleno{height:100%;width:0;transition:width .5s ease;border-radius:999px;background:var(--verde-claro)}
+  .conteo{font-weight:800;color:var(--amarillo);text-align:right}
+  .ok-fila .relleno{background:var(--ok)}
+  .ok-fila{color:var(--verde-claro)}
+
+  /* Alumno: opciones */
+  .ops{display:grid;gap:.6rem;margin-top:.6rem}
+  .op{text-align:left;padding:.75rem 1rem;border-radius:14px;border:2px solid var(--borde);background:rgba(255,255,255,.06);color:#fff;font-size:1.05rem;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--verde-claro)}
+  .op:disabled{cursor:default;opacity:.8}
+  .op.sel{border-color:var(--amarillo)}
+  .msg{min-height:1.4em;font-weight:700;color:var(--amarillo);margin-top:.5rem}
+
+  /* Práctica */
+  .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:700;margin-bottom:1rem;font-size:1.05rem}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:1.3rem 1.5rem}
+  .tag{display:inline-block;background:var(--azul-claro);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;font-weight:700;margin-bottom:.6rem}
+  .enun{font-size:1.15rem;line-height:1.5;margin-bottom:1rem}
+  .op.ok{background:var(--ok);border-color:var(--ok)}
+  .op.ko{background:var(--ko);border-color:var(--ko)}
+  .fb{margin-top:1rem}
+  .msg-ok{color:var(--verde-claro);font-weight:800;font-size:1.1rem}
+  .msg-ko{color:#fecaca;font-weight:800;font-size:1.1rem}
+  .exp{background:rgba(0,0,0,.25);border-radius:14px;padding:.9rem 1.1rem;margin-top:.7rem}
+  .exp li{margin:.35rem 0 .35rem 1.2rem;line-height:1.5}
+  .final{text-align:center;padding:2rem 1rem}
+  .final h2{font-size:1.9rem;margin-bottom:.8rem}
+  .final p{font-size:1.15rem;margin:.4rem 0}
+
+  /* Podio y nube */
+  .podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0;min-height:200px}
+  .puesto{border-radius:16px 16px 0 0;width:180px;padding:.8rem;display:flex;flex-direction:column;justify-content:flex-end;color:var(--azul);text-align:center}
+  .puesto b{font-size:2rem}
+  .p1{height:220px;background:#B9975B}.p2{height:170px;background:#cbd5e1}.p3{height:130px;background:#fdba74}
+  .nube{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.4rem;min-height:200px;align-items:center;margin-top:1rem}
+  .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
+
+  @media (max-width:640px){.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
+  <button data-v="practica">✍️ Práctica</button>
+</nav>
+
+<!-- ================= CLASE (docente) ================= -->
+<section id="clase" class="vista on">
+
+  <div id="slides">
+
+    <article class="slide on">
+      <div class="centro">
+        <p>Álgebra · Bloque básico · MAT 0010</p>
+        <h1>Unidad 1: Subconjuntos notables de los números reales</h1>
+        <p><b>Subtemas 1.1 a 1.3</b></p>
+        <p style="opacity:.8;margin-top:1rem">Dr. J. Adrián Cerda R.</p>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>🎯 Objetivos de la sesión</h2>
+      <ol>
+        <li>Distinguir $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb{I}$ y $\mathbb{R}$.</li>
+        <li>Decidir si un decimal representa un racional.</li>
+        <li>Enunciar las propiedades de campo, orden y completitud.</li>
+        <li>Demostrar que $\sqrt p$ es irracional para $p$ primo.</li>
+      </ol>
+    </article>
+
+    <article class="slide">
+      <h2>📱 Escaneen para participar</h2>
+      <div class="centro">
+        <div class="qr-box"><div id="qr"></div></div>
+        <p>o entren a: <span id="enlace" style="word-break:break-all"></span></p>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>📊 Encuesta rápida</h2>
+      <p id="enc-pregunta"></p>
+      <div id="enc-barras" style="margin-top:.6rem"></div>
+      <p style="opacity:.8;margin-top:.8rem">Respondan desde su celular.</p>
+    </article>
+
+    <article class="slide">
+      <h2>1.1 Jerarquía de los sistemas numéricos</h2>
+      <div class="caja" style="text-align:center;font-size:1.3rem">
+        $\mathbb{N}\subset\mathbb{Z}\subset\mathbb{Q}\subset\mathbb{R}$ &nbsp;&nbsp; y &nbsp;&nbsp; $\mathbb{I}=\mathbb{R}\setminus\mathbb{Q}$
+      </div>
+      <ul>
+        <li>$\mathbb{N}=\{1,2,3,\dots\}$ (la convención de incluir $0$ depende del texto).</li>
+        <li>$\mathbb{Z}=\{\dots,-2,-1,0,1,2,\dots\}$</li>
+        <li>$\mathbb{Q}=\left\{\frac{a}{b}: a,b\in\mathbb{Z},\ b\distinto  0\right\}$</li>
+        <li>$\mathbb{I}$: reales que no se pueden escribir como $\frac ab$ (p. ej. $\sqrt2$, $\pi$, $e$).</li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>1.1 Racional ⇔ decimal finito o periódico</h2>
+      <div class="caja">
+        <p><b>Ejemplo:</b> sea $x=0.\overline{3}$. Entonces $10x=3.333\ldots$; restando, $9x=3$, así $x=\frac13\in\mathbb{Q}$.</p>
+      </div>
+      <div class="caja">
+        <p><b>Contraejemplo:</b> $\sqrt2=1.41421356\ldots$ no se repite, luego $\sqrt2\notin\mathbb{Q}$.</p>
+      </div>
+      <p>Una calculadora muestra una aproximación; no prueba racionalidad ni irracionalidad.</p>
+    </article>
+
+    <article class="slide">
+      <h2>1.2 Propiedades de campo de $\mathbb{R}$</h2>
+      <ul>
+        <li><b>Cerradura:</b> $a+b$ y $ab$ son reales.</li>
+        <li><b>Conmutatividad y asociatividad</b> de $+$ y de $\cdot$.</li>
+        <li><b>Neutros:</b> $0$ para $+$ y $1$ para $\cdot$ (con $1\distinto 0$).</li>
+        <li><b>Inversos:</b> $-a$ para todo $a$; $a^{-1}$ para todo $a\distinto 0$.</li>
+        <li><b>Distributividad:</b> $a(b+c)=ab+ac$.</li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>1.2 Orden y completitud</h2>
+      <ul>
+        <li><b>Tricotomía:</b> para $a,b$ se cumple exactamente una: $a\lt b$, $a=b$ o $a\gt b$.</li>
+        <li><b>Transitividad:</b> si $a\lt b$ y $b\lt c$, entonces $a\lt c$.</li>
+        <li><b>Compatibilidad:</b> si $a\lt b$ y $c\gt 0$, entonces $ac\lt bc$; si $c\lt 0$, entonces $ac\gt bc$.</li>
+        <li><b>Completitud:</b> todo subconjunto no vacío y acotado superiormente de $\mathbb{R}$ tiene supremo en $\mathbb{R}$.</li>
+      </ul>
+      <div class="caja"><p>$\mathbb{Q}$ cumple campo y orden, pero <b>no</b> la completitud: $\{x\in\mathbb{Q}:x^2\lt 2\}$ no tiene supremo racional.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>🧠 Reto en vivo</h2>
+      <div class="centro" style="margin-bottom:.6rem">
+        <select id="sel-reto"></select><br>
+        <button class="btn" id="lanzar">▶ Lanzar pregunta</button>
+      </div>
+      <div id="reto-vista"></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.3 Teorema: si $p$ es primo, $\sqrt p$ es irracional</h2>
+      <ol>
+        <li>Suponga por contradicción que $\sqrt p=\frac ab$ con $\gcd(a,b)=1$.</li>
+        <li>Elevando al cuadrado: $pb^2=a^2$.</li>
+        <li>Luego $p\mid a^2$ y, como $p$ es primo, $p\mid a$. Escriba $a=pk$.</li>
+        <li>Sustituya: $pb^2=p^2k^2$, así $b^2=pk^2$ y $p\mid b$.</li>
+        <li>Entonces $p$ divide a $a$ y a $b$, contra $\gcd(a,b)=1$. Luego $\sqrt p\notin\mathbb{Q}$.</li>
+      </ol>
+      <div class="caja"><p>La primalidad es indispensable: $\sqrt4=2\in\mathbb{Q}$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.3 Aplicaciones del teorema</h2>
+      <ul>
+        <li>$\sqrt2$, $\sqrt3$, $\sqrt5$ y $\sqrt7$ son irracionales por el mismo argumento.</li>
+        <li>$2-\sqrt3$ es irracional: si fuera racional, $\sqrt3=2-(2-\sqrt3)$ también lo sería.</li>
+        <li>$\sqrt6$ también es irracional, pero el argumento de $\sqrt p$ no se aplica directamente porque $6$ no es primo.</li>
+      </ul>
+      <div class="caja"><p>Pregunta para la clase: ¿qué paso de la demostración fallaría con $\sqrt{9}$?</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>☁️ ¿Qué te llevas de la clase de hoy?</h2>
+      <p>Una palabra o una frase corta. Aparecerá en vivo.</p>
+      <div class="nube" id="nube"></div>
+    </article>
+
+    <article class="slide">
+      <h2>✍️ Práctica individual</h2>
+      <p>Pestaña <b>Práctica</b>: 24 ejercicios en 5 niveles, de menor a mayor dificultad.</p>
+      <ul>
+        <li>Tienen <b>3 vidas</b> ❤️. Cada error cuesta una vida.</li>
+        <li>Después de cada respuesta aparece la <b>solución paso a paso</b>.</li>
+        <li>Las preguntas y opciones se barajan al iniciar.</li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>🏅 Podio de aciertos en retos</h2>
+      <div class="podio" id="podio"></div>
+      <p class="centro" id="podio-aviso" style="opacity:.8"></p>
+    </article>
+
+    <article class="slide">
+      <h2>📖 Bibliografía sugerida</h2>
+      <ul>
+        <li><b>Matemáticas puras:</b> Spivak, M., <i>Calculus</i>, cap. 1. Rudin, W., <i>Principles of Mathematical Analysis</i>, cap. 1.</li>
+        <li><b>Cálculo y base para ingeniería:</b> Apostol, T., <i>Calculus, Vol. 1</i>, cap. 1. Stewart, J., <i>Precálculo</i> (o Larson, R., <i>Precálculo</i>).</li>
+        <li><b>Práctica algebraica:</b> Baldor, A., <i>Álgebra</i>.</li>
+      </ul>
+      <p style="opacity:.75;font-size:1rem;margin-top:.8rem">Verifique edición y numeración de capítulos antes de citarlos en material formal.</p>
+    </article>
+  </div>
+
+  <div class="ctrl docente-only">
+    <button class="b" id="prev">◀</button>
+    <span id="cnt"></span>
+    <button class="b" id="next">▶</button>
+    <button class="b" id="reset" title="Borrar participaciones y empezar de nuevo">⟲ Reiniciar</button>
+  </div>
+
+  <!-- Vista del alumno: lo que se muestra según la diapositiva actual -->
+  <div class="card alumno-only" id="vivo">
+    <h2 id="v-titulo" style="color:var(--verde-claro);margin-bottom:.6rem">Conectando…</h2>
+    <div id="v-cuerpo"></div>
+  </div>
+</section>
+
+<!-- ================= PRÁCTICA ================= -->
+<section id="practica" class="vista">
+  <div class="hud">
+    <span id="vidas"></span>
+    <span id="nivel"></span>
+    <span id="puntos"></span>
+  </div>
+  <div id="caja"></div>
+</section>
+
+<script>
+/* ==================== CONFIGURACIÓN ==================== */
+const SALA = 'algebra-u1';
+const CONFIG = {
+  firebase: {
+    apiKey: "",   // Pegue aquí la apiKey de su proyecto si la conexión falla
+    authDomain: "clase-muestra-adrian-cerda.firebaseapp.com",
+    databaseURL: "https://clase-muestra-adrian-cerda-default-rtdb.firebaseio.com",
+    projectId: "clase-muestra-adrian-cerda",
+    storageBucket: "clase-muestra-adrian-cerda.firebasestorage.app",
+    messagingSenderId: "954149423520",
+    appId: "1:954149423520:web:6958ae056464d36113fcc5"
+  }
+};
+const R = 'sala/' + SALA;
+const esAlumno = new URLSearchParams(location.search).has('p');
+if (esAlumno) document.body.classList.add('alumno');
+const $ = id => document.getElementById(id);
+const linkAlumno = location.href.split('?')[0] + '?p=1';
+
+// Diapositivas que son actividades en vivo (índice → tipo)
+const TIPO = {2:'qr', 3:'encuesta', 8:'reto', 11:'palabras', 13:'podio'};
+
+const ENCUESTA = {
+  q: String.raw`¿Cuál es el inverso multiplicativo de $\frac47$?`,
+  o: [String.raw`$\frac47$`, String.raw`$\frac74$`, String.raw`$-\frac74$`, String.raw`$\frac14$`],
+  a: 1
+};
+
+/* ==================== UTILIDADES ==================== */
+function mates(el){
+  if(typeof renderMathInElement!=='function') return;
+  renderMathInElement(el,{
+
+    macros:{'\\distinto':'\\mathrel{\\mathrlap{\\,/}{=}}'},    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  });
+}
+function barajar(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function aArray(v){ return Array.isArray(v) ? v : Object.values(v || {}); }
+const VERSION_KEY = () => `${SALA}-${VER}-`;
+let VER = '0';
+const flag = k => localStorage.getItem(VERSION_KEY() + k) === '1';
+const setFlag = k => localStorage.setItem(VERSION_KEY() + k, '1');
+
+// Estado compartido y datos en vivo
+let ESTADO = {slide:0, reto:null};
+let DATOS = {votos:{}, respuestas:{}, nube:{}};
+
+/* ==================== FIREBASE ==================== */
+const FB_OK = typeof firebase !== 'undefined';
+const STUB_REF = {on(){}, once(){}, push(){ return {}; }, set(){ return Promise.resolve(); },
+                  update(){ return Promise.resolve(); }, remove(){ return Promise.resolve(); }};
+let db = {ref(){ return STUB_REF; }};
+if (FB_OK){
+  try { firebase.initializeApp(CONFIG.firebase); db = firebase.database(); }
+  catch(e){ console.error('Firebase: ', e); }
+} else {
+  console.warn('Firebase no cargó: la clase funciona, sin conexión en vivo.');
+}
+
+db.ref(R + '/ver').on('value', s => {
+  VER = s.val() || '0';
+  renderAlumno();
+});
+db.ref(R + '/estado').on('value', s => {
+  ESTADO = s.val() || {slide:0, reto:null};
+  if (esAlumno) renderAlumno();
+  else renderDocenteVivo();
+});
+db.ref(R + '/votos').on('value', s => { DATOS.votos = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/respuestas').on('value', s => { DATOS.respuestas = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/nube').on('value', s => { DATOS.nube = s.val() || {}; renderDocenteVivo(); });
+
+/* ==================== CLASE: DIAPOSITIVAS (docente) ==================== */
+const slides = [...document.querySelectorAll('#slides .slide')];
+let k = 0;
+
+function ir(n){
+  k = Math.max(0, Math.min(n, slides.length - 1));
+  slides.forEach((s, i) => s.classList.toggle('on', i === k));
+  $('cnt').textContent = (k + 1) + ' / ' + slides.length;
+  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
+  mates($('clase'));
+  renderDocenteVivo();
+}
+$('next').onclick = () => ir(k + 1);
+$('prev').onclick = () => ir(k - 1);
+document.addEventListener('keydown', e => {
+  if (esAlumno || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!$('clase').classList.contains('on')) return;
+  if (['ArrowRight',' ','PageDown'].includes(e.key)){ e.preventDefault(); ir(k + 1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
+});
+
+$('reset').onclick = () => {
+  if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
+  db.ref(R).update({
+    votos: null, respuestas: null, nube: null, estado: {slide: k, reto: null},
+    ver: String(Date.now())
+  });
+};
+
+/* ==================== PESTAÑAS ==================== */
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
+    if (b.dataset.v === 'practica'){ try { iniciar(); } catch(e){ $('caja').innerHTML = '<p>Error al cargar la práctica: ' + e.message + '</p>'; console.error(e); } }
+    mates($(b.dataset.v));
+  };
+});
+if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
+
+/* ==================== DOCENTE: QR, retos y resultados ==================== */
+if (!esAlumno){
+  if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
+  $('enlace').textContent = linkAlumno;
+  $('enc-pregunta').innerHTML = ENCUESTA.q;
+
+  $('lanzar').onclick = () => {
+    const i = +$('sel-reto').value;
+    const n = BANCO[i].o.length;
+    const perm = barajar([...Array(n).keys()]);
+    db.ref(R + '/respuestas/' + i).remove();
+    db.ref(R + '/estado').update({slide: k, reto: {i, perm}});
+  };
+}
+
+// Barras: etiquetas (HTML/LaTeX), cuentas y marca opcional de correcta
+function barras(cont, etiquetas, cuentas, correcta){
+  cont.innerHTML = '';
+  const total = cuentas.reduce((a, b) => a + b, 0) || 1;
+  etiquetas.forEach((t, j) => {
+    const f = document.createElement('div');
+    f.className = 'barra-fila' + (j === correcta ? ' ok-fila' : '');
+    f.innerHTML = `<div class="etq">${t}</div>
+      <div class="pista"><div class="relleno" style="width:${cuentas[j] / total * 100}%"></div></div>
+      <div class="conteo">${cuentas[j]}</div>`;
+    cont.appendChild(f);
+  });
+  mates(cont);
+}
+
+function contar(obj, n){
+  const c = Array(n).fill(0);
+  Object.values(obj || {}).forEach(v => { if (c[v.op] !== undefined) c[v.op]++; });
+  return c;
+}
+
+// Podio: aciertos de cada alumno en todos los retos
+function ranking(){
+  const agg = {};
+  Object.values(DATOS.respuestas || {}).forEach(reto => {
+    Object.values(reto || {}).forEach(v => {
+      agg[v.n] = agg[v.n] || {n: v.n, ok: 0, tot: 0};
+      agg[v.n].tot++;
+      if (v.ok) agg[v.n].ok++;
+    });
+  });
+  return Object.values(agg).sort((a, b) => b.ok - a.ok || a.tot - b.tot || a.n.localeCompare(b.n)).slice(0, 3);
+}
+
+function renderDocenteVivo(){
+  if (esAlumno) return;
+
+  // Encuesta
+  if (k === 2 || document.querySelectorAll('#slides .slide')[2]){
+    const c = contar(DATOS.votos, ENCUESTA.o.length);
+    barras($('enc-barras'), ENCUESTA.o, c, ENCUESTA.a);
+  }
+
+  // Reto en vivo (diapositiva 7)
+  if (ESTADO.reto){
+    const {i, perm} = ESTADO.reto;
+    const p = BANCO[i];
+    const correcta = perm.indexOf(p.a);
+    const ops = aArray(perm).map(orig => p.o[orig]);
+    const entradas = Object.values(DATOS.respuestas[i] || {});
+    const cuentas = contar(Object.fromEntries(entradas.map((v, j) => [j, v])), ops.length);
+    const aciertos = entradas.filter(v => v.ok).length;
+    $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
+      `<div id="reto-bar"></div><p class="centro" style="margin-top:.6rem">Respuestas: ${entradas.length} · Correctas: ${aciertos}</p>`;
+    barras($('reto-bar'), ops, cuentas, correcta);
+    mates($('reto-vista'));
+  }
+
+  // Nube de palabras (diapositiva 9)
+  const colores = ['#e7c99a','#B9975B','#ffffff','#ffffff','#c9a0ad'];
+  $('nube').innerHTML = '';
+  Object.values(DATOS.nube).forEach((v, n) => {
+    const s = document.createElement('span');
+    s.className = 'palabra';
+    s.style.color = colores[n % colores.length];
+    s.textContent = v.t;
+    $('nube').appendChild(s);
+  });
+
+  // Podio (diapositiva 11)
+  const top = ranking();
+  $('podio').innerHTML = '';
+  if (!top.length){
+    $('podio-aviso').textContent = 'Aún no hay respuestas con nombre en los retos.';
+  } else {
+    $('podio-aviso').textContent = '';
+    [1, 0, 2].forEach(j => {
+      const r = top[j];
+      if (!r) return;
+      const d = document.createElement('div');
+      d.className = 'puesto p' + (j + 1);
+      d.innerHTML = `<b>${['🥇','🥈','🥉'][j]}</b><h3>${r.n}</h3><small>${r.ok} de ${r.tot} correctas</small>`;
+      $('podio').appendChild(d);
+    });
+  }
+}
+
+/* ==================== ALUMNO: vista en vivo ==================== */
+function renderAlumno(){
+  if (!esAlumno) return;
+  const s = ESTADO.slide ?? 0;
+  const tipo = TIPO[s];
+  const t = $('v-titulo'), c = $('v-cuerpo');
+  c.innerHTML = '';
+
+  if (tipo === 'encuesta'){
+    t.textContent = '📊 Encuesta rápida';
+    c.innerHTML = `<p>${ENCUESTA.q}</p>`;
+    if (flag('enc')){
+      c.insertAdjacentHTML('beforeend', '<p class="msg">Ya respondiste ✅</p>');
+    } else {
+      const ops = document.createElement('div');
+      ops.className = 'ops';
+      ENCUESTA.o.forEach((txt, j) => {
+        const b = document.createElement('button');
+        b.className = 'op';
+        b.innerHTML = txt;
+        b.onclick = () => {
+          db.ref(R + '/votos').push({op: j, t: Date.now()});
+          setFlag('enc');
+          renderAlumno();
+        };
+        ops.appendChild(b);
+      });
+      c.appendChild(ops);
+    }
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'reto'){
+    t.textContent = '🧠 Reto en vivo';
+    if (!ESTADO.reto){
+      c.innerHTML = '<p>Esperando la pregunta del docente…</p>';
+      return;
+    }
+    const {i, perm} = ESTADO.reto;
+    const p = BANCO[i];
+    const nombre = ($('nombre-alumno')?.value || '').trim();
+    c.innerHTML = `<div class="enun">${p.q}</div>
+      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${nombre.replace(/"/g,'')}">
+      <div class="ops"></div><div class="msg" id="msg-reto"></div>`;
+    const cont = c.querySelector('.ops');
+    const yaRespondio = flag('reto' + i);
+    aArray(perm).forEach((orig, j) => {
+      const b = document.createElement('button');
+      b.className = 'op';
+      b.innerHTML = p.o[orig];
+      b.disabled = yaRespondio;
+      b.onclick = () => {
+        const n = $('nombre-alumno').value.trim();
+        if (!n){ $('msg-reto').textContent = 'Escribe tu nombre antes de responder.'; return; }
+        const key = n.replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
+        db.ref(`${R}/respuestas/${i}/${key}`).set({
+          n, op: j, ok: orig === p.a, t: Date.now()
+        });
+        setFlag('reto' + i);
+        renderAlumno();
+      };
+      cont.appendChild(b);
+    });
+    $('msg-reto').textContent = yaRespondio ? 'Ya respondiste ✅' : '';
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'palabras'){
+    t.textContent = '☁️ ¿Qué te llevas de hoy?';
+    c.innerHTML = `<input id="palabra" placeholder="Una palabra o una frase corta" maxlength="120">
+      <button class="btn" id="btn-palabra">Enviar</button><div class="msg" id="msg-palabra"></div>`;
+    if (flag('palabra')){
+      $('msg-palabra').textContent = 'Ya enviaste tu respuesta ✅';
+      $('btn-palabra').disabled = true;
+    }
+    $('btn-palabra').onclick = () => {
+      const txt = $('palabra').value.trim().slice(0, 120);
+      if (!txt) return;
+      db.ref(R + '/nube').push({t: txt});
+      setFlag('palabra');
+      renderAlumno();
+    };
+    return;
+  }
+
+  if (tipo === 'podio'){
+    t.textContent = '🏅 Podio';
+    c.innerHTML = '<p>Mira el podio en la pantalla del docente 👀</p>';
+    return;
+  }
+
+  t.textContent = s === 0 ? 'Bienvenidos' : 'Mira la pantalla 👀';
+  c.innerHTML = `<p>Sigue la clase en la pantalla. La actividad aparecerá aquí cuando el docente la abra.</p>`;
+}
+
+/* ==================== PRÁCTICA: banco de ejercicios ==================== */
+/* n = nivel, a = índice de la opción correcta antes de barajar */
+const BANCO=[
+  {n:1, q:String.raw`¿A cuál(es) conjunto(s) pertenece $-\frac{8}{4}$?`,
+   o:[String.raw`Solo a $\mathbb{N}$`, String.raw`A $\mathbb{Z}$, y por tanto a $\mathbb{Q}$ y a $\mathbb{R}$`, String.raw`Solo a $\mathbb{I}$`, String.raw`A $\mathbb{R}$, pero no a $\mathbb{Q}$`],
+   a:1, ex:[String.raw`$-\frac{8}{4}=-2$.`, String.raw`$-2$ es un entero negativo, así que pertenece a $\mathbb{Z}$.`, String.raw`Como $\mathbb{N}\subset\mathbb{Z}\subset\mathbb{Q}\subset\mathbb{R}$, también está en $\mathbb{Q}$ y en $\mathbb{R}$.`]},
+  {n:1, q:String.raw`¿Cuál de estos números es irracional?`,
+   o:[String.raw`$0.\overline{3}$`, String.raw`$\frac{7}{5}$`, String.raw`$\sqrt{5}$`, String.raw`$-4$`],
+   a:2, ex:[String.raw`$0.\overline{3}=\frac13$, que es racional.`, String.raw`$\frac75$ y $-4=\frac{-4}{1}$ también son racionales.`, String.raw`$\sqrt5$ no puede escribirse como $\frac ab$; su irracionalidad se prueba como la de $\sqrt p$ (subtema 1.3).`]},
+  {n:1, q:String.raw`¿A qué fracción equivale $0.\overline{3}$?`,
+   o:[String.raw`$\frac{3}{10}$`, String.raw`$\frac{1}{3}$`, String.raw`$\frac{33}{100}$`, String.raw`$\frac{3}{100}$`],
+   a:1, ex:[String.raw`Sea $x=0.\overline{3}=0.3333\ldots$`, String.raw`Multiplique por $10$: $10x=3.333\ldots$`, String.raw`Reste $x$: $9x=3$, luego $x=\frac13$.`]},
+  {n:1, q:String.raw`Un decimal con expansión finita o periódica representa siempre un número:`,
+   o:[`Irracional`, `Racional`, `Natural`, `Que no se puede clasificar`],
+   a:1, ex:[String.raw`Un decimal finito es de la forma $\frac{a}{10^k}$.`, String.raw`Un decimal periódico se convierte en fracción como en el ejercicio anterior.`, String.raw`Por tanto es racional. El recíproco también es cierto.`]},
+  {n:1, q:String.raw`¿Cuál es el valor principal de $\sqrt{16}$ en $\mathbb{R}$?`,
+   o:[String.raw`$\pm 4$`, String.raw`$4$`, String.raw`$-4$`, String.raw`$8$`],
+   a:1, ex:[String.raw`$\sqrt{16}$ es la raíz principal: el único $x\ge 0$ con $x^2=16$.`, String.raw`$4^2=16$ y $4\ge0$, luego $\sqrt{16}=4$.`]},
+  {n:2, q:String.raw`Identifique la propiedad usada: $a(b+c)=ab+ac$`,
+   o:[`Asociativa`, `Conmutativa`, `Distributiva`, `Inverso aditivo`],
+   a:2, ex:[String.raw`El factor $a$ se reparte entre los sumandos $b$ y $c$.`, `Esa es la propiedad distributiva de la multiplicación respecto de la suma.`]},
+  {n:2, q:String.raw`¿Cuál es el inverso multiplicativo de $-\frac25$?`,
+   o:[String.raw`$\frac25$`, String.raw`$-\frac52$`, String.raw`$\frac52$`, String.raw`$-\frac25$`],
+   a:1, ex:[String.raw`El inverso $x$ cumple $-\frac25\cdot x=1$.`, String.raw`Despeje: $x=\dfrac{1}{-2/5}=-\frac52$.`, String.raw`Verificación: $-\frac25\cdot\left(-\frac52\right)=1$.`]},
+  {n:2, q:String.raw`Si $a\lt b$ y $c\lt 0$, entonces:`,
+   o:[String.raw`$ac\lt bc$`, String.raw`$ac\gt bc$`, String.raw`$ac=bc$`, String.raw`$a+c\gt b+c$`],
+   a:1, ex:[`Multiplicar por un número negativo invierte la desigualdad.`, String.raw`Así, de $a\lt b$ se obtiene $ac\gt bc$.`, String.raw`La opción $a+c\gt b+c$ es falsa: sumar $c$ conserva el sentido, luego $a+c\lt b+c$.`]},
+  {n:2, q:String.raw`¿Qué axioma de orden afirma que, para $a,b\in\mathbb{R}$, se cumple exactamente una de las relaciones $a\lt b$, $a=b$, $a\gt b$?`,
+   o:[`Tricotomía`, `Clausura`, `Asociatividad`, `Existencia de inverso multiplicativo`],
+   a:0, ex:[`Es la ley de tricotomía.`, `Garantiza que dos reales siempre son comparables y que solo una relación ocurre.`]},
+  {n:2, q:String.raw`Sea $S=\{x\in\mathbb{Q}: x^2\lt 2\}$. ¿Cuál afirmación es correcta?`,
+   o:[String.raw`$\sup S=1.5$ en $\mathbb{Q}$`, String.raw`$S$ no tiene cota superior`, String.raw`$\sup S=\sqrt2$, que no pertenece a $\mathbb{Q}$`, String.raw`$\sup S=2$, y $2\in S$`],
+   a:2, ex:[String.raw`Todo $x\in S$ cumple $x\lt 2$, así que $2$ es cota superior: $S$ sí está acotado.`, String.raw`El supremo real de $S$ es $\sqrt2$, la menor cota superior real.`, String.raw`Como $\sqrt2\notin\mathbb{Q}$, $S$ no tiene supremo racional. Eso muestra que $\mathbb{Q}$ no es completo.`]},
+  {n:3, q:String.raw`¿Cuál es el ínfimo de $\left\{\frac1n: n\in\mathbb{N}\right\}$?`,
+   o:[String.raw`$1$`, String.raw`$0$`, String.raw`$\frac12$`, `No existe`],
+   a:1, ex:[String.raw`Todos los elementos son positivos, así que $0$ es cota inferior.`, String.raw`Por la propiedad arquimediana, para todo $\varepsilon\gt 0$ existe $n$ con $\frac1n\lt \varepsilon$. Ningún positivo es cota inferior mayor que $0$.`, String.raw`Luego $\inf=0$, aunque $0$ no pertenece al conjunto.`]},
+  {n:3, q:String.raw`¿Cuál afirmación es verdadera?`,
+   o:[`Entre dos reales distintos siempre existe un número racional`, `Entre dos enteros consecutivos siempre existe un entero`, String.raw`$\mathbb{Q}=\mathbb{R}$`, String.raw`$\sqrt3$ es racional`],
+   a:0, ex:[`Es la densidad de $\mathbb{Q}$ en $\mathbb{R}$.`, `Entre $2$ y $3$ no hay ningún entero: la segunda opción es falsa.`, String.raw`$\sqrt2\notin\mathbb{Q}$, así que $\mathbb{Q}\distinto \mathbb{R}$. Y $\sqrt3$ tampoco es racional.`]},
+  {n:3, q:String.raw`Si $r\in\mathbb{Q}$, $r\distinto 0$ y $x\notin\mathbb{Q}$, entonces $rx$ es:`,
+   o:[`Racional`, `Irracional`, `Igual a cero`, `Indeterminado`],
+   a:1, ex:[String.raw`Suponga por contradicción que $rx=q\in\mathbb{Q}$.`, String.raw`Entonces $x=\frac{q}{r}$ es cociente de racionales (con $r\distinto 0$), así que $x\in\mathbb{Q}$.`, String.raw`Esto contradice la hipótesis. Luego $rx$ es irracional.`]},
+  {n:3, q:String.raw`En la prueba de que $\sqrt p$ es irracional ($p$ primo), de $\sqrt p=\frac ab$ con $\gcd(a,b)=1$ se obtiene $pb^2=a^2$. ¿Cuál es el paso correcto que sigue?`,
+   o:[String.raw`$p\mid a^2$, luego $p\mid a$; después $p\mid b$, lo que contradice $\gcd(a,b)=1$`, `$a$ es par, luego $b$ es impar, sin contradicción`, String.raw`$p=1$, y por tanto $\sqrt p$ es racional`, `No se obtiene información útil`],
+   a:0, ex:[String.raw`De $pb^2=a^2$ se sigue que $p$ divide a $a^2$.`, String.raw`Como $p$ es primo, $p\mid a$. Escriba $a=pk$.`, String.raw`Sustituya: $pb^2=p^2k^2$, luego $b^2=pk^2$, así que $p\mid b$.`, String.raw`Entonces $p$ divide a $a$ y a $b$, contra $\gcd(a,b)=1$.`]},
+  {n:3, q:String.raw`En la demostración de que $\sqrt p$ es irracional ($p$ primo), de $p\mid a^2$ se quiere concluir que $p\mid a$. ¿Qué resultado lo permite?`,
+   o:[`Si un primo divide a un producto, divide a uno de los factores (lema de Euclides)`, `Todo primo es par`, `Todo irracional es entero`, `El producto de dos irracionales es racional`],
+   a:0, ex:[String.raw`Si $p\mid a^2=a\cdot a$, entonces $p\mid a$.`, String.raw`Sin primalidad el argumento falla: $\sqrt4=2$ es racional. Por eso el enunciado exige $p$ primo.`]},
+  {n:4, q:String.raw`Sea $r=\sqrt2+\sqrt3$. Si $r$ fuera racional, ¿por qué habría contradicción?`,
+   o:[String.raw`Porque $\sqrt6=\frac{r^2-5}{2}$ sería racional, y $\sqrt6$ es irracional`, `Porque $r$ tendría que ser entero`, String.raw`Porque $\sqrt2+\sqrt3=\sqrt5$`, `No hay contradicción`],
+   a:0, ex:[String.raw`Elevando al cuadrado: $r^2=2+2\sqrt6+3=5+2\sqrt6$.`, String.raw`Despejando: $\sqrt6=\frac{r^2-5}{2}$, que sería racional si $r$ lo fuera.`, String.raw`$\sqrt6$ es irracional: si $6b^2=a^2$ con $\gcd(a,b)=1$, entonces $2\mid a$; con $a=2k$, $3b^2=2k^2$, luego $2\mid b$. Contradicción.`]},
+  {n:4, q:String.raw`Demuestre que $2^m=3^n$ no tiene soluciones con $m,n\in\mathbb{N}$, $m,n\ge1$. ¿Qué argumento lo prueba?`,
+   o:[`Paridad: el lado izquierdo es par y el derecho es impar`, String.raw`Ambos lados valen $6$`, `Por el teorema del residuo`, `Porque la función logaritmo es creciente`],
+   a:0, ex:[String.raw`Para $m\ge1$, $2^m$ es par.`, String.raw`Para todo $n\ge0$, $3^n$ es impar (producto de impares).`, String.raw`Un número par no puede ser igual a uno impar. Luego no hay solución.`, String.raw`Extensión: si $\log_2 3=\frac mn$, entonces $3^n=2^m$, imposible. Así $\log_2 3$ es irracional.`]},
+  {n:4, q:String.raw`¿Es $\mathbb{Q}$ un campo ordenado completo?`,
+   o:[`Sí, porque es denso en $\mathbb{R}$`, `Sí, porque es un campo ordenado`, String.raw`No: el conjunto $\{x\in\mathbb{Q}:x^2\lt 2\}$ no tiene supremo en $\mathbb{Q}$`, `No, porque no es cerrado para la suma`],
+   a:2, ex:[String.raw`$\mathbb{Q}$ sí es un campo ordenado: cumple los axiomas de campo y de orden.`, `La completitud exige que todo subconjunto acotado no vacío tenga supremo dentro del mismo conjunto.`, String.raw`El conjunto del ejercicio anterior no tiene supremo racional. La densidad no implica completitud.`]},
+  {n:4, q:String.raw`Si $2=\left(\frac ab\right)^3$ con $\gcd(a,b)=1$, ¿qué se concluye?`,
+   o:[String.raw`$2\mid a$ y luego $2\mid b$: contradicción`, String.raw`$a=b$`, String.raw`$2$ es impar`, `No se concluye nada`],
+   a:0, ex:[String.raw`Se tiene $2b^3=a^3$, luego $2\mid a^3$ y, por ser $2$ primo, $2\mid a$.`, String.raw`Escriba $a=2k$: $2b^3=8k^3$, así que $b^3=4k^3$.`, String.raw`Entonces $2\mid b^3$, luego $2\mid b$, contra $\gcd(a,b)=1$. Por tanto $\sqrt[3]{2}$ es irracional.`]},
+  {n:4, q:String.raw`¿Cuál es el supremo de $\{x\in\mathbb{R}: x\lt \sqrt2\}$?`,
+   o:[String.raw`$\sqrt2$`, `$2$`, `$1.414$`, `No existe`],
+   a:0, ex:[String.raw`El conjunto es el intervalo $(-\infty,\sqrt2)$.`, String.raw`Si una cota superior $c$ fuera menor que $\sqrt2$, existirían reales en $(c,\sqrt2)$ dentro del conjunto. Entonces $c\ge\sqrt2$.`, String.raw`Por tanto $\sup=\sqrt2$, aunque $\sqrt2$ no esté en el conjunto.`]},
+  {n:5, q:String.raw`Pruebe que no existe $r\in\mathbb{Q}$ con $r^2=12$. ¿Cuál argumento es correcto?`,
+   o:[String.raw`Si $a^2=12b^2$ con $\gcd(a,b)=1$, entonces $a$ es par, $a=2k$ y $k^2=3b^2$; luego $3\mid k$ y $3\mid b$, contra $\gcd(a,b)=1$`, `$12$ no es par, así que no tiene raíz racional`, String.raw`$\sqrt{12}=2\sqrt{3}$ es racional porque $2$ y $\sqrt3$ lo son`, String.raw`Basta verificar que $3.46^2\distinto  12$`],
+   a:0, ex:[String.raw`Suponga $\left(\frac ab\right)^2=12$ con $\gcd(a,b)=1$, así $a^2=12b^2$.`, String.raw`$a^2$ es par, luego $a$ es par. Escriba $a=2k$: $4k^2=12b^2$, es decir $k^2=3b^2$.`, String.raw`Entonces $3\mid k^2$ y, por ser $3$ primo, $3\mid k$. Escriba $k=3m$: $9m^2=3b^2$, luego $b^2=3m^2$ y $3\mid b$.`, String.raw`Pero entonces $3\mid a=6m$ y $3\mid b$, contra $\gcd(a,b)=1$. Verificar casos numéricos no prueba nada.`]},
+  {n:5, q:String.raw`Sea $x\in\mathbb{Q}$ y $y\notin\mathbb{Q}$. ¿Qué se puede afirmar de $x+y$?`,
+   o:[`Racional`, `Irracional`, String.raw`Igual a $y$`, `Puede ser racional o irracional según $x$`],
+   a:1, ex:[String.raw`Suponga por contradicción que $x+y=q\in\mathbb{Q}$.`, String.raw`Entonces $y=q-x\in\mathbb{Q}$, pues $\mathbb{Q}$ es cerrado para la resta.`, String.raw`Contradicción con $y\notin\mathbb{Q}$. Luego $x+y$ es irracional.`]},
+  {n:5, q:String.raw`Sea $A=\{x\in\mathbb{Q}: x>0,\ x^2>2\}$. ¿Cuál es el ínfimo de $A$ en $\mathbb{R}$?`,
+   o:[String.raw`$\sqrt2$, que no pertenece a $\mathbb{Q}$`, String.raw`$1.4$`, String.raw`$2$, y $2\in A$`, `No existe`],
+   a:0, ex:[String.raw`Todo $x\in A$ cumple $x>\sqrt2$, pues $x>0$ y $x^2>2$. Así $\sqrt2$ es cota inferior real.`, String.raw`Si $c>\sqrt2$ es real, por densidad existe $x\in\mathbb{Q}$ con $\sqrt2<x<c$. Entonces $x\in A$ y $x<c$; así $c$ no es cota inferior.`, String.raw`Por tanto $\inf_{\mathbb{R}}A=\sqrt2$. En $\mathbb{Q}$ no tiene ínfimo, porque $\sqrt2\notin\mathbb{Q}$.`]},
+  {n:5, q:String.raw`Sea $E\subset\mathbb{R}$ no vacío y acotado superiormente, y sea $\alpha$ cota superior de $E$ tal que, para todo $\varepsilon>0$, existe $x\in E$ con $x>\alpha-\varepsilon$. ¿Qué se concluye?`,
+   o:[String.raw`$\alpha=\sup E$`, String.raw`$\alpha$ no es cota superior de $E$`, String.raw`$\alpha=\inf E$`, `$E$ es vacío`],
+   a:0, ex:[String.raw`Por hipótesis $\alpha$ es cota superior de $E$.`, String.raw`Si existiera una cota superior $c<\alpha$, tomando $\varepsilon=\alpha-c>0$ se obtendría $x\in E$ con $x>c$, lo que contradice que $c$ sea cota superior.`, String.raw`Luego $\alpha$ es la menor cota superior: $\alpha=\sup E$.`]}
+];
+
+const NIVELES = {1:'Nivel 1 · Clasificación', 2:'Nivel 2 · Propiedades', 3:'Nivel 3 · Completitud y demostraciones', 4:'Nivel 4 · Retos', 5:'Nivel 5 · Análisis (estilo Rudin, cap. 1)'};
+const VIDAS_MAX = 3;
+let vidas, cola, aciertos, total;
+
+function iniciar(){
+  vidas = VIDAS_MAX;
+  aciertos = 0;
+  total = BANCO.length;
+  cola = [];
+  for (let n = 1; n <= 5; n++){
+    const grupo = barajar(BANCO.filter(p => p.n === n).map(p => ({
+      ...p,
+      o: barajar(p.o.map((t, i) => ({t, c: i === p.a})))
+    })));
+    cola.push(...grupo);
+  }
+  mostrarPractica();
+}
+
+function marcador(){
+  $('vidas').textContent = 'Vidas: ' + '❤️'.repeat(vidas) + '🖤'.repeat(VIDAS_MAX - vidas);
+  $('nivel').textContent = cola.length ? NIVELES[cola[0].n] : 'Completado';
+  $('puntos').textContent = `Aciertos: ${aciertos} / ${total}`;
+}
+
+function explicacion(p){
+  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(s => `<li>${s}</li>`).join('')}</ol></div>`;
+}
+
+function mostrarPractica(){
+  marcador();
+  const caja = $('caja');
+  if (vidas <= 0){
+    caja.innerHTML = `<div class="card final"><h2>Se acabaron las vidas 💔</h2>
+      <p>Lograste ${aciertos} aciertos de ${total}.</p><p>Revisa las soluciones y reintenta.</p>
+      <button class="btn" id="reint">↻ Reintentar</button></div>`;
+    $('reint').onclick = iniciar;
+    mates(caja);
+    return;
+  }
+  if (!cola.length){
+    caja.innerHTML = `<div class="card final"><h2>¡Práctica completada! 🎉</h2>
+      <p>Aciertos: ${aciertos} de ${total}.</p><p>Vidas que te quedaron: ${vidas}.</p>
+      <button class="btn" id="reint">↻ Empezar de nuevo</button></div>`;
+    $('reint').onclick = iniciar;
+    mates(caja);
+    return;
+  }
+  const p = cola[0];
+  caja.innerHTML = `<div class="card">
+    <span class="tag">${NIVELES[p.n]}</span>
+    <div class="enun">${p.q}</div>
+    <div class="ops"></div>
+    <div class="fb"></div>
+  </div>`;
+  const ops = caja.querySelector('.ops');
+  p.o.forEach(op => {
+    const b = document.createElement('button');
+    b.className = 'op';
+    b.innerHTML = op.t;
+    b.onclick = () => responder(b, op, p, ops);
+    ops.appendChild(b);
+  });
+  mates(caja);
+}
+
+function responder(b, op, p, ops){
+  ops.querySelectorAll('button').forEach(x => x.disabled = true);
+  const fb = ops.parentElement.querySelector('.fb');
+  if (op.c){
+    b.classList.add('ok');
+    aciertos++;
+    fb.innerHTML = `<p class="msg-ok">¡Correcto!</p>${explicacion(p)}<button class="btn" id="sig">Siguiente ▶</button>`;
+    $('sig').onclick = () => { cola.shift(); mostrarPractica(); };
+  } else {
+    b.classList.add('ko');
+    vidas--;
+    [...ops.querySelectorAll('button')].forEach((x, i) => { if (p.o[i].c) x.classList.add('ok'); });
+    fb.innerHTML = `<p class="msg-ko">Incorrecto. Pierdes una vida.</p>${explicacion(p)}<button class="btn" id="sig">${vidas > 0 ? 'Siguiente ▶ (la pregunta regresa más tarde)' : 'Ver resultado'}</button>`;
+    $('sig').onclick = () => { cola.push(cola.shift()); mostrarPractica(); };
+  }
+  mates(fb);
+  marcador();
+}
+
+// Convierte LaTeX a texto legible para el selector (un <select> no renderiza fórmulas)
+function aTexto(t){
+  return t.replace(/\$/g,'')
+    .replace(/\\not=/g,'≠').replace(/\\distinto/g,'≠').replace(/\\notin/g,'∉').replace(/\\in\b/g,'∈')
+    .replace(/\\geq?/g,'≥').replace(/\\leq?/g,'≤').replace(/\\subset/g,'⊂')
+    .replace(/\\mathbb\{(\w)\}/g,'$1').replace(/\\sqrt\{(\w+)\}/g,'√$1').replace(/\\sqrt(\w)/g,'√$1')
+    .replace(/\\d?frac\{(\w+)\}\{(\w+)\}/g,'$1/$2').replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,'($1)/($2)').replace(/\\lt\b/g,'<').replace(/\\gt\b/g,'>').replace(/\\setminus/g,'∖')
+    .replace(/\\varepsilon/g,'ε').replace(/\\infty/g,'∞').replace(/\\mid/g,'|').replace(/\\cdot/g,'·')
+    .replace(/\\(l?dots)/g,'…').replace(/\\left|\\right/g,'').replace(/\\/g,'')
+    .replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+}
+// Selector de retos: se llena al final, cuando BANCO ya existe
+if (!esAlumno){
+  // Selector de preguntas del reto (todas las del banco)
+  BANCO.forEach((p, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${i + 1}. Nivel ${p.n}: ` + aTexto(p.q).slice(0, 70) + '…';
+    $('sel-reto').appendChild(o);
+  });
+
+}
+
+// Arranque
+if (!esAlumno){ ir(0); }
+mates(document.body);
+</script>
+</body>
+</html>
