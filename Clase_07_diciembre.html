@@ -281,6 +281,10 @@
       <button class="btn" id="cerrar" style="background:#b91c1c">■ Cerrar</button>
     </div>
     <p id="ctrl-estado" class="msg"></p>
+    <div style="margin-top:1.2rem;border-top:1px solid var(--borde);padding-top:.9rem">
+      <p><b>Encuesta rápida</b> (diapositiva 4)</p>
+      <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos de la encuesta</button>
+    </div>
   </div>
 </section>
 
@@ -431,6 +435,9 @@ if (!esAlumno){
     if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
   };
   $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
+  $('borrar-votos').onclick = () => {
+    if (confirm('¿Borrar los votos de la encuesta rápida?')) db.ref(R + '/votos').remove();
+  };
 }
 
 // Barras: etiquetas (HTML/LaTeX), cuentas y marca opcional de correcta
