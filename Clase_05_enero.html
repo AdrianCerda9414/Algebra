@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra · Unidad 4 · Leyes de senos y cosenos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+  .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
+  .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+  .tabs button.on{background:var(--verde)}
+  .vista{display:none;padding:1rem;max-width:980px;margin:0 auto}
+  .vista.on{display:block}
+  body.alumno .docente-only{display:none!important}
+  body:not(.alumno) .alumno-only{display:none!important}
+  body.alumno #slides{display:none}
+
+  /* Diapositivas */
+  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+         background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
+  .slide.on{display:flex}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
+  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
+  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide ul,.slide ol{margin-left:1.4rem}
+  .centro{text-align:center}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .qr-box canvas,.qr-box img{display:block;margin:auto}
+
+  /* Controles */
+  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  button.b:hover{filter:brightness(1.15)}
+  .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
+  .btn:hover:not(:disabled){filter:brightness(1.12)}
+  .btn:disabled{opacity:.4;cursor:default}
+  select{padding:.6rem;border-radius:12px;font-size:1rem;max-width:100%;width:min(640px,100%)}
+  input{width:100%;padding:.8rem 1rem;border-radius:12px;border:none;font-size:1.05rem;margin:.3rem 0}
+
+  /* Barras de resultados */
+  .barra-fila{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr 60px;gap:.8rem;align-items:center;margin:.5rem 0;font-size:1.05rem}
+  .pista{background:rgba(255,255,255,.1);border-radius:999px;height:30px;overflow:hidden;border:1px solid var(--borde)}
+  .relleno{height:100%;width:0;transition:width .5s ease;border-radius:999px;background:var(--verde-claro)}
+  .conteo{font-weight:800;color:var(--amarillo);text-align:right}
+  .ok-fila .relleno{background:var(--ok)}
+  .ok-fila{color:var(--verde-claro)}
+
+  /* Alumno: opciones */
+  .ops{display:grid;gap:.6rem;margin-top:.6rem}
+  .op{text-align:left;padding:.75rem 1rem;border-radius:14px;border:2px solid var(--borde);background:rgba(255,255,255,.06);color:#fff;font-size:1.05rem;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--verde-claro)}
+  .op:disabled{cursor:default;opacity:.8}
+  .op.sel{border-color:var(--amarillo)}
+  .msg{min-height:1.4em;font-weight:700;color:var(--amarillo);margin-top:.5rem}
+
+  /* Práctica */
+  .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:700;margin-bottom:1rem;font-size:1.05rem}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:1.3rem 1.5rem}
+  .tag{display:inline-block;background:var(--azul-claro);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;font-weight:700;margin-bottom:.6rem}
+  .enun{font-size:1.15rem;line-height:1.5;margin-bottom:1rem}
+  .op.ok{background:var(--ok);border-color:var(--ok)}
+  .op.ko{background:var(--ko);border-color:var(--ko)}
+  .fb{margin-top:1rem}
+  .msg-ok{color:var(--verde-claro);font-weight:800;font-size:1.1rem}
+  .msg-ko{color:#fecaca;font-weight:800;font-size:1.1rem}
+  .exp{background:rgba(0,0,0,.25);border-radius:14px;padding:.9rem 1.1rem;margin-top:.7rem}
+  .exp li{margin:.35rem 0 .35rem 1.2rem;line-height:1.5}
+  .final{text-align:center;padding:2rem 1rem}
+  .final h2{font-size:1.9rem;margin-bottom:.8rem}
+  .final p{font-size:1.15rem;margin:.4rem 0}
+
+  /* Podio y nube */
+  .podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0;min-height:200px}
+  .puesto{border-radius:16px 16px 0 0;width:180px;padding:.8rem;display:flex;flex-direction:column;justify-content:flex-end;color:var(--azul);text-align:center}
+  .puesto b{font-size:2rem}
+  .p1{height:220px;background:#B9975B}.p2{height:170px;background:#cbd5e1}.p3{height:130px;background:#fdba74}
+  .nube{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.4rem;min-height:200px;align-items:center;margin-top:1rem}
+  .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
+
+  body.alumno .tabs{display:none}
+  body.control #clase{display:none!important}
+  body.control .tabs{display:none}
+  body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
+  .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
+  .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
+  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
+</nav>
+
+<!-- ================= CLASE (docente) ================= -->
+<section id="clase" class="vista on">
+
+  <img id="logo-up" class="logo-up docente-only" src="logo-up.png" alt="Universidad Panamericana">
+
+  <div id="slides">
+
+    <!-- 0 Portada -->
+    <article class="slide on">
+      <div class="centro">
+        <img class="logo-portada" src="logo-up.png" alt="Universidad Panamericana">
+        <p>Universidad Panamericana · MAT 0010 · Álgebra</p>
+        <h1>Unidad 4: Trigonometría</h1>
+        <p><b>Temas 4.4 a 4.7 · Leyes de senos y cosenos</b></p>
+        <p style="opacity:.8;margin-top:1rem">Dr. Jesús Adrián Cerda Rodríguez</p>
+      </div>
+    </article>
+
+    <!-- 1 Objetivos -->
+    <article class="slide">
+      <h2>🎯 Objetivos de la sesión</h2>
+      <ol>
+        <li>Enunciar y aplicar la <b>ley de senos</b> para resolver triángulos oblicuángulos.</li>
+        <li>Enunciar y aplicar la <b>ley de cosenos</b> en triángulos oblicuángulos.</li>
+        <li>Decidir qué ley conviene usar y <b>resolver por completo</b> un triángulo no rectángulo.</li>
+        <li>Aplicar ambas leyes a problemas de <b>distancias, navegación y alturas</b>.</li>
+      </ol>
+    </article>
+
+    <!-- 2 QR -->
+    <article class="slide">
+      <h2>📱 Escaneen para participar</h2>
+      <div class="centro">
+        <div class="qr-box"><div id="qr"></div></div>
+      </div>
+    </article>
+
+    <!-- 3 Encuesta -->
+    <article class="slide">
+      <h2>📊 Encuesta rápida</h2>
+      <p id="enc-pregunta"></p>
+      <div id="enc-barras" style="margin-top:.6rem"></div>
+      <p style="opacity:.8;margin-top:.8rem">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>
+    </article>
+
+    <!-- 4 · 4.4 Notación y triángulos oblicuángulos -->
+    <article class="slide">
+      <h2>4.4 Triángulos oblicuángulos</h2>
+      <p>Un <b>triángulo oblicuángulo</b> es aquel que <em>no</em> tiene ángulo recto. Todos sus ángulos son distintos de $90^\circ$.</p>
+      <div class="caja"><p><b>Notación estándar.</b> Los vértices se denotan $A$, $B$, $C$. Los lados opuestos a esos vértices se denotan con las mismas letras en minúscula: $a$, $b$, $c$.</p></div>
+      <ul>
+        <li>Los tres ángulos suman siempre: $A+B+C=180^\circ$.</li>
+        <li>En todo triángulo, <b>al lado mayor se opone el ángulo mayor</b> y viceversa.</li>
+        <li>Las leyes de senos y cosenos generalizan el teorema de Pitágoras y las razones trigonométricas del triángulo rectángulo.</li>
+      </ul>
+    </article>
+
+    <!-- 5 · 4.4 Ley de senos -->
+    <article class="slide">
+      <h2>4.4 Ley de senos</h2>
+      <div class="caja centro">
+        $$\frac{a}{\sin A}=\frac{b}{\sin B}=\frac{c}{\sin C}$$
+      </div>
+      <p>Las tres razones son iguales al diámetro $2R$ de la circunferencia circunscrita al triángulo.</p>
+      <ul>
+        <li><b>Se usa</b> cuando se conocen:
+          <ul>
+            <li>dos ángulos y un lado (casos <b>AAS</b> y <b>ASA</b>), o</li>
+            <li>dos lados y el ángulo opuesto a uno de ellos (caso <b>SSA</b>).</li>
+          </ul>
+        </li>
+        <li><b>No se usa</b> directamente cuando solo se conocen los tres lados (<b>SSS</b>) o dos lados y el ángulo entre ellos (<b>SAS</b>).</li>
+      </ul>
+    </article>
+
+    <!-- 6 · 4.4 Ejemplo AAS -->
+    <article class="slide">
+      <h2>4.4 Ejemplo resuelto (AAS)</h2>
+      <p>En un triángulo, $A=40^\circ$, $B=65^\circ$ y $a=10$. Halle $C$, $b$ y $c$.</p>
+      <div class="caja">
+        <ol>
+          <li>Tercer ángulo: $C=180^\circ-40^\circ-65^\circ=75^\circ$.</li>
+          <li>Lado $b$: $\dfrac{b}{\sin 65^\circ}=\dfrac{10}{\sin 40^\circ}\Rightarrow b=\dfrac{10\sin 65^\circ}{\sin 40^\circ}\approx\dfrac{10(0.9063)}{0.6428}\approx 14.10$.</li>
+          <li>Lado $c$: $\dfrac{c}{\sin 75^\circ}=\dfrac{10}{\sin 40^\circ}\Rightarrow c=\dfrac{10\sin 75^\circ}{\sin 40^\circ}\approx\dfrac{10(0.9659)}{0.6428}\approx 15.03$.</li>
+        </ol>
+        <p><b>Resultado:</b> $C=75^\circ$, $b\approx 14.10$, $c\approx 15.03$.</p>
+      </div>
+    </article>
+
+    <!-- 7 · 4.4 Caso ambiguo SSA -->
+    <article class="slide">
+      <h2>4.4 El caso ambiguo (SSA)</h2>
+      <p>Con dos lados y el ángulo opuesto a uno de ellos puede haber <b>cero, una o dos soluciones</b>.</p>
+      <div class="caja"><p><b>Ejemplo.</b> $a=5$, $b=8$, $A=30^\circ$.</p>
+        <ol>
+          <li>$\sin B=\dfrac{b\sin A}{a}=\dfrac{8(0.5)}{5}=0.8$.</li>
+          <li>Dos ángulos posibles: $B_1\approx 53.13^\circ$ y $B_2=180^\circ-53.13^\circ=126.87^\circ$.</li>
+          <li>Caso 1: $B=53.13^\circ\Rightarrow C=96.87^\circ\Rightarrow c\approx\dfrac{5\sin 96.87^\circ}{\sin 30^\circ}\approx 9.92$.</li>
+          <li>Caso 2: $B=126.87^\circ\Rightarrow C=23.13^\circ\Rightarrow c\approx\dfrac{5\sin 23.13^\circ}{\sin 30^\circ}\approx 3.93$.</li>
+        </ol>
+        <p><b>Hay dos triángulos válidos.</b></p>
+      </div>
+    </article>
+
+    <!-- 8 · 4.5 Ley de cosenos -->
+    <article class="slide">
+      <h2>4.5 Ley de cosenos</h2>
+      <div class="caja centro">
+        $$a^2=b^2+c^2-2bc\cos A$$
+        $$b^2=a^2+c^2-2ac\cos B$$
+        $$c^2=a^2+b^2-2ab\cos C$$
+      </div>
+      <ul>
+        <li><b>Se usa</b> cuando se conocen:
+          <ul>
+            <li>dos lados y el ángulo <em>entre</em> ellos (caso <b>SAS</b>), o</li>
+            <li>los tres lados (caso <b>SSS</b>).</li>
+          </ul>
+        </li>
+        <li>Si $C=90^\circ$, entonces $\cos 90^\circ=0$ y la fórmula se reduce al <b>teorema de Pitágoras</b>: $c^2=a^2+b^2$.</li>
+        <li>La ley de cosenos permite además <b>clasificar</b> el triángulo: si $c^2\lt a^2+b^2$ el ángulo $C$ es agudo; si $c^2\gt a^2+b^2$ es obtuso.</li>
+      </ul>
+    </article>
+
+    <!-- 9 · 4.5 Ejemplo SAS -->
+    <article class="slide">
+      <h2>4.5 Ejemplo resuelto (SAS)</h2>
+      <p>En un triángulo, $b=7$, $c=10$ y $A=45^\circ$. Halle el lado $a$.</p>
+      <div class="caja">
+        <ol>
+          <li>Aplicamos ley de cosenos: $a^2=b^2+c^2-2bc\cos A$.</li>
+          <li>$a^2=7^2+10^2-2(7)(10)\cos 45^\circ$.</li>
+          <li>$a^2=49+100-140\left(\dfrac{\sqrt 2}{2}\right)=149-70\sqrt 2\approx 149-98.99=50.01$.</li>
+          <li>$a\approx\sqrt{50.01}\approx 7.07$.</li>
+        </ol>
+        <p><b>Resultado:</b> $a\approx 7.07$.</p>
+      </div>
+    </article>
+
+    <!-- 10 · 4.5 Ejemplo SSS -->
+    <article class="slide">
+      <h2>4.5 Ejemplo resuelto (SSS)</h2>
+      <p>En un triángulo, $a=8$, $b=5$, $c=7$. Halle los tres ángulos.</p>
+      <div class="caja">
+        <ol>
+          <li>$\cos C=\dfrac{a^2+b^2-c^2}{2ab}=\dfrac{64+25-49}{80}=\dfrac{40}{80}=0.5\Rightarrow C=60^\circ$.</li>
+          <li>$\cos A=\dfrac{b^2+c^2-a^2}{2bc}=\dfrac{25+49-64}{70}=\dfrac{10}{70}\approx 0.1429\Rightarrow A\approx 81.79^\circ$.</li>
+          <li>$B=180^\circ-60^\circ-81.79^\circ\approx 38.21^\circ$.</li>
+        </ol>
+        <p><b>Resultado:</b> $A\approx 81.79^\circ$, $B\approx 38.21^\circ$, $C=60^\circ$.</p>
+      </div>
+    </article>
+
+    <!-- 11 · RETO (práctica en vivo) -->
+    <article class="slide">
+      <h2>🧠 Ejercicio para la clase</h2>
+      <div id="reto-vista"></div>
+    </article>
+
+    <!-- 12 · 4.6 Cómo decidir qué ley usar -->
+    <article class="slide">
+      <h2>4.6 ¿Qué ley conviene usar?</h2>
+      <div class="caja">
+        <table style="width:100%;font-size:1rem;border-collapse:collapse">
+          <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Datos conocidos</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Caso</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Ley</th></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Dos ángulos y un lado</td><td style="padding:.3rem;border-bottom:1px solid #8884">AAS / ASA</td><td style="padding:.3rem;border-bottom:1px solid #8884">Senos</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Dos lados y el ángulo opuesto a uno de ellos</td><td style="padding:.3rem;border-bottom:1px solid #8884">SSA</td><td style="padding:.3rem;border-bottom:1px solid #8884">Senos (cuidado con el caso ambiguo)</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Dos lados y el ángulo entre ellos</td><td style="padding:.3rem;border-bottom:1px solid #8884">SAS</td><td style="padding:.3rem;border-bottom:1px solid #8884">Cosenos</td></tr>
+          <tr><td style="padding:.3rem">Los tres lados</td><td style="padding:.3rem">SSS</td><td style="padding:.3rem">Cosenos</td></tr>
+        </table>
+      </div>
+      <div class="caja"><p><b>Regla práctica.</b> Si entra el ángulo entre dos lados conocidos o hay tres lados, cosenos. Si entra un ángulo con su lado opuesto (o dos ángulos), senos.</p></div>
+    </article>
+
+    <!-- 13 · 4.6 Resolución completa -->
+    <article class="slide">
+      <h2>4.6 Resolución completa de un triángulo oblicuángulo</h2>
+      <p>En un triángulo, $a=10$, $B=50^\circ$ y $C=70^\circ$. Resuélvalo por completo.</p>
+      <div class="caja">
+        <ol>
+          <li>$A=180^\circ-50^\circ-70^\circ=60^\circ$.</li>
+          <li>Por ley de senos: $b=\dfrac{10\sin 50^\circ}{\sin 60^\circ}\approx\dfrac{10(0.7660)}{0.8660}\approx 8.85$.</li>
+          <li>De igual forma: $c=\dfrac{10\sin 70^\circ}{\sin 60^\circ}\approx\dfrac{10(0.9397)}{0.8660}\approx 10.85$.</li>
+          <li>Verificación con ley de cosenos: $c^2\approx 100+78.32-2(10)(8.85)(0.3420)\approx 117.8$, así $c\approx 10.85$ ✓.</li>
+        </ol>
+        <p><b>Resultado:</b> $A=60^\circ$, $b\approx 8.85$, $c\approx 10.85$.</p>
+      </div>
+    </article>
+
+    <!-- 14 · 4.6 Área de un triángulo -->
+    <article class="slide">
+      <h2>4.6 Área de un triángulo oblicuángulo</h2>
+      <div class="caja centro">
+        $$\text{Área}=\tfrac12\,ab\sin C=\tfrac12\,bc\sin A=\tfrac12\,ac\sin B$$
+      </div>
+      <p>También puede calcularse con la <b>fórmula de Herón</b>: si $s=\dfrac{a+b+c}{2}$, entonces</p>
+      <div class="caja centro">$\text{Área}=\sqrt{s(s-a)(s-b)(s-c)}$</div>
+      <div class="caja"><p><b>Ejemplo.</b> En un triángulo, $b=6$, $c=8$ y $A=30^\circ$: $\text{Área}=\tfrac12(6)(8)\sin 30^\circ=24(0.5)=12$.</p></div>
+    </article>
+
+    <!-- 15 · 4.7 Aplicación: distancias -->
+    <article class="slide">
+      <h2>4.7 Aplicación: distancia entre dos puntos inaccesibles</h2>
+      <p>Dos puntos $P$ y $Q$ están separados por un lago. Desde un punto $R$ se mide: $RP=50$ m, $RQ=70$ m y el ángulo $\angle PRQ=60^\circ$. ¿Cuál es la distancia $PQ$?</p>
+      <div class="caja">
+        <ol>
+          <li>Tenemos dos lados y el ángulo entre ellos: caso <b>SAS</b> → ley de cosenos.</li>
+          <li>$PQ^2=50^2+70^2-2(50)(70)\cos 60^\circ$.</li>
+          <li>$PQ^2=2500+4900-7000(0.5)=3900$.</li>
+          <li>$PQ=\sqrt{3900}\approx 62.45$ m.</li>
+        </ol>
+        <p><b>Resultado:</b> los puntos están separados por unos $62.5$ m.</p>
+      </div>
+    </article>
+
+    <!-- 16 · 4.7 Aplicación: navegación -->
+    <article class="slide">
+      <h2>4.7 Aplicación: navegación</h2>
+      <p>Un barco navega $30$ km al norte y luego $40$ km en dirección $\text{N}60^\circ\text{E}$. ¿A qué distancia está del punto de partida?</p>
+      <div class="caja">
+        <ol>
+          <li>Las dos direcciones forman un ángulo de $60^\circ$ entre sí.</li>
+          <li>Caso <b>SAS</b>: $d^2=30^2+40^2-2(30)(40)\cos 60^\circ$.</li>
+          <li>$d^2=900+1600-2400(0.5)=1300$.</li>
+          <li>$d=\sqrt{1300}\approx 36.06$ km.</li>
+        </ol>
+        <p><b>Resultado:</b> el barco está a unos $36.1$ km del punto de partida.</p>
+      </div>
+    </article>
+
+    <!-- 17 · 4.7 Aplicación: alturas -->
+    <article class="slide">
+      <h2>4.7 Aplicación: altura usando dos observaciones</h2>
+      <p>Una torre de $40$ m se ve desde dos puntos alineados con su base. Desde el más lejano $A$ el ángulo de elevación es $30^\circ$; desde el más cercano $B$ es $45^\circ$. Halle la distancia $AB$.</p>
+      <div class="caja">
+        <ol>
+          <li>Distancia de $A$ a la base: $d_A=\dfrac{40}{\tan 30^\circ}=40\sqrt 3\approx 69.28$ m.</li>
+          <li>Distancia de $B$ a la base: $d_B=\dfrac{40}{\tan 45^\circ}=40$ m.</li>
+          <li>Como $A$, $B$ y la base están alineados: $AB=d_A-d_B\approx 69.28-40=29.28$ m.</li>
+        </ol>
+        <p><b>Resultado:</b> la distancia entre los dos puntos es aproximadamente $29.3$ m.</p>
+      </div>
+    </article>
+
+    <!-- 18 · Errores comunes y resumen -->
+    <article class="slide">
+      <h2>Errores comunes y resumen</h2>
+      <div class="caja">
+        <p><b>Errores frecuentes:</b></p>
+        <ul>
+          <li>Usar la ley de senos cuando solo se conocen los tres lados (SSS): debe ser <b>ley de cosenos</b>.</li>
+          <li>Olvidar el caso ambiguo en SSA: hay que revisar si el segundo ángulo también es válido.</li>
+          <li>Confundir lados con ángulos en la notación: $a$ es el lado opuesto al ángulo $A$.</li>
+          <li>No verificar con la suma de ángulos ($180^\circ$) ni con la ley de cosenos.</li>
+          <li>Usar la calculadora en radianes cuando los datos están en grados.</li>
+        </ul>
+      </div>
+      <div class="caja"><p><b>Método general:</b> 1) dibujar y etiquetar; 2) identificar el caso (AAS, ASA, SSA, SAS, SSS); 3) elegir la ley; 4) despejar; 5) verificar con otra ley o con la suma de ángulos.</p></div>
+    </article>
+
+    <!-- 19 · Palabras -->
+    <article class="slide">
+      <h2>☁️ ¿Qué te llevas de la clase de hoy?</h2>
+      <p>Una palabra o una frase corta. Aparecerá en vivo.</p>
+      <div class="nube" id="nube"></div>
+    </article>
+
+    <!-- 20 · Podio -->
+    <article class="slide">
+      <h2>🏅 Podio de aciertos en retos</h2>
+      <div class="podio" id="podio"></div>
+      <p class="centro" id="podio-aviso" style="opacity:.8"></p>
+    </article>
+
+    <!-- 21 · Bibliografía -->
+    <article class="slide">
+      <h2>📖 Bibliografía sugerida</h2>
+      <ul>
+        <li><b>Álgebra y trigonometría:</b> Swokowski, E. W. y Cole, J. A., <i>Álgebra y trigonometría con geometría analítica</i> (leyes de senos y cosenos, resolución de triángulos).</li>
+        <li><b>Álgebra:</b> Baldor, J. A., <i>Álgebra</i> (triángulos oblicuángulos y aplicaciones).</li>
+        <li><b>Trigonometría:</b> Larson, R., <i>Trigonometría</i> (ley de senos, ley de cosenos y aplicaciones).</li>
+      </ul>
+      <p style="opacity:.75;font-size:1rem;margin-top:.8rem">Verifique edición y numeración de capítulos antes de citarlos en material formal.</p>
+    </article>
+
+  </div>
+
+  <div class="ctrl docente-only">
+    <button class="b" id="prev">◀</button>
+    <span id="cnt"></span>
+    <button class="b" id="next">▶</button>
+    <button class="b" id="ctrl-abrir" title="Abrir el control de práctica en una ventana aparte">🎛 Control</button>
+    <button class="b" id="reset" title="Borrar participaciones y empezar de nuevo">⟲ Reiniciar</button>
+  </div>
+
+  <!-- Vista del alumno: lo que se muestra según la diapositiva actual -->
+  <div class="card alumno-only" id="vivo">
+    <h2 id="v-titulo" style="color:var(--verde-claro);margin-bottom:.6rem">Conectando…</h2>
+    <div id="v-cuerpo"></div>
+  </div>
+</section>
+
+<!-- ================= PRÁCTICA ================= -->
+<section id="practica" class="vista">
+  <div class="card">
+    <h2 style="color:var(--verde-claro);margin-bottom:.6rem">Control de práctica en vivo</h2>
+    <p>Los alumnos ven el mismo ejercicio en su celular. La respuesta correcta no aparece en la pantalla hasta que usted la revele.</p>
+    <p style="margin-top:.8rem"><b>1.</b> Elija un ejercicio y pulse <b>Abrir</b>. La pantalla pasa a la diapositiva de práctica.</p>
+    <p><b>2.</b> Cuando los alumnos hayan respondido, pulse <b>Revelar respuesta</b>.</p>
+    <p><b>3.</b> Pulse <b>Cerrar</b> para volver a la espera.</p>
+    <select id="sel-reto" style="margin-top:.8rem"></select>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn" id="abrir">▶ Abrir ejercicio</button>
+      <button class="btn" id="revelar">👁 Revelar respuesta</button>
+      <button class="btn" id="cerrar" style="background:#b91c1c">■ Cerrar</button>
+    </div>
+    <p id="ctrl-estado" class="msg"></p>
+    <div style="margin-top:1.2rem;border-top:1px solid var(--borde);padding-top:.9rem">
+      <p><b>Encuesta rápida</b> (diapositiva 3)</p>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn" id="revelar-enc">👁 Revelar respuesta</button>
+        <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos y reiniciar encuesta</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ==================== CONFIGURACIÓN ==================== */
+const SALA = 'algebra-u4-leyes-senos-cosenos';
+const CONFIG = {
+  firebase: {
+    apiKey: "",
+    authDomain: "clases-algebra-slides.firebaseapp.com",
+    databaseURL: "https://clases-algebra-slides-default-rtdb.firebaseio.com",
+    projectId: "clases-algebra-slides",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  }
+};
+const R = 'sala/' + SALA;
+const esAlumno = new URLSearchParams(location.search).has('p');
+if (esAlumno) document.body.classList.add('alumno');
+const CONTROL = new URLSearchParams(location.search).has('control');
+if (CONTROL) document.body.classList.add('control');
+const $ = id => document.getElementById(id);
+const linkAlumno = location.href.split('?')[0] + '?p=1';
+
+// Diapositivas que son actividades en vivo (índice → tipo)
+const TIPO = {2:'qr', 3:'encuesta', 11:'reto', 19:'palabras', 20:'podio'};
+
+const ENCUESTA = {
+  q: String.raw`Si en un triángulo conoces los tres lados, ¿qué ley usarías para hallar los ángulos?`,
+  o: [String.raw`Ley de senos`,
+      String.raw`Ley de cosenos`,
+      String.raw`Teorema de Pitágoras`,
+      String.raw`Fórmula de Herón`],
+  a: 1
+};
+
+/* ==================== UTILIDADES ==================== */
+function mates(el){
+  if(typeof renderMathInElement!=='function') return;
+  renderMathInElement(el,{
+    macros:{'\\distinto':'\\mathrel{\\mathrlap{\\,/}{=}}'},
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  });
+}
+function barajar(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function aArray(v){ return Array.isArray(v) ? v : Object.values(v || {}); }
+const VERSION_KEY = () => `${SALA}-${VER}-`;
+let VER = '0';
+const flag = k => localStorage.getItem(VERSION_KEY() + k) === '1';
+const setFlag = k => localStorage.setItem(VERSION_KEY() + k, '1');
+const lsGet = k => { try { return localStorage.getItem(VERSION_KEY() + k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(VERSION_KEY() + k, v); } catch(e){} };
+
+let ESTADO = {slide:0, reto:null};
+let DATOS = {votos:{}, respuestas:{}, nube:{}};
+
+/* ==================== FIREBASE ==================== */
+const FB_OK = typeof firebase !== 'undefined';
+const STUB_REF = {on(){}, once(){ return Promise.resolve({val: () => null}); }, push(){ return {}; }, set(){ return Promise.resolve(); },
+                  update(){ return Promise.resolve(); }, remove(){ return Promise.resolve(); }};
+let db = {ref(){ return STUB_REF; }};
+if (FB_OK){
+  try { firebase.initializeApp(CONFIG.firebase); db = firebase.database(); }
+  catch(e){ console.error('Firebase: ', e); }
+} else {
+  console.warn('Firebase no cargó: la clase funciona, sin conexión en vivo.');
+}
+
+db.ref(R + '/ver').on('value', s => { VER = s.val() || '0'; renderAlumno(); });
+db.ref(R + '/estado').on('value', s => {
+  ESTADO = s.val() || {slide:0, reto:null};
+  if (esAlumno){ renderAlumno(); return; }
+  if (!CONTROL && typeof ESTADO.slide === 'number' && ESTADO.slide !== k) mostrar(ESTADO.slide);
+  renderDocenteVivo();
+});
+db.ref(R + '/votos').on('value', s => { DATOS.votos = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/respuestas').on('value', s => { DATOS.respuestas = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/nube').on('value', s => { DATOS.nube = s.val() || {}; renderDocenteVivo(); });
+
+/* ==================== CLASE: DIAPOSITIVAS (docente) ==================== */
+const slides = [...document.querySelectorAll('#slides .slide')];
+let k = 0;
+
+function mostrar(n){
+  k = Math.max(0, Math.min(n, slides.length - 1));
+  slides.forEach((s, i) => s.classList.toggle('on', i === k));
+  $('cnt').textContent = (k + 1) + ' / ' + slides.length;
+  $('logo-up').style.display = k === 0 ? 'none' : 'block';
+  mates($('clase'));
+}
+function ir(n){
+  mostrar(n);
+  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
+  renderDocenteVivo();
+}
+$('next').onclick = () => ir(k + 1);
+$('prev').onclick = () => ir(k - 1);
+document.addEventListener('keydown', e => {
+  if (esAlumno || CONTROL || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!$('clase').classList.contains('on')) return;
+  if (['ArrowRight',' ','PageDown'].includes(e.key)){ e.preventDefault(); ir(k + 1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
+});
+
+function vaciarColeccion(ruta){
+  return db.ref(R + '/' + ruta).once('value').then(s => {
+    const v = s.val() || {};
+    return Promise.all(Object.keys(v).map(c => db.ref(R + '/' + ruta + '/' + c).remove()));
+  });
+}
+function vaciarRespuestas(){
+  return db.ref(R + '/respuestas').once('value').then(s => {
+    const v = s.val() || {};
+    const tareas = [];
+    Object.keys(v).forEach(t => Object.keys(v[t] || {}).forEach(n =>
+      tareas.push(db.ref(R + '/respuestas/' + t + '/' + n).remove())));
+    return Promise.all(tareas);
+  });
+}
+function avisarError(e){ alert('No se pudo completar. Revise la conexión o las reglas de Firebase.\n' + (e && e.message ? e.message : e)); }
+
+$('reset').onclick = () => {
+  if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
+  Promise.all([vaciarColeccion('votos'), vaciarColeccion('nube'), vaciarRespuestas()])
+    .then(() => db.ref(R + '/estado').update({slide: k, reto: null, encuestaRevelada: false}))
+    .then(() => db.ref(R + '/ver').set(String(Date.now())))
+    .catch(avisarError);
+};
+
+$('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
+
+/* ==================== PESTAÑAS ==================== */
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
+    mates($(b.dataset.v));
+  };
+});
+if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
+
+/* ==================== DOCENTE: QR, retos y resultados ==================== */
+if (!esAlumno){
+  if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
+  $('enc-pregunta').innerHTML = ENCUESTA.q;
+
+  $('abrir').onclick = () => {
+    const i = +$('sel-reto').value;
+    const perm = barajar([...Array(BANCO[i].o.length).keys()]);
+    ir(SLIDE_RETO);
+    db.ref(R + '/estado/reto').set({i, perm, t: Date.now(), revelada: false});
+  };
+  $('revelar').onclick = () => {
+    if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
+  };
+  $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
+  $('borrar-votos').onclick = () => {
+    if (!confirm('¿Borrar los votos de la encuesta rápida?')) return;
+    vaciarColeccion('votos')
+      .then(() => db.ref(R + '/estado').update({encuestaRevelada: false}))
+      .catch(avisarError);
+  };
+  $('revelar-enc').onclick = () => db.ref(R + '/estado').update({encuestaRevelada: true});
+}
+
+function barras(cont, etiquetas, cuentas, correcta){
+  cont.innerHTML = '';
+  const total = cuentas.reduce((a, b) => a + b, 0) || 1;
+  etiquetas.forEach((t, j) => {
+    const f = document.createElement('div');
+    f.className = 'barra-fila' + (j === correcta ? ' ok-fila' : '');
+    f.innerHTML = `<div class="etq">${t}</div>
+      <div class="pista"><div class="relleno" style="width:${cuentas[j] / total * 100}%"></div></div>
+      <div class="conteo">${cuentas[j]}</div>`;
+    cont.appendChild(f);
+  });
+  mates(cont);
+}
+
+function contar(obj, n){
+  const c = Array(n).fill(0);
+  Object.values(obj || {}).forEach(v => { if (c[v.op] !== undefined) c[v.op]++; });
+  return c;
+}
+
+function ranking(){
+  const agg = {};
+  Object.values(DATOS.respuestas || {}).forEach(reto => {
+    Object.values(reto || {}).forEach(v => {
+      agg[v.n] = agg[v.n] || {n: v.n, ok: 0, tot: 0};
+      agg[v.n].tot++;
+      if (v.ok) agg[v.n].ok++;
+    });
+  });
+  return Object.values(agg).sort((a, b) => b.ok - a.ok || a.tot - b.tot || a.n.localeCompare(b.n)).slice(0, 3);
+}
+
+function renderDocenteVivo(){
+  if (esAlumno) return;
+
+  // Encuesta
+  const c = contar(DATOS.votos, ENCUESTA.o.length);
+  barras($('enc-barras'), ENCUESTA.o, c, ESTADO.encuestaRevelada ? ENCUESTA.a : -1);
+
+  // Práctica en vivo
+  if (ESTADO.reto){
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const correcta = perm.indexOf(p.a);
+    const ops = aArray(perm).map(orig => p.o[orig]);
+    const entradas = DATOS.respuestas[abierto] || {};
+    const lista = Object.values(entradas);
+    const aciertos = lista.filter(v => v.ok).length;
+    $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
+      `<div id="reto-bar"></div>` +
+      `<p class="centro" style="margin-top:.6rem">Respuestas: ${lista.length}${revelada ? ' · Correctas: ' + aciertos : ''}</p>` +
+      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>');
+    barras($('reto-bar'), ops, contar(entradas, ops.length), revelada ? correcta : -1);
+    mates($('reto-vista'));
+    $('ctrl-estado').textContent = `Ejercicio ${i + 1} abierto · Respuestas: ${lista.length} · ${revelada ? 'Respuesta revelada' : 'Sin revelar'}`;
+    $('revelar').disabled = revelada;
+  } else {
+    $('reto-vista').innerHTML = '<p class="centro" style="opacity:.8">Abra un ejercicio desde la pestaña Práctica.</p>';
+    $('ctrl-estado').textContent = 'No hay ejercicio abierto.';
+    $('revelar').disabled = true;
+  }
+
+  // Nube
+  const colores = ['#e7c99a','#B9975B','#ffffff','#ffffff','#c9a0ad'];
+  $('nube').innerHTML = '';
+  Object.values(DATOS.nube).forEach((v, n) => {
+    const s = document.createElement('span');
+    s.className = 'palabra';
+    s.style.color = colores[n % colores.length];
+    s.textContent = v.t;
+    $('nube').appendChild(s);
+  });
+
+  // Podio
+  const top = ranking();
+  $('podio').innerHTML = '';
+  if (!top.length){
+    $('podio-aviso').textContent = 'Aún no hay respuestas con nombre en los retos.';
+  } else {
+    $('podio-aviso').textContent = '';
+    [1, 0, 2].forEach(j => {
+      const r = top[j];
+      if (!r) return;
+      const d = document.createElement('div');
+      d.className = 'puesto p' + (j + 1);
+      d.innerHTML = `<b>${['🥇','🥈','🥉'][j]}</b><h3>${r.n}</h3><small>${r.ok} de ${r.tot} correctas</small>`;
+      $('podio').appendChild(d);
+    });
+  }
+}
+
+/* ==================== ALUMNO: vista en vivo ==================== */
+function renderAlumno(){
+  if (!esAlumno) return;
+  const s = ESTADO.slide ?? 0;
+  const tipo = TIPO[s];
+  const t = $('v-titulo'), c = $('v-cuerpo');
+  c.innerHTML = '';
+
+  if (tipo === 'encuesta'){
+    t.textContent = '📊 Encuesta rápida';
+    c.innerHTML = `<p>${ENCUESTA.q}</p>`;
+    if (flag('enc')){
+      c.insertAdjacentHTML('beforeend', '<p class="msg">Ya respondiste ✅</p>');
+    } else {
+      const ops = document.createElement('div');
+      ops.className = 'ops';
+      ENCUESTA.o.forEach((txt, j) => {
+        const b = document.createElement('button');
+        b.className = 'op';
+        b.innerHTML = txt;
+        b.onclick = () => {
+          db.ref(R + '/votos').push({op: j, t: Date.now()});
+          setFlag('enc');
+          renderAlumno();
+        };
+        ops.appendChild(b);
+      });
+      c.appendChild(ops);
+    }
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'reto'){
+    t.textContent = '🧠 Ejercicio para la clase';
+    if (!ESTADO.reto){
+      c.innerHTML = '<p>Esperando que el docente abra un ejercicio…</p>';
+      return;
+    }
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const clave = 'reto-' + abierto;
+    const previa = lsGet(clave);
+    const elegida = lsGet(clave + '-op');
+    c.innerHTML = `<div class="enun">${p.q}</div>
+      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${NOMBRE.replace(/"/g,'')}">
+      <div class="ops"></div><div class="msg" id="msg-reto"></div><div id="res-reto"></div>`;
+    const cont = c.querySelector('.ops');
+    const bloqueado = previa !== null || revelada;
+    aArray(perm).forEach((orig, j) => {
+      const b = document.createElement('button');
+      b.className = 'op';
+      b.innerHTML = p.o[orig];
+      b.disabled = bloqueado;
+      if (revelada && orig === p.a) b.classList.add('ok');
+      if (elegida === String(j) && previa === '0') b.classList.add('ko');
+      b.onclick = () => {
+        const n = NOMBRE.trim();
+        if (!n){ $('msg-reto').textContent = 'Escribe tu nombre antes de responder.'; return; }
+        const key = n.replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
+        const ok = orig === p.a;
+        db.ref(`${R}/respuestas/${abierto}/${key}`).set({n, op: j, ok, t: Date.now()});
+        lsSet(clave, ok ? '1' : '0');
+        lsSet(clave + '-op', String(j));
+        renderAlumno();
+      };
+      cont.appendChild(b);
+    });
+    $('nombre-alumno').oninput = e => { NOMBRE = e.target.value; };
+    let msg = '';
+    if (previa === '1') msg = '¡Correcta! ✅';
+    else if (previa === '0') msg = 'Incorrecta ❌';
+    else if (revelada) msg = 'La respuesta ya fue revelada.';
+    $('msg-reto').textContent = msg;
+    if (revelada) $('res-reto').innerHTML = explicacion(p);
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'palabras'){
+    t.textContent = '☁️ ¿Qué te llevas de hoy?';
+    c.innerHTML = `<input id="palabra" placeholder="Una palabra o una frase corta" maxlength="120">
+      <button class="btn" id="btn-palabra">Enviar</button><div class="msg" id="msg-palabra"></div>`;
+    if (flag('palabra')){
+      $('msg-palabra').textContent = 'Ya enviaste tu respuesta ✅';
+      $('btn-palabra').disabled = true;
+    }
+    $('btn-palabra').onclick = () => {
+      const txt = $('palabra').value.trim().slice(0, 120);
+      if (!txt) return;
+      db.ref(R + '/nube').push({t: txt});
+      setFlag('palabra');
+      renderAlumno();
+    };
+    return;
+  }
+
+  if (tipo === 'podio'){
+    t.textContent = '🏅 Podio';
+    c.innerHTML = '<p>Mira el podio en la pantalla del docente 👀</p>';
+    return;
+  }
+
+  t.textContent = s === 0 ? 'Bienvenidos' : 'Mira la pantalla 👀';
+  c.innerHTML = `<p>Sigue la clase en la pantalla. La actividad aparecerá aquí cuando el docente la abra.</p>`;
+}
+
+/* ==================== PRÁCTICA: banco de ejercicios ==================== */
+/* n = nivel, a = índice de la opción correcta antes de barajar
+   Niveles: 1) ley de senos, 2) ley de cosenos, 3) criterios y casos,
+            4) combinación / área, 5) aplicaciones. */
+const BANCO=[
+  /* ─────────── NIVEL 1 · Ley de senos ─────────── */
+  {n:1, q:String.raw`En un triángulo, $A=30^\circ$, $B=45^\circ$ y $a=10$. Halle $b$.`,
+   o:[String.raw`$10\sqrt{2}\approx 14.14$`, String.raw`$5\sqrt{2}\approx 7.07$`, String.raw`$10\sqrt{3}\approx 17.32$`, String.raw`$20$`], a:0,
+   ex:[String.raw`Ley de senos: $\dfrac{b}{\sin 45^\circ}=\dfrac{10}{\sin 30^\circ}$.`,
+       String.raw`$b=\dfrac{10\cdot(\sqrt 2/2)}{1/2}=10\sqrt 2\approx 14.14$.`]},
+  {n:1, q:String.raw`En un triángulo, $a=8$, $A=30^\circ$ y $B=60^\circ$. Halle $b$.`,
+   o:[String.raw`$4\sqrt{3}\approx 6.93$`, String.raw`$8\sqrt{3}\approx 13.86$`, String.raw`$8\sqrt{2}\approx 11.31$`, String.raw`$16$`], a:1,
+   ex:[String.raw`$\dfrac{b}{\sin 60^\circ}=\dfrac{8}{\sin 30^\circ}$.`,
+       String.raw`$b=\dfrac{8\cdot(\sqrt 3/2)}{1/2}=8\sqrt 3\approx 13.86$.`]},
+  {n:1, q:String.raw`¿Cuál es el enunciado correcto de la ley de senos?`,
+   o:[String.raw`$a^2=b^2+c^2-2bc\cos A$`,
+      String.raw`$\dfrac{a}{\sin A}=\dfrac{b}{\sin B}=\dfrac{c}{\sin C}$`,
+      String.raw`$\dfrac{\sin A}{a}=\dfrac{\cos B}{b}=\dfrac{\cos C}{c}$`,
+      String.raw`$a+b+c=180^\circ$`], a:1,
+   ex:[String.raw`La ley de senos iguala los cocientes lado/seno del ángulo opuesto.`,
+       String.raw`Las otras fórmulas son la de cosenos, una variante incorrecta o la suma de ángulos.`]},
+  {n:1, q:String.raw`En un triángulo, $B=50^\circ$, $C=70^\circ$ y $a=12$. Halle $b$ (use $\sin 50^\circ\approx 0.766$ y $\sin 60^\circ\approx 0.866$).`,
+   o:[String.raw`$b\approx 9.6$`, String.raw`$b\approx 10.6$`, String.raw`$b\approx 11.6$`, String.raw`$b\approx 13.6$`], a:1,
+   ex:[String.raw`Primero $A=180^\circ-50^\circ-70^\circ=60^\circ$.`,
+       String.raw`$b=\dfrac{12\sin 50^\circ}{\sin 60^\circ}\approx\dfrac{12(0.766)}{0.866}\approx 10.61$.`]},
+  {n:1, q:String.raw`En un triángulo, $a=15$, $b=10$ y $A=60^\circ$. Halle $\sin B$.`,
+   o:[String.raw`$\sin B=\frac{\sqrt 3}{2}$`, String.raw`$\sin B=\frac{1}{2}$`, String.raw`$\sin B=\frac{\sqrt 3}{3}$`, String.raw`$\sin B=\frac{2}{3}$`], a:2,
+   ex:[String.raw`$\dfrac{\sin B}{b}=\dfrac{\sin A}{a}\Rightarrow\sin B=\dfrac{b\sin A}{a}$.`,
+       String.raw`$\sin B=\dfrac{10\cdot(\sqrt 3/2)}{15}=\dfrac{5\sqrt 3}{15}=\dfrac{\sqrt 3}{3}\approx 0.577$.`]},
+  {n:1, q:String.raw`En un triángulo, $a=6$, $b=3\sqrt 2$ y $A=45^\circ$. Halle $B$.`,
+   o:[String.raw`$30^\circ$`, String.raw`$45^\circ$`, String.raw`$60^\circ$`, String.raw`$90^\circ$`], a:0,
+   ex:[String.raw`$\sin B=\dfrac{b\sin A}{a}=\dfrac{(3\sqrt 2)(\sqrt 2/2)}{6}=\dfrac{3}{6}=\dfrac{1}{2}$.`,
+       String.raw`Como $B$ es un ángulo interior, $B=30^\circ$.`]},
+
+  /* ─────────── NIVEL 2 · Ley de cosenos ─────────── */
+  {n:2, q:String.raw`En un triángulo, $b=5$, $c=8$ y $A=60^\circ$. Halle $a$.`,
+   o:[String.raw`$a=7$`, String.raw`$a=\sqrt{89}\approx 9.43$`, String.raw`$a=13$`, String.raw`$a=\sqrt{49}$ (no aplica)`], a:0,
+   ex:[String.raw`Ley de cosenos: $a^2=5^2+8^2-2(5)(8)\cos 60^\circ$.`,
+       String.raw`$a^2=25+64-80(0.5)=89-40=49$, así $a=7$.`]},
+  {n:2, q:String.raw`En un triángulo, $a=3$, $b=4$ y $c=5$. Halle $C$.`,
+   o:[String.raw`$C=90^\circ$`, String.raw`$C=60^\circ$`, String.raw`$C=45^\circ$`, String.raw`$C=30^\circ$`], a:0,
+   ex:[String.raw`$\cos C=\dfrac{3^2+4^2-5^2}{2(3)(4)}=\dfrac{0}{24}=0$.`,
+       String.raw`Por lo tanto $C=90^\circ$ (es un triángulo rectángulo).`]},
+  {n:2, q:String.raw`¿Cuál es el enunciado correcto de la ley de cosenos?`,
+   o:[String.raw`$c^2=a^2+b^2-2ab\cos C$`,
+      String.raw`$c^2=a^2+b^2+2ab\cos C$`,
+      String.raw`$c^2=a^2-b^2-2ab\sin C$`,
+      String.raw`$\dfrac{c}{\cos C}=a+b$`], a:0,
+   ex:[String.raw`La ley de cosenos es $c^2=a^2+b^2-2ab\cos C$.`,
+       String.raw`Si $C=90^\circ$, $\cos C=0$ y se reduce a Pitágoras.`]},
+  {n:2, q:String.raw`En un triángulo, $a=7$, $b=10$ y $C=45^\circ$. Halle $c^2$.`,
+   o:[String.raw`$c^2=149-140\cdot\frac{\sqrt 2}{2}$`, String.raw`$c^2=149+140\cdot\frac{\sqrt 2}{2}$`, String.raw`$c^2=149$`, String.raw`$c^2=49+100+70$`], a:0,
+   ex:[String.raw`$c^2=a^2+b^2-2ab\cos C$.`,
+       String.raw`$c^2=49+100-2(7)(10)\cos 45^\circ=149-140\cdot\dfrac{\sqrt 2}{2}$.`]},
+  {n:2, q:String.raw`En un triángulo, $a=8$, $b=5$ y $c=7$. Halle $B$.`,
+   o:[String.raw`$B\approx 38.2^\circ$`, String.raw`$B\approx 45^\circ$`, String.raw`$B\approx 60^\circ$`, String.raw`$B\approx 25^\circ$`], a:0,
+   ex:[String.raw`$\cos B=\dfrac{a^2+c^2-b^2}{2ac}=\dfrac{64+49-25}{112}=\dfrac{88}{112}=\dfrac{11}{14}$.`,
+       String.raw`$B=\arccos(11/14)\approx 38.2^\circ$.`]},
+  {n:2, q:String.raw`En un triángulo, $b=4$, $c=6$ y $A=120^\circ$. Halle $a$.`,
+   o:[String.raw`$a=2\sqrt{19}\approx 8.72$`, String.raw`$a=6$`, String.raw`$a=\sqrt{52}\approx 7.21$`, String.raw`$a=10$`], a:0,
+   ex:[String.raw`$a^2=4^2+6^2-2(4)(6)\cos 120^\circ$.`,
+       String.raw`$\cos 120^\circ=-\tfrac12$, así $a^2=16+36+24=76$.`,
+       String.raw`$a=\sqrt{76}=2\sqrt{19}\approx 8.72$.`]},
+
+  /* ─────────── NIVEL 3 · Criterios y casos ─────────── */
+  {n:3, q:String.raw`¿Qué ley usarías para hallar $c$ si conoces $a$, $b$ y el ángulo $C$ entre ellos?`,
+   o:[String.raw`Ley de senos`, String.raw`Ley de cosenos`, String.raw`Teorema de Pitágoras`, String.raw`Fórmula del área`], a:1,
+   ex:[String.raw`Conocemos dos lados y el ángulo entre ellos: caso SAS.`,
+       String.raw`Corresponde a la ley de cosenos: $c^2=a^2+b^2-2ab\cos C$.`]},
+  {n:3, q:String.raw`¿Qué ley usarías para hallar el ángulo $B$ si conoces $a$, $b$ y $A$?`,
+   o:[String.raw`Ley de senos`, String.raw`Ley de cosenos`, String.raw`Teorema de Pitágoras`, String.raw`Fórmula del área`], a:0,
+   ex:[String.raw`Conocemos dos lados y el ángulo opuesto a uno de ellos: caso SSA.`,
+       String.raw`Se aplica $\dfrac{\sin B}{b}=\dfrac{\sin A}{a}$, es decir, la ley de senos.`]},
+  {n:3, q:String.raw`En un caso SSA con $a=5$, $b=10$ y $A=30^\circ$, ¿cuántas soluciones hay?`,
+   o:[String.raw`$0$`, String.raw`$1$`, String.raw`$2$`, String.raw`Infinitas`], a:1,
+   ex:[String.raw`$\sin B=\dfrac{10\sin 30^\circ}{5}=\dfrac{10(0.5)}{5}=1$.`,
+       String.raw`Por lo tanto $B=90^\circ$, único. Hay una sola solución.`]},
+  {n:3, q:String.raw`¿En qué caso la ley de senos puede arrojar dos triángulos distintos?`,
+   o:[String.raw`AAS`, String.raw`ASA`, String.raw`SSA (caso ambiguo)`, String.raw`SAS`], a:2,
+   ex:[String.raw`En el caso SSA, al calcular el seno del ángulo puede haber un ángulo agudo y su suplementario.`,
+       String.raw`Eso da lugar al llamado "caso ambiguo" con dos soluciones posibles.`]},
+  {n:3, q:String.raw`En un caso SSA con $a=3$, $b=5$ y $A=30^\circ$, ¿cuántas soluciones hay?`,
+   o:[String.raw`$0$`, String.raw`$1$`, String.raw`$2$`, String.raw`$3$`], a:2,
+   ex:[String.raw`$\sin B=\dfrac{5(0.5)}{3}=\dfrac{5}{6}\approx 0.833$.`,
+       String.raw`$B_1\approx 56.4^\circ$ y $B_2\approx 123.6^\circ$.`,
+       String.raw`Ambos son compatibles con $A=30^\circ$: hay 2 soluciones.`]},
+  {n:3, q:String.raw`Un triángulo con $A=90^\circ$, $b=3$ y $c=4$. ¿Cuál es el valor de $a$?`,
+   o:[String.raw`$a=5$`, String.raw`$a=7$`, String.raw`$a=12$`, String.raw`$a=\sqrt{13}$`], a:0,
+   ex:[String.raw`Si $A=90^\circ$, la ley de cosenos se reduce a Pitágoras.`,
+       String.raw`$a^2=3^2+4^2=25\Rightarrow a=5$.`]},
+
+  /* ─────────── NIVEL 4 · Combinación y área ─────────── */
+  {n:4, q:String.raw`En un triángulo, $a=10$, $A=40^\circ$ y $B=65^\circ$. Halle $c$ (use $\sin 75^\circ\approx 0.966$, $\sin 40^\circ\approx 0.643$).`,
+   o:[String.raw`$c\approx 11$`, String.raw`$c\approx 12$`, String.raw`$c\approx 13$`, String.raw`$c\approx 15$`], a:3,
+   ex:[String.raw`$C=180^\circ-40^\circ-65^\circ=75^\circ$.`,
+       String.raw`$c=\dfrac{10\sin 75^\circ}{\sin 40^\circ}\approx\dfrac{10(0.966)}{0.643}\approx 15.03$.`]},
+  {n:4, q:String.raw`En un triángulo, $a=6$, $b=8$ y $c=10$. Halle el área.`,
+   o:[String.raw`$24$`, String.raw`$48$`, String.raw`$12$`, String.raw`$30$`], a:0,
+   ex:[String.raw`$6$–$8$–$10$ es rectángulo (Pitágoras: $6^2+8^2=10^2$).`,
+       String.raw`Área $=\tfrac12(6)(8)=24$.`]},
+  {n:4, q:String.raw`En un triángulo, $b=7$, $c=9$ y $A=50^\circ$. Halle el área (use $\sin 50^\circ\approx 0.766$).`,
+   o:[String.raw`$\approx 18.5$`, String.raw`$\approx 24.1$`, String.raw`$\approx 27.5$`, String.raw`$\approx 31.5$`], a:1,
+   ex:[String.raw`Área $=\tfrac12\,bc\sin A=\tfrac12(7)(9)\sin 50^\circ$.`,
+       String.raw`$=31.5(0.766)\approx 24.13$.`]},
+  {n:4, q:String.raw`En un triángulo, $a=5$, $A=30^\circ$ y $C=100^\circ$. Halle $b$ (use $\sin 50^\circ\approx 0.766$).`,
+   o:[String.raw`$b\approx 5.5$`, String.raw`$b\approx 6.5$`, String.raw`$b\approx 7.66$`, String.raw`$b\approx 9.5$`], a:2,
+   ex:[String.raw`$B=180^\circ-30^\circ-100^\circ=50^\circ$.`,
+       String.raw`$b=\dfrac{5\sin 50^\circ}{\sin 30^\circ}=10(0.766)\approx 7.66$.`]},
+  {n:4, q:String.raw`En un triángulo, $a=4$, $b=6$ y $C=30^\circ$. Halle el área.`,
+   o:[String.raw`$3$`, String.raw`$6$`, String.raw`$12$`, String.raw`$24$`], a:1,
+   ex:[String.raw`Área $=\tfrac12(4)(6)\sin 30^\circ$.`,
+       String.raw`$=12(0.5)=6$.`]},
+  {n:4, q:String.raw`En un triángulo, $b=12$, $c=15$ y $B=40^\circ$. Halle el ángulo agudo $C$ (use $\sin 40^\circ\approx 0.643$).`,
+   o:[String.raw`$C\approx 30^\circ$`, String.raw`$C\approx 40^\circ$`, String.raw`$C\approx 53.5^\circ$`, String.raw`$C\approx 80^\circ$`], a:2,
+   ex:[String.raw`$\sin C=\dfrac{c\sin B}{b}=\dfrac{15(0.643)}{12}\approx 0.804$.`,
+       String.raw`$C=\arcsin(0.804)\approx 53.5^\circ$ (solución aguda).`]},
+
+  /* ─────────── NIVEL 5 · Aplicaciones ─────────── */
+  {n:5, q:String.raw`Dos puntos $P$ y $Q$ están separados por un lago. Desde $R$ se mide $RP=50$ m, $RQ=70$ m y $\angle PRQ=60^\circ$. Halle $PQ$.`,
+   o:[String.raw`$\approx 62.5$ m`, String.raw`$\approx 70$ m`, String.raw`$\approx 85$ m`, String.raw`$\approx 90$ m`], a:0,
+   ex:[String.raw`Caso SAS; aplicamos ley de cosenos.`,
+       String.raw`$PQ^2=2500+4900-2(50)(70)(0.5)=3900$.`,
+       String.raw`$PQ=\sqrt{3900}\approx 62.45$ m.`]},
+  {n:5, q:String.raw`Un barco navega $30$ km al norte y luego $40$ km en dirección $\text{N}60^\circ\text{E}$. ¿A qué distancia está del punto de partida?`,
+   o:[String.raw`$\approx 36.1$ km`, String.raw`$50$ km`, String.raw`$\approx 70$ km`, String.raw`$\approx 45$ km`], a:0,
+   ex:[String.raw`Las dos direcciones forman $60^\circ$ entre sí (SAS).`,
+       String.raw`$d^2=30^2+40^2-2(30)(40)(0.5)=1300$.`,
+       String.raw`$d=\sqrt{1300}\approx 36.06$ km.`]},
+  {n:5, q:String.raw`Una torre de $40$ m se ve desde dos puntos alineados con su base. Desde $A$ el ángulo de elevación es $30^\circ$, desde $B$ es $45^\circ$. Halle $AB$.`,
+   o:[String.raw`$\approx 29.3$ m`, String.raw`$\approx 40$ m`, String.raw`$\approx 69.3$ m`, String.raw`$\approx 50$ m`], a:0,
+   ex:[String.raw`$d_A=40/\tan 30^\circ=40\sqrt 3\approx 69.28$ m.`,
+       String.raw`$d_B=40/\tan 45^\circ=40$ m.`,
+       String.raw`$AB=d_A-d_B\approx 29.28$ m.`]},
+  {n:5, q:String.raw`En un triángulo oblicuángulo, dos lados son $8$ y $12$ y el ángulo entre ellos es $120^\circ$. Halle el tercer lado.`,
+   o:[String.raw`$\approx 15$`, String.raw`$\approx 17.4$`, String.raw`$18$`, String.raw`$20$`], a:1,
+   ex:[String.raw`$c^2=8^2+12^2-2(8)(12)\cos 120^\circ$.`,
+       String.raw`$\cos 120^\circ=-\tfrac12$, así $c^2=64+144+96=304$.`,
+       String.raw`$c=\sqrt{304}\approx 17.44$.`]},
+  {n:5, q:String.raw`Un avión vuela $200$ km con rumbo $\text{N}40^\circ\text{E}$ y luego $150$ km con rumbo $\text{N}100^\circ\text{E}$. ¿Cuál es su distancia al origen?`,
+   o:[String.raw`$\approx 180.3$ km`, String.raw`$\approx 250$ km`, String.raw`$\approx 350$ km`, String.raw`$\approx 200$ km`], a:0,
+   ex:[String.raw`El ángulo entre los rumbos es $100^\circ-40^\circ=60^\circ$.`,
+       String.raw`$d^2=200^2+150^2-2(200)(150)(0.5)=62500-30000=32500$.`,
+       String.raw`$d=\sqrt{32500}\approx 180.28$ km.`]},
+  {n:5, q:String.raw`Dos cables se anclan a tierra a $20$ m y $15$ m de la base de una antena, formando un ángulo de $80^\circ$ entre ellos en el suelo. ¿Cuál es la distancia entre los anclajes? (use $\cos 80^\circ\approx 0.174$.)`,
+   o:[String.raw`$\approx 22.8$ m`, String.raw`$\approx 25$ m`, String.raw`$\approx 30$ m`, String.raw`$\approx 35$ m`], a:0,
+   ex:[String.raw`Caso SAS; ley de cosenos.`,
+       String.raw`$d^2=400+225-2(20)(15)(0.174)=625-104.4=520.6$.`,
+       String.raw`$d\approx 22.82$ m.`]}
+];
+
+const NIVELES = {1:'Nivel 1 · Ley de senos', 2:'Nivel 2 · Ley de cosenos', 3:'Nivel 3 · Criterios y casos', 4:'Nivel 4 · Combinación y área', 5:'Nivel 5 · Aplicaciones'};
+const SLIDE_RETO = 11;
+let NOMBRE = '';
+
+function explicacion(p){
+  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+}
+
+// Convierte LaTeX a texto legible para el selector
+function aTexto(t){
+  return t.replace(/\$/g,'')
+    .replace(/\\not=/g,'≠').replace(/\\distinto/g,'≠').replace(/\\notin/g,'∉').replace(/\\in\b/g,'∈')
+    .replace(/\\geq?/g,'≥').replace(/\\leq?/g,'≤').replace(/\\subset/g,'⊂').replace(/\\cup/g,'∪').replace(/\\cap/g,'∩').replace(/\\emptyset/g,'∅')
+    .replace(/\\mathbb\{(\w)\}/g,'$1').replace(/\\sqrt\{(\w+)\}/g,'√$1').replace(/\\sqrt(\w)/g,'√$1')
+    .replace(/\\d?frac\{(\w+)\}\{(\w+)\}/g,'$1/$2').replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,'($1)/($2)')
+    .replace(/\\lt\b/g,'<').replace(/\\gt\b/g,'>').replace(/\\setminus/g,'∖')
+    .replace(/\\varepsilon/g,'ε').replace(/\\infty/g,'∞').replace(/\\mid/g,'|').replace(/\\cdot/g,'·')
+    .replace(/\\sin/g,'sen').replace(/\\cos/g,'cos').replace(/\\tan/g,'tan')
+    .replace(/\\csc/g,'csc').replace(/\\sec/g,'sec').replace(/\\cot/g,'cot')
+    .replace(/\\theta/g,'θ').replace(/\\pi/g,'π').replace(/\\angle/g,'∠')
+    .replace(/\\(l?dots)/g,'…').replace(/\\left|\\right/g,'').replace(/\\/g,'')
+    .replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+}
+
+// Selector de retos
+if (!esAlumno){
+  BANCO.forEach((p, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${i + 1}. Nivel ${p.n}: ` + aTexto(p.q).slice(0, 70) + '…';
+    $('sel-reto').appendChild(o);
+  });
+}
+
+// Arranque
+if (!esAlumno && !CONTROL){ ir(0); }
+mates(document.body);
+
+/* ==========================================================================
+   LISTA DE COMPROBACIÓN PARA EL DOCENTE
+   --------------------------------------------------------------------------
+   [ ] Navegar entre diapositivas con botones y teclas (← →, Av Pág,
+       Re Pág, Espacio) incluso sin conexión.
+   [ ] El QR aparece en la diapositiva 2 sin texto de enlace debajo.
+   [ ] La encuesta empieza en cero y sin opción marcada; al revelar se
+       marca en verde la correcta (Ley de cosenos).
+   [ ] Al abrir un ejercicio, el alumno ve las mismas opciones y en el
+       mismo orden que el proyector.
+   [ ] Al revelar, el proyector marca la opción correcta y muestra la
+       explicación paso a paso; el alumno también la ve.
+   [ ] "Reiniciar" borra respuestas, votos y nube, cierra el ejercicio y
+       regresa a la portada.
+   [ ] La ventana de control se abre con el botón y controla la
+       diapositiva de práctica.
+   [ ] Ningún $...$ muestra código crudo; \distinto se ve correcto.
+   [ ] En pantallas ≤ 640 px el logotipo mide 32 px y no hay scroll
+       horizontal.
+   ========================================================================== */
+</script>
+</body>
+</html>
