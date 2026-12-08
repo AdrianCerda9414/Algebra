@@ -89,6 +89,9 @@
   .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
 
   body.alumno .tabs{display:none}
+  body.control #clase{display:none!important}
+  body.control .tabs{display:none}
+  body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
   .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
   .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
   @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
@@ -98,7 +101,6 @@
 
 <nav class="tabs">
   <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
-  <button data-v="practica">✍️ Práctica</button>
 </nav>
 
 <!-- ================= CLASE (docente) ================= -->
@@ -111,7 +113,7 @@
     <article class="slide on">
       <div class="centro">
         <img class="logo-portada" src="logo-up.png" alt="Universidad Panamericana">
-        <p>Álgebra</p>
+        <p>Álgebra · Bloque básico · MAT 0010</p>
         <h1>Unidad 1: Subconjuntos notables de los números reales</h1>
         <p><b>Subtemas 1.1 a 1.3</b></p>
         <p style="opacity:.8;margin-top:1rem">Dr. J. Adrián Cerda R.</p>
@@ -253,6 +255,7 @@
     <button class="b" id="prev">◀</button>
     <span id="cnt"></span>
     <button class="b" id="next">▶</button>
+    <button class="b" id="ctrl-abrir" title="Abrir el control de práctica en una ventana aparte">🎛 Control</button>
     <button class="b" id="reset" title="Borrar participaciones y empezar de nuevo">⟲ Reiniciar</button>
   </div>
 
@@ -298,6 +301,8 @@ const CONFIG = {
 const R = 'sala/' + SALA;
 const esAlumno = new URLSearchParams(location.search).has('p');
 if (esAlumno) document.body.classList.add('alumno');
+const CONTROL = new URLSearchParams(location.search).has('control');
+if (CONTROL) document.body.classList.add('control');
 const $ = id => document.getElementById(id);
 const linkAlumno = location.href.split('?')[0] + '?p=1';
 
@@ -356,8 +361,10 @@ db.ref(R + '/ver').on('value', s => {
 });
 db.ref(R + '/estado').on('value', s => {
   ESTADO = s.val() || {slide:0, reto:null};
-  if (esAlumno) renderAlumno();
-  else renderDocenteVivo();
+  if (esAlumno){ renderAlumno(); return; }
+  // La ventana principal sigue la diapositiva que marque el control de práctica
+  if (!CONTROL && typeof ESTADO.slide === 'number' && ESTADO.slide !== k) mostrar(ESTADO.slide);
+  renderDocenteVivo();
 });
 db.ref(R + '/votos').on('value', s => { DATOS.votos = s.val() || {}; renderDocenteVivo(); });
 db.ref(R + '/respuestas').on('value', s => { DATOS.respuestas = s.val() || {}; renderDocenteVivo(); });
@@ -367,19 +374,22 @@ db.ref(R + '/nube').on('value', s => { DATOS.nube = s.val() || {}; renderDocente
 const slides = [...document.querySelectorAll('#slides .slide')];
 let k = 0;
 
-function ir(n){
+function mostrar(n){
   k = Math.max(0, Math.min(n, slides.length - 1));
   slides.forEach((s, i) => s.classList.toggle('on', i === k));
   $('cnt').textContent = (k + 1) + ' / ' + slides.length;
   $('logo-up').style.display = k === 0 ? 'none' : 'block';
-  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
   mates($('clase'));
+}
+function ir(n){
+  mostrar(n);
+  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
   renderDocenteVivo();
 }
 $('next').onclick = () => ir(k + 1);
 $('prev').onclick = () => ir(k - 1);
 document.addEventListener('keydown', e => {
-  if (esAlumno || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (esAlumno || CONTROL || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (!$('clase').classList.contains('on')) return;
   if (['ArrowRight',' ','PageDown'].includes(e.key)){ e.preventDefault(); ir(k + 1); }
   if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
@@ -392,6 +402,8 @@ $('reset').onclick = () => {
     ver: String(Date.now())
   });
 };
+
+$('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
 
 /* ==================== PESTAÑAS ==================== */
 document.querySelectorAll('.tabs button').forEach(b => {
@@ -414,7 +426,6 @@ if (!esAlumno){
     const perm = barajar([...Array(BANCO[i].o.length).keys()]);
     ir(SLIDE_RETO);
     db.ref(R + '/estado/reto').set({i, perm, t: Date.now(), revelada: false});
-    document.querySelector('.tabs button[data-v="clase"]').click();
   };
   $('revelar').onclick = () => {
     if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
@@ -733,7 +744,7 @@ if (!esAlumno){
 }
 
 // Arranque
-if (!esAlumno){ ir(0); }
+if (!esAlumno && !CONTROL){ ir(0); }
 mates(document.body);
 </script>
 </body>
