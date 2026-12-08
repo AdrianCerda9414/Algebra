@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra · Unidad 5 · Vectores y geometría analítica</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+  .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
+  .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+  .tabs button.on{background:var(--verde)}
+  .vista{display:none;padding:1rem;max-width:980px;margin:0 auto}
+  .vista.on{display:block}
+  body.alumno .docente-only{display:none!important}
+  body:not(.alumno) .alumno-only{display:none!important}
+  body.alumno #slides{display:none}
+
+  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+         background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
+  .slide.on{display:flex}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
+  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
+  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide ul,.slide ol{margin-left:1.4rem}
+  .centro{text-align:center}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .qr-box canvas,.qr-box img{display:block;margin:auto}
+
+  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  button.b:hover{filter:brightness(1.15)}
+  .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
+  .btn:hover:not(:disabled){filter:brightness(1.12)}
+  .btn:disabled{opacity:.4;cursor:default}
+  select{padding:.6rem;border-radius:12px;font-size:1rem;max-width:100%;width:min(640px,100%)}
+  input{width:100%;padding:.8rem 1rem;border-radius:12px;border:none;font-size:1.05rem;margin:.3rem 0}
+
+  .barra-fila{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr 60px;gap:.8rem;align-items:center;margin:.5rem 0;font-size:1.05rem}
+  .pista{background:rgba(255,255,255,.1);border-radius:999px;height:30px;overflow:hidden;border:1px solid var(--borde)}
+  .relleno{height:100%;width:0;transition:width .5s ease;border-radius:999px;background:var(--verde-claro)}
+  .conteo{font-weight:800;color:var(--amarillo);text-align:right}
+  .ok-fila .relleno{background:var(--ok)}
+  .ok-fila{color:var(--verde-claro)}
+
+  .ops{display:grid;gap:.6rem;margin-top:.6rem}
+  .op{text-align:left;padding:.75rem 1rem;border-radius:14px;border:2px solid var(--borde);background:rgba(255,255,255,.06);color:#fff;font-size:1.05rem;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--verde-claro)}
+  .op:disabled{cursor:default;opacity:.8}
+  .op.sel{border-color:var(--amarillo)}
+  .msg{min-height:1.4em;font-weight:700;color:var(--amarillo);margin-top:.5rem}
+
+  .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:700;margin-bottom:1rem;font-size:1.05rem}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:1.3rem 1.5rem}
+  .tag{display:inline-block;background:var(--azul-claro);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;font-weight:700;margin-bottom:.6rem}
+  .enun{font-size:1.15rem;line-height:1.5;margin-bottom:1rem}
+  .op.ok{background:var(--ok);border-color:var(--ok)}
+  .op.ko{background:var(--ko);border-color:var(--ko)}
+  .fb{margin-top:1rem}
+  .msg-ok{color:var(--verde-claro);font-weight:800;font-size:1.1rem}
+  .msg-ko{color:#fecaca;font-weight:800;font-size:1.1rem}
+  .exp{background:rgba(0,0,0,.25);border-radius:14px;padding:.9rem 1.1rem;margin-top:.7rem}
+  .exp li{margin:.35rem 0 .35rem 1.2rem;line-height:1.5}
+  .final{text-align:center;padding:2rem 1rem}
+  .final h2{font-size:1.9rem;margin-bottom:.8rem}
+  .final p{font-size:1.15rem;margin:.4rem 0}
+
+  .podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0;min-height:200px}
+  .puesto{border-radius:16px 16px 0 0;width:180px;padding:.8rem;display:flex;flex-direction:column;justify-content:flex-end;color:var(--azul);text-align:center}
+  .puesto b{font-size:2rem}
+  .p1{height:220px;background:#B9975B}.p2{height:170px;background:#cbd5e1}.p3{height:130px;background:#fdba74}
+  .nube{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.4rem;min-height:200px;align-items:center;margin-top:1rem}
+  .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
+
+  body.alumno .tabs{display:none}
+  body.control #clase{display:none!important}
+  body.control .tabs{display:none}
+  body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
+  .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
+  .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
+  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
+</nav>
+
+<section id="clase" class="vista on">
+
+  <img id="logo-up" class="logo-up docente-only" src="logo-up.png" alt="Universidad Panamericana">
+
+  <div id="slides">
+
+    <!-- 0 Portada -->
+    <article class="slide on">
+      <div class="centro">
+        <img class="logo-portada" src="logo-up.png" alt="Universidad Panamericana">
+        <p>Universidad Panamericana · MAT 0010 · Álgebra</p>
+        <h1>Unidad 5: Vectores y geometría analítica</h1>
+        <p><b>Temas 5.1 a 5.7</b></p>
+        <p style="opacity:.8;margin-top:1rem">Dr. Jesús Adrián Cerda Rodríguez</p>
+      </div>
+    </article>
+
+    <!-- 1 Objetivos -->
+    <article class="slide">
+      <h2>🎯 Objetivos de la sesión</h2>
+      <ol>
+        <li>Definir vectores en $\mathbb{R}^2$ y en $\mathbb{R}^3$, y operar con ellos (suma, resta, producto por escalar).</li>
+        <li>Calcular el producto punto, la norma de un vector y el ángulo entre dos vectores.</li>
+        <li>Reconocer y demostrar las propiedades básicas de las operaciones vectoriales.</li>
+        <li>Establecer y aplicar la <b>desigualdad del triángulo</b> y la <b>desigualdad de Cauchy-Schwarz</b>.</li>
+      </ol>
+    </article>
+
+    <!-- 2 QR -->
+    <article class="slide">
+      <h2>📱 Escaneen para participar</h2>
+      <div class="centro">
+        <div class="qr-box"><div id="qr"></div></div>
+      </div>
+    </article>
+
+    <!-- 3 Encuesta -->
+    <article class="slide">
+      <h2>📊 Encuesta rápida</h2>
+      <p id="enc-pregunta"></p>
+      <div id="enc-barras" style="margin-top:.6rem"></div>
+      <p style="opacity:.8;margin-top:.8rem">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>
+    </article>
+
+    <!-- 4 · 5.1 Vectores en 2D y 3D -->
+    <article class="slide">
+      <h2>5.1 Vectores en dos y tres dimensiones</h2>
+      <p>Un <b>vector</b> es una cantidad que tiene <em>magnitud</em> (longitud) y <em>dirección</em>. Geométricamente se representa como una flecha.</p>
+      <ul>
+        <li>En el plano: $\vec{v}=(v_1,v_2)$ con $v_1,v_2\in\mathbb{R}$.</li>
+        <li>En el espacio: $\vec{v}=(v_1,v_2,v_3)$ con $v_1,v_2,v_3\in\mathbb{R}$.</li>
+        <li>Los números $v_1,v_2,v_3$ se llaman <b>componentes</b> del vector.</li>
+      </ul>
+      <div class="caja"><p><b>Vector cero:</b> $\vec{0}=(0,0)$ o $\vec{0}=(0,0,0)$. Es el único vector sin dirección definida.</p></div>
+      <p>Un <b>escalar</b> es un número real; solo tiene magnitud, no dirección.</p>
+    </article>
+
+    <!-- 5 · 5.1 Notación y componentes -->
+    <article class="slide">
+      <h2>5.1 Notación, igualdad y vectores unitarios</h2>
+      <div class="caja">
+        <p><b>Igualdad.</b> Dos vectores son iguales si sus componentes correspondientes lo son.</p>
+        <p>$(u_1,u_2)=(v_1,v_2)\iff u_1=v_1\ \text{y}\ u_2=v_2$.</p>
+      </div>
+      <p><b>Vectores unitarios canónicos:</b></p>
+      <div class="caja centro">
+        $\hat{\imath}=(1,0),\quad \hat{\jmath}=(0,1)$ en el plano
+        <br>
+        $\hat{\imath}=(1,0,0),\quad \hat{\jmath}=(0,1,0),\quad \hat{k}=(0,0,1)$ en el espacio
+      </div>
+      <p>Así, $(3,-2)=3\hat{\imath}-2\hat{\jmath}$ y $(1,4,-2)=\hat{\imath}+4\hat{\jmath}-2\hat{k}$.</p>
+    </article>
+
+    <!-- 6 · 5.1 Operaciones básicas -->
+    <article class="slide">
+      <h2>5.1 Operaciones con vectores</h2>
+      <div class="caja">
+        <p><b>Suma:</b> se suman componente a componente.</p>
+        $$(u_1,u_2)+(v_1,v_2)=(u_1+v_1,\ u_2+v_2)$$
+        <p><b>Resta:</b> $(u_1,u_2)-(v_1,v_2)=(u_1-v_1,\ u_2-v_2)$.</p>
+        <p><b>Producto por escalar</b> $\alpha\in\mathbb{R}$:</p>
+        $$\alpha(u_1,u_2)=(\alpha u_1,\ \alpha u_2)$$
+        <p>Si $\alpha\gt 0$ alarga (o acorta) sin cambiar sentido; si $\alpha\lt 0$ invierte el sentido.</p>
+      </div>
+      <div class="caja"><p><b>Ejemplo.</b> $2(3,-1)+(-4,5)=(6,-2)+(-4,5)=(2,3)$.</p></div>
+    </article>
+
+    <!-- 7 · 5.2 Producto punto -->
+    <article class="slide">
+      <h2>5.2 Producto punto (producto escalar)</h2>
+      <div class="caja centro">
+        $$\vec{u}\cdot\vec{v}=u_1v_1+u_2v_2 \quad\text{(en }\mathbb{R}^2\text{)}$$
+        $$\vec{u}\cdot\vec{v}=u_1v_1+u_2v_2+u_3v_3 \quad\text{(en }\mathbb{R}^3\text{)}$$
+      </div>
+      <ul>
+        <li>El resultado es un <b>escalar</b>, no un vector.</li>
+        <li>Si $\vec{u}\cdot\vec{v}=0$, los vectores son <b>ortogonales</b> (perpendiculares), siempre que ninguno sea el vector cero.</li>
+        <li>Propiedad clave: $\vec{v}\cdot\vec{v}=\|\vec{v}\|^2$.</li>
+      </ul>
+      <div class="caja"><p><b>Ejemplo.</b> $(1,2,3)\cdot(4,-1,2)=1(4)+2(-1)+3(2)=4-2+6=8$.</p></div>
+    </article>
+
+    <!-- 8 · 5.2 Ejemplo y ortogonalidad -->
+    <article class="slide">
+      <h2>5.2 Ejemplo resuelto: ortogonalidad</h2>
+      <p>¿Son ortogonales $\vec{u}=(3,-2)$ y $\vec{v}=(4,6)$?</p>
+      <div class="caja">
+        <ol>
+          <li>Calculamos el producto punto: $\vec{u}\cdot\vec{v}=3(4)+(-2)(6)=12-12=0$.</li>
+          <li>Como el producto punto es cero y ninguno es el vector cero, los vectores son ortogonales.</li>
+          <li>Verificación geométrica: las pendientes son $-2/3$ y $6/4=3/2$; su producto es $-1$. $\checkmark$</li>
+        </ol>
+      </div>
+      <div class="caja"><p><b>Hallar un vector ortogonal:</b> en el plano, a $(a,b)$ le corresponde $(-b,a)$. Ejemplo: ortogonal a $(3,4)$ es $(-4,3)$.</p></div>
+    </article>
+
+    <!-- 9 · 5.3 Norma -->
+    <article class="slide">
+      <h2>5.3 Norma de un vector</h2>
+      <div class="caja centro">
+        $$\|\vec{v}\|=\sqrt{\vec{v}\cdot\vec{v}}=\sqrt{v_1^2+v_2^2}\quad(\mathbb{R}^2)$$
+        $$\|\vec{v}\|=\sqrt{v_1^2+v_2^2+v_3^2}\quad(\mathbb{R}^3)$$
+      </div>
+      <ul>
+        <li>La norma es siempre $\geq 0$, y $\|\vec{v}\|=0$ solo si $\vec{v}=\vec{0}$.</li>
+        <li><b>Vector unitario</b> asociado a $\vec{v}\neq\vec{0}$: $\hat{u}=\dfrac{\vec{v}}{\|\vec{v}\|}$, cuya norma es $1$.</li>
+        <li><b>Distancia</b> entre dos puntos $P$ y $Q$: $\|Q-P\|$.</li>
+      </ul>
+      <div class="caja"><p><b>Ejemplo.</b> $\|(3,4)\|=\sqrt{9+16}=5$ y $\|(1,2,2)\|=\sqrt{1+4+4}=3$.</p></div>
+    </article>
+
+    <!-- 10 · 5.3 Ejemplo norma -->
+    <article class="slide">
+      <h2>5.3 Ejemplo resuelto: norma y unitario</h2>
+      <p>Dado $\vec{v}=(6,-8)$, halle su norma, el vector unitario asociado y la distancia al punto $P(1,1)$.</p>
+      <div class="caja">
+        <ol>
+          <li>$\|\vec{v}\|=\sqrt{36+64}=\sqrt{100}=10$.</li>
+          <li>Vector unitario: $\hat{u}=\dfrac{(6,-8)}{10}=(0.6,-0.8)$.</li>
+          <li>Verificación: $\|\hat{u}\|=\sqrt{0.36+0.64}=\sqrt{1}=1$. $\checkmark$</li>
+          <li>Distancia del origen a $(6,-8)$: es precisamente $\|\vec{v}\|=10$.</li>
+          <li>Distancia al punto $P(1,1)$: $\|(6,-8)-(1,1)\|=\|(5,-9)\|=\sqrt{25+81}=\sqrt{106}\approx 10.30$.</li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 11 · RETO -->
+    <article class="slide">
+      <h2>🧠 Ejercicio para la clase</h2>
+      <div id="reto-vista"></div>
+    </article>
+
+    <!-- 12 · 5.4 Propiedades -->
+    <article class="slide">
+      <h2>5.4 Propiedades de las operaciones</h2>
+      <p>Para cualesquiera $\vec{u},\vec{v},\vec{w}\in\mathbb{R}^n$ y $\alpha,\beta\in\mathbb{R}$:</p>
+      <div class="caja">
+        <table style="width:100%;font-size:1rem;border-collapse:collapse">
+          <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Propiedad</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Expresión</th></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Conmutativa (suma)</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\vec{u}+\vec{v}=\vec{v}+\vec{u}$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Asociativa (suma)</td><td style="padding:.3rem;border-bottom:1px solid #8884">$(\vec{u}+\vec{v})+\vec{w}=\vec{u}+(\vec{v}+\vec{w})$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Elemento neutro</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\vec{u}+\vec{0}=\vec{u}$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Inverso aditivo</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\vec{u}+(-\vec{u})=\vec{0}$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Distributiva (escalar · suma)</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\alpha(\vec{u}+\vec{v})=\alpha\vec{u}+\alpha\vec{v}$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Distributiva (suma de escalares)</td><td style="padding:.3rem;border-bottom:1px solid #8884">$(\alpha+\beta)\vec{u}=\alpha\vec{u}+\beta\vec{u}$</td></tr>
+          <tr><td style="padding:.3rem">Asociativa (escalares)</td><td style="padding:.3rem">$\alpha(\beta\vec{u})=(\alpha\beta)\vec{u}$</td></tr>
+        </table>
+      </div>
+    </article>
+
+    <!-- 13 · 5.4 Propiedades del producto punto -->
+    <article class="slide">
+      <h2>5.4 Propiedades del producto punto</h2>
+      <div class="caja">
+        <table style="width:100%;font-size:1rem;border-collapse:collapse">
+          <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Propiedad</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Expresión</th></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Conmutativa</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\vec{u}\cdot\vec{v}=\vec{v}\cdot\vec{u}$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Distributiva</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\vec{u}\cdot(\vec{v}+\vec{w})=\vec{u}\cdot\vec{v}+\vec{u}\cdot\vec{w}$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Homogénea</td><td style="padding:.3rem;border-bottom:1px solid #8884">$(\alpha\vec{u})\cdot\vec{v}=\alpha(\vec{u}\cdot\vec{v})$</td></tr>
+          <tr><td style="padding:.3rem">Positividad</td><td style="padding:.3rem">$\vec{u}\cdot\vec{u}\geq 0$ y $\vec{u}\cdot\vec{u}=0\iff\vec{u}=\vec{0}$</td></tr>
+        </table>
+      </div>
+      <div class="caja"><p><b>Demostración breve (conmutativa en $\mathbb{R}^2$):</b> $\vec{u}\cdot\vec{v}=u_1v_1+u_2v_2=v_1u_1+v_2u_2=\vec{v}\cdot\vec{u}$, pues la multiplicación de reales es conmutativa. $\blacksquare$</p></div>
+    </article>
+
+    <!-- 14 · 5.5 Desigualdad del triángulo -->
+    <article class="slide">
+      <h2>5.5 Desigualdad del triángulo</h2>
+      <div class="caja centro">
+        $$\|\vec{u}+\vec{v}\|\leq\|\vec{u}\|+\|\vec{v}\|$$
+        <p>Con igualdad si y solo si uno de los vectores es múltiplo no negativo del otro.</p>
+      </div>
+      <p><b>Interpretación geométrica.</b> La longitud del vector suma nunca excede la suma de las longitudes. Gráficamente, un lado de un triángulo no puede medir más que la suma de los otros dos.</p>
+      <ul>
+        <li>También se cumple $\|\vec{u}-\vec{v}\|\geq\big|\|\vec{u}\|-\|\vec{v}\|\big|$.</li>
+        <li>La igualdad $\|\vec{u}+\vec{v}\|=\|\vec{u}\|+\|\vec{v}\|$ se da cuando $\vec{u}$ y $\vec{v}$ apuntan en el mismo sentido.</li>
+      </ul>
+    </article>
+
+    <!-- 15 · 5.5 Ejemplo -->
+    <article class="slide">
+      <h2>5.5 Ejemplo: verificar la desigualdad</h2>
+      <p>Con $\vec{u}=(3,0)$ y $\vec{v}=(0,4)$ verifique la desigualdad del triángulo.</p>
+      <div class="caja">
+        <ol>
+          <li>$\|\vec{u}\|=\sqrt{9}=3$ y $\|\vec{v}\|=\sqrt{16}=4$.</li>
+          <li>$\vec{u}+\vec{v}=(3,4)$, así $\|\vec{u}+\vec{v}\|=\sqrt{25}=5$.</li>
+          <li>Como $5\leq 3+4=7$, la desigualdad se cumple.</li>
+          <li><b>Interpretación:</b> en un triángulo rectángulo, la hipotenusa ($5$) es menor que la suma de los catetos ($3+4=7$).</li>
+        </ol>
+      </div>
+      <div class="caja"><p><b>Caso de igualdad.</b> Con $\vec{u}=(1,2)$ y $\vec{v}=(2,4)=2\vec{u}$: $\|\vec{u}+\vec{v}\|=\|(3,6)\|=3\sqrt{5}$ y $\|\vec{u}\|+\|\vec{v}\|=\sqrt{5}+2\sqrt{5}=3\sqrt{5}$. Aquí se cumple la igualdad porque $\vec{v}$ es múltiplo positivo de $\vec{u}$.</p></div>
+    </article>
+
+    <!-- 16 · 5.6 Ángulo entre vectores -->
+    <article class="slide">
+      <h2>5.6 Ángulo entre dos vectores</h2>
+      <div class="caja centro">
+        $$\cos\theta=\frac{\vec{u}\cdot\vec{v}}{\|\vec{u}\|\,\|\vec{v}\|},\qquad \theta=\arccos\!\left(\frac{\vec{u}\cdot\vec{v}}{\|\vec{u}\|\,\|\vec{v}\|}\right)$$
+      </div>
+      <p>donde $0^\circ\leq\theta\leq 180^\circ$ y $\vec{u},\vec{v}\neq\vec{0}$.</p>
+      <ul>
+        <li>$\theta=0^\circ$ si $\vec{u}$ y $\vec{v}$ apuntan en el mismo sentido.</li>
+        <li>$\theta=90^\circ$ si son ortogonales (producto punto igual a cero).</li>
+        <li>$\theta=180^\circ$ si apuntan en sentidos opuestos.</li>
+        <li>$\theta$ es agudo si $\vec{u}\cdot\vec{v}\gt 0$ y obtuso si $\vec{u}\cdot\vec{v}\lt 0$.</li>
+      </ul>
+    </article>
+
+    <!-- 17 · 5.6 Ejemplo -->
+    <article class="slide">
+      <h2>5.6 Ejemplo resuelto: ángulo entre vectores</h2>
+      <p>Halle el ángulo entre $\vec{u}=(1,2)$ y $\vec{v}=(3,-1)$.</p>
+      <div class="caja">
+        <ol>
+          <li>Producto punto: $\vec{u}\cdot\vec{v}=1(3)+2(-1)=3-2=1$.</li>
+          <li>Normas: $\|\vec{u}\|=\sqrt{5}$ y $\|\vec{v}\|=\sqrt{10}$.</li>
+          <li>$\cos\theta=\dfrac{1}{\sqrt{5}\sqrt{10}}=\dfrac{1}{\sqrt{50}}\approx 0.1414$.</li>
+          <li>$\theta=\arccos(0.1414)\approx 81.87^\circ$.</li>
+        </ol>
+        <p><b>Interpretación:</b> como $\vec{u}\cdot\vec{v}\gt 0$, el ángulo es agudo, como era de esperarse.</p>
+      </div>
+    </article>
+
+    <!-- 18 · 5.7 Desigualdad de Cauchy-Schwarz -->
+    <article class="slide">
+      <h2>5.7 Desigualdad de Cauchy-Schwarz</h2>
+      <div class="caja centro">
+        $$|\vec{u}\cdot\vec{v}|\leq\|\vec{u}\|\,\|\vec{v}\|$$
+        <p>Con igualdad si y solo si $\vec{u}$ y $\vec{v}$ son linealmente dependientes (uno es múltiplo escalar del otro).</p>
+      </div>
+      <p><b>Demostración breve.</b> Si $\vec{v}=\vec{0}$, ambos lados son cero. Si $\vec{v}\neq\vec{0}$, para todo real $t$ se tiene</p>
+      <p class="centro">$\|t\vec{u}+\vec{v}\|^2\geq 0 \Rightarrow t^2\|\vec{u}\|^2+2t(\vec{u}\cdot\vec{v})+\|\vec{v}\|^2\geq 0$.</p>
+      <p>Este trinomio en $t$ es no negativo para todo $t$, por lo que su discriminante debe ser $\leq 0$:</p>
+      <p class="centro">$4(\vec{u}\cdot\vec{v})^2-4\|\vec{u}\|^2\|\vec{v}\|^2\leq 0 \Rightarrow |\vec{u}\cdot\vec{v}|\leq\|\vec{u}\|\,\|\vec{v}\|.\ \blacksquare$</p>
+    </article>
+
+    <!-- 19 · 5.7 Ejemplo -->
+    <article class="slide">
+      <h2>5.7 Ejemplo: verificar Cauchy-Schwarz</h2>
+      <p>Verifique la desigualdad de Cauchy-Schwarz con $\vec{u}=(1,2,2)$ y $\vec{v}=(3,0,4)$.</p>
+      <div class="caja">
+        <ol>
+          <li>$\vec{u}\cdot\vec{v}=1(3)+2(0)+2(4)=3+0+8=11$.</li>
+          <li>$\|\vec{u}\|=\sqrt{1+4+4}=3$ y $\|\vec{v}\|=\sqrt{9+0+16}=5$.</li>
+          <li>Lado izquierdo: $|\vec{u}\cdot\vec{v}|=11$.</li>
+          <li>Lado derecho: $\|\vec{u}\|\,\|\vec{v}\|=3\cdot 5=15$.</li>
+          <li>Como $11\leq 15$, la desigualdad se cumple. La igualdad <em>no</em> se alcanza porque los vectores no son múltiplos escalares.</li>
+        </ol>
+      </div>
+      <div class="caja"><p><b>Relación con el ángulo:</b> $|\cos\theta|=\dfrac{|\vec{u}\cdot\vec{v}|}{\|\vec{u}\|\|\vec{v}\|}\leq 1$ es exactamente la desigualdad de Cauchy-Schwarz. Es la razón por la que el ángulo entre dos vectores siempre está bien definido.</p></div>
+    </article>
+
+    <!-- 20 · Palabras -->
+    <article class="slide">
+      <h2>☁️ ¿Qué te llevas de la clase de hoy?</h2>
+      <p>Una palabra o una frase corta. Aparecerá en vivo.</p>
+      <div class="nube" id="nube"></div>
+    </article>
+
+    <!-- 21 · Podio -->
+    <article class="slide">
+      <h2>🏅 Podio de aciertos en retos</h2>
+      <div class="podio" id="podio"></div>
+      <p class="centro" id="podio-aviso" style="opacity:.8"></p>
+    </article>
+
+    <!-- 22 · Bibliografía -->
+    <article class="slide">
+      <h2>📖 Bibliografía sugerida</h2>
+      <ul>
+        <li><b>Álgebra lineal:</b> Grossman, S. I., <i>Álgebra lineal</i> (vectores, producto punto, normas y desigualdades).</li>
+        <li><b>Geometría analítica:</b> Lehmann, C. H., <i>Geometría analítica</i> (vectores en el plano y el espacio).</li>
+        <li><b>Cálculo vectorial:</b> Stewart, J., <i>Cálculo de varias variables</i> (vectores, producto punto y ángulo entre vectores).</li>
+        <li><b>Álgebra:</b> Swokowski, E. W. y Cole, J. A., <i>Álgebra y trigonometría con geometría analítica</i>.</li>
+      </ul>
+      <p style="opacity:.75;font-size:1rem;margin-top:.8rem">Verifique edición y numeración de capítulos antes de citarlos en material formal.</p>
+    </article>
+
+  </div>
+
+  <div class="ctrl docente-only">
+    <button class="b" id="prev">◀</button>
+    <span id="cnt"></span>
+    <button class="b" id="next">▶</button>
+    <button class="b" id="ctrl-abrir" title="Abrir el control de práctica en una ventana aparte">🎛 Control</button>
+    <button class="b" id="reset" title="Borrar participaciones y empezar de nuevo">⟲ Reiniciar</button>
+  </div>
+
+  <div class="card alumno-only" id="vivo">
+    <h2 id="v-titulo" style="color:var(--verde-claro);margin-bottom:.6rem">Conectando…</h2>
+    <div id="v-cuerpo"></div>
+  </div>
+</section>
+
+<section id="practica" class="vista">
+  <div class="card">
+    <h2 style="color:var(--verde-claro);margin-bottom:.6rem">Control de práctica en vivo</h2>
+    <p>Los alumnos ven el mismo ejercicio en su celular. La respuesta correcta no aparece en la pantalla hasta que usted la revele.</p>
+    <p style="margin-top:.8rem"><b>1.</b> Elija un ejercicio y pulse <b>Abrir</b>. La pantalla pasa a la diapositiva de práctica.</p>
+    <p><b>2.</b> Cuando los alumnos hayan respondido, pulse <b>Revelar respuesta</b>.</p>
+    <p><b>3.</b> Pulse <b>Cerrar</b> para volver a la espera.</p>
+    <select id="sel-reto" style="margin-top:.8rem"></select>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn" id="abrir">▶ Abrir ejercicio</button>
+      <button class="btn" id="revelar">👁 Revelar respuesta</button>
+      <button class="btn" id="cerrar" style="background:#b91c1c">■ Cerrar</button>
+    </div>
+    <p id="ctrl-estado" class="msg"></p>
+    <div style="margin-top:1.2rem;border-top:1px solid var(--borde);padding-top:.9rem">
+      <p><b>Encuesta rápida</b> (diapositiva 3)</p>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn" id="revelar-enc">👁 Revelar respuesta</button>
+        <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos y reiniciar encuesta</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ==================== CONFIGURACIÓN ==================== */
+const SALA = 'algebra-u5-vectores';
+const CONFIG = {
+  firebase: {
+    apiKey: "",
+    authDomain: "clases-algebra-slides.firebaseapp.com",
+    databaseURL: "https://clases-algebra-slides-default-rtdb.firebaseio.com",
+    projectId: "clases-algebra-slides",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  }
+};
+const R = 'sala/' + SALA;
+const esAlumno = new URLSearchParams(location.search).has('p');
+if (esAlumno) document.body.classList.add('alumno');
+const CONTROL = new URLSearchParams(location.search).has('control');
+if (CONTROL) document.body.classList.add('control');
+const $ = id => document.getElementById(id);
+const linkAlumno = location.href.split('?')[0] + '?p=1';
+
+/* Diapositivas con actividad en vivo (índice → tipo) */
+const TIPO = {2:'qr', 3:'encuesta', 11:'reto', 20:'palabras', 21:'podio'};
+
+const ENCUESTA = {
+  q: String.raw`¿Cuál es el producto punto de $\vec{u}=(2,3)$ y $\vec{v}=(4,-1)$?`,
+  o: [String.raw`$5$`, String.raw`$11$`, String.raw`$-5$`, String.raw`$8$`],
+  a: 0
+};
+
+/* ==================== UTILIDADES ==================== */
+function mates(el){
+  if(typeof renderMathInElement!=='function') return;
+  renderMathInElement(el,{
+    macros:{'\\distinto':'\\mathrel{\\mathrlap{\\,/}{=}}'},
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  });
+}
+function barajar(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function aArray(v){ return Array.isArray(v) ? v : Object.values(v || {}); }
+const VERSION_KEY = () => `${SALA}-${VER}-`;
+let VER = '0';
+const flag = k => localStorage.getItem(VERSION_KEY() + k) === '1';
+const setFlag = k => localStorage.setItem(VERSION_KEY() + k, '1');
+const lsGet = k => { try { return localStorage.getItem(VERSION_KEY() + k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(VERSION_KEY() + k, v); } catch(e){} };
+
+let ESTADO = {slide:0, reto:null};
+let DATOS = {votos:{}, respuestas:{}, nube:{}};
+
+/* ==================== FIREBASE ==================== */
+const FB_OK = typeof firebase !== 'undefined';
+const STUB_REF = {on(){}, once(){ return Promise.resolve({val: () => null}); }, push(){ return {}; }, set(){ return Promise.resolve(); },
+                  update(){ return Promise.resolve(); }, remove(){ return Promise.resolve(); }};
+let db = {ref(){ return STUB_REF; }};
+if (FB_OK){
+  try { firebase.initializeApp(CONFIG.firebase); db = firebase.database(); }
+  catch(e){ console.error('Firebase: ', e); }
+} else {
+  console.warn('Firebase no cargó: la clase funciona, sin conexión en vivo.');
+}
+
+db.ref(R + '/ver').on('value', s => { VER = s.val() || '0'; renderAlumno(); });
+db.ref(R + '/estado').on('value', s => {
+  ESTADO = s.val() || {slide:0, reto:null};
+  if (esAlumno){ renderAlumno(); return; }
+  if (!CONTROL && typeof ESTADO.slide === 'number' && ESTADO.slide !== k) mostrar(ESTADO.slide);
+  renderDocenteVivo();
+});
+db.ref(R + '/votos').on('value', s => { DATOS.votos = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/respuestas').on('value', s => { DATOS.respuestas = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/nube').on('value', s => { DATOS.nube = s.val() || {}; renderDocenteVivo(); });
+
+/* ==================== CLASE: DIAPOSITIVAS (docente) ==================== */
+const slides = [...document.querySelectorAll('#slides .slide')];
+let k = 0;
+
+function mostrar(n){
+  k = Math.max(0, Math.min(n, slides.length - 1));
+  slides.forEach((s, i) => s.classList.toggle('on', i === k));
+  $('cnt').textContent = (k + 1) + ' / ' + slides.length;
+  $('logo-up').style.display = k === 0 ? 'none' : 'block';
+  mates($('clase'));
+}
+function ir(n){
+  mostrar(n);
+  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
+  renderDocenteVivo();
+}
+$('next').onclick = () => ir(k + 1);
+$('prev').onclick = () => ir(k - 1);
+document.addEventListener('keydown', e => {
+  if (esAlumno || CONTROL || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!$('clase').classList.contains('on')) return;
+  if (['ArrowRight',' ','PageDown'].includes(e.key)){ e.preventDefault(); ir(k + 1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
+});
+
+function vaciarColeccion(ruta){
+  return db.ref(R + '/' + ruta).once('value').then(s => {
+    const v = s.val() || {};
+    return Promise.all(Object.keys(v).map(c => db.ref(R + '/' + ruta + '/' + c).remove()));
+  });
+}
+function vaciarRespuestas(){
+  return db.ref(R + '/respuestas').once('value').then(s => {
+    const v = s.val() || {};
+    const tareas = [];
+    Object.keys(v).forEach(t => Object.keys(v[t] || {}).forEach(n =>
+      tareas.push(db.ref(R + '/respuestas/' + t + '/' + n).remove())));
+    return Promise.all(tareas);
+  });
+}
+function avisarError(e){ alert('No se pudo completar. Revise la conexión o las reglas de Firebase.\n' + (e && e.message ? e.message : e)); }
+
+$('reset').onclick = () => {
+  if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
+  Promise.all([vaciarColeccion('votos'), vaciarColeccion('nube'), vaciarRespuestas()])
+    .then(() => db.ref(R + '/estado').update({slide: k, reto: null, encuestaRevelada: false}))
+    .then(() => db.ref(R + '/ver').set(String(Date.now())))
+    .catch(avisarError);
+};
+
+$('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
+    mates($(b.dataset.v));
+  };
+});
+if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
+
+if (!esAlumno){
+  if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
+  $('enc-pregunta').innerHTML = ENCUESTA.q;
+
+  $('abrir').onclick = () => {
+    const i = +$('sel-reto').value;
+    const perm = barajar([...Array(BANCO[i].o.length).keys()]);
+    ir(SLIDE_RETO);
+    db.ref(R + '/estado/reto').set({i, perm, t: Date.now(), revelada: false});
+  };
+  $('revelar').onclick = () => {
+    if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
+  };
+  $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
+  $('borrar-votos').onclick = () => {
+    if (!confirm('¿Borrar los votos de la encuesta rápida?')) return;
+    vaciarColeccion('votos')
+      .then(() => db.ref(R + '/estado').update({encuestaRevelada: false}))
+      .catch(avisarError);
+  };
+  $('revelar-enc').onclick = () => db.ref(R + '/estado').update({encuestaRevelada: true});
+}
+
+function barras(cont, etiquetas, cuentas, correcta){
+  cont.innerHTML = '';
+  const total = cuentas.reduce((a, b) => a + b, 0) || 1;
+  etiquetas.forEach((t, j) => {
+    const f = document.createElement('div');
+    f.className = 'barra-fila' + (j === correcta ? ' ok-fila' : '');
+    f.innerHTML = `<div class="etq">${t}</div>
+      <div class="pista"><div class="relleno" style="width:${cuentas[j] / total * 100}%"></div></div>
+      <div class="conteo">${cuentas[j]}</div>`;
+    cont.appendChild(f);
+  });
+  mates(cont);
+}
+
+function contar(obj, n){
+  const c = Array(n).fill(0);
+  Object.values(obj || {}).forEach(v => { if (c[v.op] !== undefined) c[v.op]++; });
+  return c;
+}
+
+function ranking(){
+  const agg = {};
+  Object.values(DATOS.respuestas || {}).forEach(reto => {
+    Object.values(reto || {}).forEach(v => {
+      agg[v.n] = agg[v.n] || {n: v.n, ok: 0, tot: 0};
+      agg[v.n].tot++;
+      if (v.ok) agg[v.n].ok++;
+    });
+  });
+  return Object.values(agg).sort((a, b) => b.ok - a.ok || a.tot - b.tot || a.n.localeCompare(b.n)).slice(0, 3);
+}
+
+function renderDocenteVivo(){
+  if (esAlumno) return;
+
+  const c = contar(DATOS.votos, ENCUESTA.o.length);
+  barras($('enc-barras'), ENCUESTA.o, c, ESTADO.encuestaRevelada ? ENCUESTA.a : -1);
+
+  if (ESTADO.reto){
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const correcta = perm.indexOf(p.a);
+    const ops = aArray(perm).map(orig => p.o[orig]);
+    const entradas = DATOS.respuestas[abierto] || {};
+    const lista = Object.values(entradas);
+    const aciertos = lista.filter(v => v.ok).length;
+    $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
+      `<div id="reto-bar"></div>` +
+      `<p class="centro" style="margin-top:.6rem">Respuestas: ${lista.length}${revelada ? ' · Correctas: ' + aciertos : ''}</p>` +
+      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>');
+    barras($('reto-bar'), ops, contar(entradas, ops.length), revelada ? correcta : -1);
+    mates($('reto-vista'));
+    $('ctrl-estado').textContent = `Ejercicio ${i + 1} abierto · Respuestas: ${lista.length} · ${revelada ? 'Respuesta revelada' : 'Sin revelar'}`;
+    $('revelar').disabled = revelada;
+  } else {
+    $('reto-vista').innerHTML = '<p class="centro" style="opacity:.8">Abra un ejercicio desde la pestaña Práctica.</p>';
+    $('ctrl-estado').textContent = 'No hay ejercicio abierto.';
+    $('revelar').disabled = true;
+  }
+
+  const colores = ['#e7c99a','#B9975B','#ffffff','#ffffff','#c9a0ad'];
+  $('nube').innerHTML = '';
+  Object.values(DATOS.nube).forEach((v, n) => {
+    const s = document.createElement('span');
+    s.className = 'palabra';
+    s.style.color = colores[n % colores.length];
+    s.textContent = v.t;
+    $('nube').appendChild(s);
+  });
+
+  const top = ranking();
+  $('podio').innerHTML = '';
+  if (!top.length){
+    $('podio-aviso').textContent = 'Aún no hay respuestas con nombre en los retos.';
+  } else {
+    $('podio-aviso').textContent = '';
+    [1, 0, 2].forEach(j => {
+      const r = top[j];
+      if (!r) return;
+      const d = document.createElement('div');
+      d.className = 'puesto p' + (j + 1);
+      d.innerHTML = `<b>${['🥇','🥈','🥉'][j]}</b><h3>${r.n}</h3><small>${r.ok} de ${r.tot} correctas</small>`;
+      $('podio').appendChild(d);
+    });
+  }
+}
+
+/* ==================== ALUMNO ==================== */
+function renderAlumno(){
+  if (!esAlumno) return;
+  const s = ESTADO.slide ?? 0;
+  const tipo = TIPO[s];
+  const t = $('v-titulo'), c = $('v-cuerpo');
+  c.innerHTML = '';
+
+  if (tipo === 'encuesta'){
+    t.textContent = '📊 Encuesta rápida';
+    c.innerHTML = `<p>${ENCUESTA.q}</p>`;
+    if (flag('enc')){
+      c.insertAdjacentHTML('beforeend', '<p class="msg">Ya respondiste ✅</p>');
+    } else {
+      const ops = document.createElement('div');
+      ops.className = 'ops';
+      ENCUESTA.o.forEach((txt, j) => {
+        const b = document.createElement('button');
+        b.className = 'op';
+        b.innerHTML = txt;
+        b.onclick = () => {
+          db.ref(R + '/votos').push({op: j, t: Date.now()});
+          setFlag('enc');
+          renderAlumno();
+        };
+        ops.appendChild(b);
+      });
+      c.appendChild(ops);
+    }
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'reto'){
+    t.textContent = '🧠 Ejercicio para la clase';
+    if (!ESTADO.reto){
+      c.innerHTML = '<p>Esperando que el docente abra un ejercicio…</p>';
+      return;
+    }
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const clave = 'reto-' + abierto;
+    const previa = lsGet(clave);
+    const elegida = lsGet(clave + '-op');
+    c.innerHTML = `<div class="enun">${p.q}</div>
+      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${NOMBRE.replace(/"/g,'')}">
+      <div class="ops"></div><div class="msg" id="msg-reto"></div><div id="res-reto"></div>`;
+    const cont = c.querySelector('.ops');
+    const bloqueado = previa !== null || revelada;
+    aArray(perm).forEach((orig, j) => {
+      const b = document.createElement('button');
+      b.className = 'op';
+      b.innerHTML = p.o[orig];
+      b.disabled = bloqueado;
+      if (revelada && orig === p.a) b.classList.add('ok');
+      if (elegida === String(j) && previa === '0') b.classList.add('ko');
+      b.onclick = () => {
+        const n = NOMBRE.trim();
+        if (!n){ $('msg-reto').textContent = 'Escribe tu nombre antes de responder.'; return; }
+        const key = n.replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
+        const ok = orig === p.a;
+        db.ref(`${R}/respuestas/${abierto}/${key}`).set({n, op: j, ok, t: Date.now()});
+        lsSet(clave, ok ? '1' : '0');
+        lsSet(clave + '-op', String(j));
+        renderAlumno();
+      };
+      cont.appendChild(b);
+    });
+    $('nombre-alumno').oninput = e => { NOMBRE = e.target.value; };
+    let msg = '';
+    if (previa === '1') msg = '¡Correcta! ✅';
+    else if (previa === '0') msg = 'Incorrecta ❌';
+    else if (revelada) msg = 'La respuesta ya fue revelada.';
+    $('msg-reto').textContent = msg;
+    if (revelada) $('res-reto').innerHTML = explicacion(p);
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'palabras'){
+    t.textContent = '☁️ ¿Qué te llevas de hoy?';
+    c.innerHTML = `<input id="palabra" placeholder="Una palabra o una frase corta" maxlength="120">
+      <button class="btn" id="btn-palabra">Enviar</button><div class="msg" id="msg-palabra"></div>`;
+    if (flag('palabra')){
+      $('msg-palabra').textContent = 'Ya enviaste tu respuesta ✅';
+      $('btn-palabra').disabled = true;
+    }
+    $('btn-palabra').onclick = () => {
+      const txt = $('palabra').value.trim().slice(0, 120);
+      if (!txt) return;
+      db.ref(R + '/nube').push({t: txt});
+      setFlag('palabra');
+      renderAlumno();
+    };
+    return;
+  }
+
+  if (tipo === 'podio'){
+    t.textContent = '🏅 Podio';
+    c.innerHTML = '<p>Mira el podio en la pantalla del docente 👀</p>';
+    return;
+  }
+
+  t.textContent = s === 0 ? 'Bienvenidos' : 'Mira la pantalla 👀';
+  c.innerHTML = `<p>Sigue la clase en la pantalla. La actividad aparecerá aquí cuando el docente la abra.</p>`;
+}
+
+/* ==================== PRÁCTICA: banco de ejercicios ==================== */
+/* n = nivel, a = índice de la opción correcta antes de barajar
+   Niveles: 1) vectores y operaciones básicas,
+            2) producto punto y norma,
+            3) propiedades, ángulo entre vectores,
+            4) desigualdades (triángulo y Cauchy-Schwarz),
+            5) aplicaciones (trabajo, distancias, proyecciones). */
+const BANCO=[
+  /* ─────────── NIVEL 1 ─────────── */
+  {n:1, q:String.raw`Calcule $(3,4)+(-1,2)$.`,
+   o:[String.raw`$(2,6)$`, String.raw`$(4,2)$`, String.raw`$(-3,8)$`, String.raw`$(2,2)$`], a:0,
+   ex:[String.raw`Se suma componente a componente.`,
+       String.raw`$(3+(-1),\,4+2)=(2,6)$.`]},
+  {n:1, q:String.raw`Calcule $(5,-2)-(1,3)$.`,
+   o:[String.raw`$(4,1)$`, String.raw`$(4,-5)$`, String.raw`$(6,1)$`, String.raw`$(6,-5)$`], a:1,
+   ex:[String.raw`Se resta componente a componente.`,
+       String.raw`$(5-1,\,-2-3)=(4,-5)$.`]},
+  {n:1, q:String.raw`Calcule $3(2,-1)$.`,
+   o:[String.raw`$(6,-3)$`, String.raw`$(5,2)$`, String.raw`$(6,3)$`, String.raw`$(-6,3)$`], a:0,
+   ex:[String.raw`Se multiplica cada componente por el escalar.`,
+       String.raw`$3(2,-1)=(6,-3)$.`]},
+  {n:1, q:String.raw`Si $\vec{u}=(2,-1,3)$ y $\vec{v}=(1,0,4)$, calcule $\vec{u}+\vec{v}$.`,
+   o:[String.raw`$(3,-1,7)$`, String.raw`$(3,1,7)$`, String.raw`$(1,-1,-1)$`, String.raw`$(2,0,12)$`], a:0,
+   ex:[String.raw`Se suman las componentes correspondientes.`,
+       String.raw`$(2+1,\,-1+0,\,3+4)=(3,-1,7)$.`]},
+  {n:1, q:String.raw`¿Cuál de los siguientes es un vector en $\mathbb{R}^3$?`,
+   o:[String.raw`$3$`, String.raw`$(1,2)$`, String.raw`$(1,2,3)$`, String.raw`$\pi$`], a:2,
+   ex:[String.raw`Los escalares son un solo número real.`,
+       String.raw`Un vector en $\mathbb{R}^3$ tiene tres componentes: $(1,2,3)$.`]},
+  {n:1, q:String.raw`Si $\vec{u}=(a,3)$ y $\vec{v}=(2,b)$ son iguales, ¿cuánto valen $a$ y $b$?`,
+   o:[String.raw`$a=2,\ b=3$`, String.raw`$a=3,\ b=2$`, String.raw`$a=0,\ b=0$`, String.raw`No se puede determinar`], a:0,
+   ex:[String.raw`Dos vectores son iguales si sus componentes lo son.`,
+       String.raw`Por tanto $a=2$ y $b=3$.`]},
+
+  /* ─────────── NIVEL 2 ─────────── */
+  {n:2, q:String.raw`Calcule el producto punto $(2,3)\cdot(4,-1)$.`,
+   o:[String.raw`$5$`, String.raw`$11$`, String.raw`$-5$`, String.raw`$8$`], a:0,
+   ex:[String.raw`$2(4)+3(-1)=8-3$.`,
+       String.raw`$=5$.`]},
+  {n:2, q:String.raw`Calcule $(1,2,3)\cdot(4,-1,2)$.`,
+   o:[String.raw`$6$`, String.raw`$8$`, String.raw`$10$`, String.raw`$12$`], a:1,
+   ex:[String.raw`$1(4)+2(-1)+3(2)=4-2+6$.`,
+       String.raw`$=8$.`]},
+  {n:2, q:String.raw`¿Cuál es la norma de $\vec{v}=(3,4)$?`,
+   o:[String.raw`$3$`, String.raw`$4$`, String.raw`$5$`, String.raw`$7$`], a:2,
+   ex:[String.raw`$\|\vec{v}\|=\sqrt{3^2+4^2}$.`,
+       String.raw`$=\sqrt{9+16}=\sqrt{25}=5$.`]},
+  {n:2, q:String.raw`¿Cuál es la norma de $\vec{v}=(1,2,2)$?`,
+   o:[String.raw`$3$`, String.raw`$5$`, String.raw`$\sqrt{6}$`, String.raw`$\sqrt{7}$`], a:0,
+   ex:[String.raw`$\|\vec{v}\|=\sqrt{1^2+2^2+2^2}$.`,
+       String.raw`$=\sqrt{1+4+4}=\sqrt{9}=3$.`]},
+  {n:2, q:String.raw`¿Cuál de los siguientes pares es ortogonal?`,
+   o:[String.raw`$(1,2)$ y $(3,4)$`,
+      String.raw`$(2,3)$ y $(3,-2)$`,
+      String.raw`$(1,1)$ y $(2,2)$`,
+      String.raw`$(0,1)$ y $(1,1)$`], a:1,
+   ex:[String.raw`Dos vectores son ortogonales si su producto punto es cero.`,
+       String.raw`$(2,3)\cdot(3,-2)=6-6=0$.`]},
+  {n:2, q:String.raw`Calcule $\vec{v}\cdot\vec{v}$ si $\vec{v}=(2,-1,2)$.`,
+   o:[String.raw`$3$`, String.raw`$4$`, String.raw`$9$`, String.raw`$5$`], a:2,
+   ex:[String.raw`$\vec{v}\cdot\vec{v}=2^2+(-1)^2+2^2$.`,
+       String.raw`$=4+1+4=9$. Además $\|\vec{v}\|=\sqrt{9}=3$.`]},
+
+  /* ─────────── NIVEL 3 ─────────── */
+  {n:3, q:String.raw`¿Cuál es el ángulo entre $(1,0)$ y $(0,1)$?`,
+   o:[String.raw`$0^\circ$`, String.raw`$45^\circ$`, String.raw`$90^\circ$`, String.raw`$180^\circ$`], a:2,
+   ex:[String.raw`Producto punto: $1\cdot 0+0\cdot 1=0$.`,
+       String.raw`$\cos\theta=0\Rightarrow\theta=90^\circ$.`]},
+  {n:3, q:String.raw`¿Cuál es el ángulo entre $(1,0)$ y $(-1,0)$?`,
+   o:[String.raw`$0^\circ$`, String.raw`$90^\circ$`, String.raw`$180^\circ$`, String.raw`$270^\circ$`], a:2,
+   ex:[String.raw`Producto punto: $1(-1)+0(0)=-1$.`,
+       String.raw`Normas: $\|(1,0)\|=1$ y $\|(-1,0)\|=1$.`,
+       String.raw`$\cos\theta=-1\Rightarrow\theta=180^\circ$.`]},
+  {n:3, q:String.raw`Si $\vec{u}\cdot\vec{v}\gt 0$ con vectores no nulos, el ángulo entre ellos es:`,
+   o:[String.raw`Agudo`, String.raw`Recto`, String.raw`Obtuso`, String.raw`Llano`], a:0,
+   ex:[String.raw`$\cos\theta=\dfrac{\vec{u}\cdot\vec{v}}{\|\vec{u}\|\|\vec{v}\|}$.`,
+       String.raw`Si el numerador es positivo, $\cos\theta\gt 0$, es decir, $\theta\lt 90^\circ$.`]},
+  {n:3, q:String.raw`¿Cuál es el ángulo entre $(1,0)$ y $(1,1)$?`,
+   o:[String.raw`$30^\circ$`, String.raw`$45^\circ$`, String.raw`$60^\circ$`, String.raw`$90^\circ$`], a:1,
+   ex:[String.raw`Producto punto: $1(1)+0(1)=1$.`,
+       String.raw`Normas: $1$ y $\sqrt{2}$.`,
+       String.raw`$\cos\theta=\dfrac{1}{\sqrt{2}}\Rightarrow\theta=45^\circ$.`]},
+  {n:3, q:String.raw`Calcule $\cos\theta$ para $\vec{u}=(3,0)$ y $\vec{v}=(2,2)$.`,
+   o:[String.raw`$\dfrac{\sqrt{2}}{2}$`, String.raw`$\dfrac{1}{2}$`, String.raw`$\dfrac{\sqrt{3}}{2}$`, String.raw`$\dfrac{3}{2}$`], a:0,
+   ex:[String.raw`$\vec{u}\cdot\vec{v}=6+0=6$.`,
+       String.raw`$\|\vec{u}\|=3$ y $\|\vec{v}\|=\sqrt{8}=2\sqrt{2}$.`,
+       String.raw`$\cos\theta=\dfrac{6}{3\cdot 2\sqrt{2}}=\dfrac{1}{\sqrt{2}}=\dfrac{\sqrt{2}}{2}$.`]},
+  {n:3, q:String.raw`¿Cuál es el vector unitario asociado a $\vec{v}=(6,-8)$?`,
+   o:[String.raw`$(0.6,-0.8)$`, String.raw`$(0.8,-0.6)$`, String.raw`$(-0.6,0.8)$`, String.raw`$(6,-8)$`], a:0,
+   ex:[String.raw`$\|\vec{v}\|=\sqrt{36+64}=10$.`,
+       String.raw`$\hat{u}=\dfrac{(6,-8)}{10}=(0.6,-0.8)$.`]},
+
+  /* ─────────── NIVEL 4 ─────────── */
+  {n:4, q:String.raw`¿En qué caso se cumple la igualdad $\|\vec{u}+\vec{v}\|=\|\vec{u}\|+\|\vec{v}\|$?`,
+   o:[String.raw`Cuando son ortogonales`,
+      String.raw`Cuando son paralelos y del mismo sentido`,
+      String.raw`Cuando son antiparalelos`,
+      String.raw`Siempre`], a:1,
+   ex:[String.raw`La igualdad se alcanza cuando un vector es múltiplo no negativo del otro.`,
+       String.raw`Es decir, cuando son paralelos y del mismo sentido.`]},
+  {n:4, q:String.raw`Verifique la desigualdad del triángulo para $\vec{u}=(3,0)$ y $\vec{v}=(0,4)$. ¿Se cumple?`,
+   o:[String.raw`Sí: $\|\vec{u}+\vec{v}\|=5\leq 3+4=7$`,
+      String.raw`No: $\|\vec{u}+\vec{v}\|=7\gt 3+4$`,
+      String.raw`Sí, con igualdad`,
+      String.raw`No se puede calcular`], a:0,
+   ex:[String.raw`$\vec{u}+\vec{v}=(3,4)$ con norma $5$.`,
+       String.raw`$\|\vec{u}\|+\|\vec{v}\|=3+4=7$.`,
+       String.raw`$5\leq 7$: se cumple la desigualdad.`]},
+  {n:4, q:String.raw`¿En qué caso se cumple la igualdad en Cauchy-Schwarz $|\vec{u}\cdot\vec{v}|=\|\vec{u}\|\,\|\vec{v}\|$?`,
+   o:[String.raw`Siempre`,
+      String.raw`Nunca`,
+      String.raw`Cuando $\vec{u}$ y $\vec{v}$ son linealmente dependientes`,
+      String.raw`Solo cuando son ortogonales`], a:2,
+   ex:[String.raw`La igualdad en Cauchy-Schwarz se da cuando los vectores son colineales.`,
+       String.raw`Es decir, cuando uno es múltiplo escalar del otro (linealmente dependientes).`]},
+  {n:4, q:String.raw`Verifique Cauchy-Schwarz con $\vec{u}=(1,2,2)$ y $\vec{v}=(3,0,4)$. ¿Qué se obtiene?`,
+   o:[String.raw`$11\leq 15$`, String.raw`$11=15$`, String.raw`$11\geq 15$`, String.raw`$11\leq 12$`], a:0,
+   ex:[String.raw`$\vec{u}\cdot\vec{v}=3+0+8=11$, así $|\vec{u}\cdot\vec{v}|=11$.`,
+       String.raw`$\|\vec{u}\|=3$ y $\|\vec{v}\|=5$, producto $=15$.`,
+       String.raw`$11\leq 15$: se cumple Cauchy-Schwarz.`]},
+  {n:4, q:String.raw`Si $\vec{u}=(1,2)$ y $\vec{v}=(2,4)$, ¿qué valor toma $|\vec{u}\cdot\vec{v}|$ comparado con $\|\vec{u}\|\|\vec{v}\|$?`,
+   o:[String.raw`Es estrictamente menor`, String.raw`Es igual`, String.raw`Es mayor`, String.raw`No se puede comparar`], a:1,
+   ex:[String.raw`$\vec{v}=2\vec{u}$, así que son linealmente dependientes.`,
+       String.raw`Por el caso de igualdad en Cauchy-Schwarz: $|\vec{u}\cdot\vec{v}|=\|\vec{u}\|\|\vec{v}\|$.`]},
+  {n:4, q:String.raw`¿Cuál de las siguientes es la conclusión de la desigualdad del triángulo en un triángulo de lados $\|\vec{u}\|$, $\|\vec{v}\|$ y $\|\vec{u}+\vec{v}\|$?`,
+   o:[String.raw`El tercer lado es siempre mayor que la suma de los otros dos`,
+      String.raw`El tercer lado nunca excede la suma de los otros dos`,
+      String.raw`El tercer lado es igual a la suma de los otros dos`,
+      String.raw`No hay relación`], a:1,
+   ex:[String.raw`La desigualdad $\|\vec{u}+\vec{v}\|\leq\|\vec{u}\|+\|\vec{v}\|$ formaliza la propiedad geométrica.`,
+       String.raw`Un lado no puede superar la suma de los otros dos.`]},
+
+  /* ─────────── NIVEL 5 ─────────── */
+  {n:5, q:String.raw`Una fuerza $\vec{F}=(3,4)$ N desplaza un objeto $\vec{d}=(5,0)$ m. ¿Cuál es el trabajo realizado?`,
+   o:[String.raw`$15$ J`, String.raw`$20$ J`, String.raw`$25$ J`, String.raw`$7$ J`], a:0,
+   ex:[String.raw`Trabajo $=\vec{F}\cdot\vec{d}=3(5)+4(0)$.`,
+       String.raw`$=15$ J.`]},
+  {n:5, q:String.raw`Halle la distancia entre $P(1,2)$ y $Q(4,6)$.`,
+   o:[String.raw`$3$`, String.raw`$4$`, String.raw`$5$`, String.raw`$7$`], a:2,
+   ex:[String.raw`$Q-P=(3,4)$.`,
+       String.raw`$\|Q-P\|=\sqrt{9+16}=5$.`]},
+  {n:5, q:String.raw`Halle la distancia entre $P(1,1,1)$ y $Q(2,3,3)$.`,
+   o:[String.raw`$3$`, String.raw`$4$`, String.raw`$\sqrt{6}$`, String.raw`$5$`], a:0,
+   ex:[String.raw`$Q-P=(1,2,2)$.`,
+       String.raw`$\|Q-P\|=\sqrt{1+4+4}=3$.`]},
+  {n:5, q:String.raw`Calcule la proyección escalar de $\vec{u}=(3,4)$ sobre el eje $x$ (dirección $(1,0)$).`,
+   o:[String.raw`$3$`, String.raw`$4$`, String.raw`$5$`, String.raw`$7$`], a:0,
+   ex:[String.raw`Proyección escalar $=\vec{u}\cdot\hat{\imath}=(3,4)\cdot(1,0)$.`,
+       String.raw`$=3$.`]},
+  {n:5, q:String.raw`Una fuerza $\vec{F}=(2,2\sqrt{3})$ N forma con el desplazamiento $\vec{d}=(10,0)$ m un ángulo de $60^\circ$. ¿Cuál es el trabajo?`,
+   o:[String.raw`$10$ J`, String.raw`$20$ J`, String.raw`$10\sqrt{3}$ J`, String.raw`$20\sqrt{3}$ J`], a:1,
+   ex:[String.raw`Trabajo $=\|\vec{F}\|\,\|\vec{d}\|\cos 60^\circ$.`,
+       String.raw`$\|\vec{F}\|=\sqrt{4+12}=4$ y $\|\vec{d}\|=10$.`,
+       String.raw`$=4\cdot 10\cdot 0.5=20$ J.`]},
+  {n:5, q:String.raw`El vector $\vec{u}=(12,5)$ representa un desplazamiento. ¿Cuál es la dirección unitaria del desplazamiento?`,
+   o:[String.raw`$(12/13,\ 5/13)$`, String.raw`$(5/13,\ 12/13)$`, String.raw`$(12/5,\ 1)$`, String.raw`$(1,\ 12/5)$`], a:0,
+   ex:[String.raw`$\|\vec{u}\|=\sqrt{144+25}=13$.`,
+       String.raw`$\hat{u}=\dfrac{(12,5)}{13}=(12/13,\ 5/13)$.`]}
+];
+
+const NIVELES = {1:'Nivel 1 · Vectores y operaciones', 2:'Nivel 2 · Producto punto y norma', 3:'Nivel 3 · Ángulo entre vectores', 4:'Nivel 4 · Desigualdades', 5:'Nivel 5 · Aplicaciones'};
+const SLIDE_RETO = 11;
+let NOMBRE = '';
+
+function explicacion(p){
+  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+}
+
+function aTexto(t){
+  return t.replace(/\$/g,'')
+    .replace(/\\not=/g,'≠').replace(/\\distinto/g,'≠').replace(/\\notin/g,'∉').replace(/\\in\b/g,'∈')
+    .replace(/\\geq?/g,'≥').replace(/\\leq?/g,'≤').replace(/\\subset/g,'⊂').replace(/\\cup/g,'∪').replace(/\\cap/g,'∩').replace(/\\emptyset/g,'∅')
+    .replace(/\\mathbb\{(\w)\}/g,'$1').replace(/\\sqrt\{(\w+)\}/g,'√$1').replace(/\\sqrt(\w)/g,'√$1')
+    .replace(/\\d?frac\{(\w+)\}\{(\w+)\}/g,'$1/$2').replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,'($1)/($2)')
+    .replace(/\\lt\b/g,'<').replace(/\\gt\b/g,'>').replace(/\\setminus/g,'∖')
+    .replace(/\\varepsilon/g,'ε').replace(/\\infty/g,'∞').replace(/\\mid/g,'|').replace(/\\cdot/g,'·')
+    .replace(/\\vec\{(\w)\}/g,'$1').replace(/\\hat\{(\w)\}/g,'$1')
+    .replace(/\\theta/g,'θ').replace(/\\pi/g,'π').replace(/\\angle/g,'∠')
+    .replace(/\\(l?dots)/g,'…').replace(/\\left|\\right/g,'').replace(/\\/g,'')
+    .replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+}
+
+if (!esAlumno){
+  BANCO.forEach((p, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${i + 1}. Nivel ${p.n}: ` + aTexto(p.q).slice(0, 70) + '…';
+    $('sel-reto').appendChild(o);
+  });
+}
+
+if (!esAlumno && !CONTROL){ ir(0); }
+mates(document.body);
+</script>
+</body>
+</html>
