@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra · Unidad 1 · Temas 1.11 a 1.13</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+  .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
+  .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+  .tabs button.on{background:var(--verde)}
+  .vista{display:none;padding:1rem;max-width:980px;margin:0 auto}
+  .vista.on{display:block}
+  body.alumno .docente-only{display:none!important}
+  body:not(.alumno) .alumno-only{display:none!important}
+  body.alumno #slides{display:none}
+
+  /* Diapositivas */
+  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+         background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
+  .slide.on{display:flex}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
+  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
+  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide ul,.slide ol{margin-left:1.4rem}
+  .centro{text-align:center}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .qr-box canvas,.qr-box img{display:block;margin:auto}
+
+  /* Controles */
+  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  button.b:hover{filter:brightness(1.15)}
+  .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
+  .btn:hover:not(:disabled){filter:brightness(1.12)}
+  .btn:disabled{opacity:.4;cursor:default}
+  select{padding:.6rem;border-radius:12px;font-size:1rem;max-width:100%;width:min(640px,100%)}
+  input{width:100%;padding:.8rem 1rem;border-radius:12px;border:none;font-size:1.05rem;margin:.3rem 0}
+
+  /* Barras de resultados */
+  .barra-fila{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr 60px;gap:.8rem;align-items:center;margin:.5rem 0;font-size:1.05rem}
+  .pista{background:rgba(255,255,255,.1);border-radius:999px;height:30px;overflow:hidden;border:1px solid var(--borde)}
+  .relleno{height:100%;width:0;transition:width .5s ease;border-radius:999px;background:var(--verde-claro)}
+  .conteo{font-weight:800;color:var(--amarillo);text-align:right}
+  .ok-fila .relleno{background:var(--ok)}
+  .ok-fila{color:var(--verde-claro)}
+
+  /* Alumno: opciones */
+  .ops{display:grid;gap:.6rem;margin-top:.6rem}
+  .op{text-align:left;padding:.75rem 1rem;border-radius:14px;border:2px solid var(--borde);background:rgba(255,255,255,.06);color:#fff;font-size:1.05rem;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--verde-claro)}
+  .op:disabled{cursor:default;opacity:.8}
+  .op.sel{border-color:var(--amarillo)}
+  .msg{min-height:1.4em;font-weight:700;color:var(--amarillo);margin-top:.5rem}
+
+  /* Práctica */
+  .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:700;margin-bottom:1rem;font-size:1.05rem}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:1.3rem 1.5rem}
+  .tag{display:inline-block;background:var(--azul-claro);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;font-weight:700;margin-bottom:.6rem}
+  .enun{font-size:1.15rem;line-height:1.5;margin-bottom:1rem}
+  .op.ok{background:var(--ok);border-color:var(--ok)}
+  .op.ko{background:var(--ko);border-color:var(--ko)}
+  .fb{margin-top:1rem}
+  .msg-ok{color:var(--verde-claro);font-weight:800;font-size:1.1rem}
+  .msg-ko{color:#fecaca;font-weight:800;font-size:1.1rem}
+  .exp{background:rgba(0,0,0,.25);border-radius:14px;padding:.9rem 1.1rem;margin-top:.7rem}
+  .exp li{margin:.35rem 0 .35rem 1.2rem;line-height:1.5}
+  .final{text-align:center;padding:2rem 1rem}
+  .final h2{font-size:1.9rem;margin-bottom:.8rem}
+  .final p{font-size:1.15rem;margin:.4rem 0}
+
+  /* Podio y nube */
+  .podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0;min-height:200px}
+  .puesto{border-radius:16px 16px 0 0;width:180px;padding:.8rem;display:flex;flex-direction:column;justify-content:flex-end;color:var(--azul);text-align:center}
+  .puesto b{font-size:2rem}
+  .p1{height:220px;background:#B9975B}.p2{height:170px;background:#cbd5e1}.p3{height:130px;background:#fdba74}
+  .nube{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.4rem;min-height:200px;align-items:center;margin-top:1rem}
+  .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
+
+  body.alumno .tabs{display:none}
+  body.control #clase{display:none!important}
+  body.control .tabs{display:none}
+  body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
+  .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
+  .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
+  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
+</nav>
+
+<!-- ================= CLASE (docente) ================= -->
+<section id="clase" class="vista on">
+
+  <img id="logo-up" class="logo-up docente-only" src="logo-up.png" alt="Universidad Panamericana">
+
+  <div id="slides">
+
+<article class="slide on">
+      <div class="centro">
+        <img class="logo-portada" src="logo-up.png" alt="Universidad Panamericana">
+        <p>Álgebra · Bloque básico · MAT 0010</p>
+        <h1>Unidad 1: Subconjuntos notables de los números reales</h1>
+        <p><b>Temas 1.11 a 1.13</b></p>
+        <p style="opacity:.8;margin-top:1rem">Dr. J. Adrián Cerda R.</p>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>🎯 Objetivos de la sesión</h2>
+      <ol>
+        <li>Interpretar $|a|$ como distancia y resolver ecuaciones con valor absoluto.</li>
+        <li>Aplicar las propiedades del valor absoluto y la desigualdad triangular.</li>
+        <li>Resolver desigualdades con valor absoluto, por reglas y por casos.</li>
+        <li>Aplicar estas desigualdades a tolerancias, sensores y control de error.</li>
+      </ol>
+    </article>
+
+<article class="slide">
+      <h2>📱 Escaneen para participar</h2>
+      <div class="centro">
+        <div class="qr-box"><div id="qr"></div></div>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>📊 Encuesta rápida</h2>
+      <p id="enc-pregunta"></p>
+      <div id="enc-barras" style="margin-top:.6rem"></div>
+      <p style="opacity:.8;margin-top:.8rem">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>
+    </article>
+
+    <article class="slide">
+      <h2>1.11 Valor absoluto</h2>
+      <div class="caja centro" style="font-size:1.15rem">$|a|=\begin{cases}a & \text{si } a\geq 0\\ -a & \text{si } a\lt 0\end{cases}$</div>
+      <ul>
+        <li>$|a|$ es la <b>distancia</b> de $a$ al origen en la recta real. Siempre es $\geq 0$.</li>
+        <li>$|a-b|$ es la distancia entre $a$ y $b$.</li>
+      </ul>
+      <div class="caja"><p>Ejemplo: $|3-\pi|=-(3-\pi)=\pi-3$, porque $3-\pi\lt 0$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.11 Ecuaciones con valor absoluto</h2>
+      <div class="caja centro">Si $c\geq 0$: $|u|=c \iff u=c$ o $u=-c$.</div>
+      <div class="caja centro">Si $c\lt 0$: no hay solución, porque $|u|\geq 0$.</div>
+      <ul>
+        <li>$|x|=c$ tiene dos soluciones, $x=\pm c$, si $c\gt 0$; si $c=0$, solo $x=0$.</li>
+        <li>$|u|=|v| \iff u=v$ o $u=-v$.</li>
+      </ul>
+      <p>Cuando $u$ es una expresión con $x$, siempre separe en dos casos.</p>
+    </article>
+
+    <article class="slide">
+      <h2>1.11 Ejemplos resueltos</h2>
+      <div class="caja"><p><b>(a)</b> $|2x-3|=5$.</p>
+        <p>Caso 1: $2x-3=5 \Rightarrow x=4$. Caso 2: $2x-3=-5 \Rightarrow x=-1$.</p>
+        <p>Verificación: $|2(4)-3|=5$ y $|2(-1)-3|=5$ ✓.</p></div>
+      <div class="caja"><p><b>(b)</b> $|x+4|=-3$. Un valor absoluto nunca es negativo: no hay solución.</p></div>
+      <div class="caja"><p><b>(c)</b> $|x-2|=|x+4|$. Si $x-2=x+4$, no hay solución. Si $x-2=-(x+4)$, entonces $2x=-2$ y $x=-1$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.12 Propiedades del valor absoluto</h2>
+      <p>Para $a,b\in\mathbb{R}$ y $b\distinto 0$:</p>
+      <ul>
+        <li>$|a|\geq 0$, y $|a|=0 \iff a=0$.</li>
+        <li>$|-a|=|a|$.</li>
+        <li>$|ab|=|a|\,|b|$.</li>
+        <li>$\left|\frac{a}{b}\right|=\frac{|a|}{|b|}$.</li>
+        <li>$|a|^2=a^2$ y $|a|=\sqrt{a^2}$.</li>
+        <li>$-|a|\leq a\leq |a|$.</li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>1.12 Demostración: $|ab|=|a|\,|b|$</h2>
+      <ol>
+        <li>$|ab|^2=(ab)^2=a^2b^2=|a|^2|b|^2=(|a|\,|b|)^2$.</li>
+        <li>Ambos lados son $\geq 0$.</li>
+        <li>Dos números no negativos con el mismo cuadrado son iguales: $|ab|=|a|\,|b|$. $\blacksquare$</li>
+      </ol>
+      <div class="caja"><p>De forma análoga, $|a|=\sqrt{a^2}$: $\sqrt{a^2}\geq 0$ y su cuadrado es $a^2$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.12 Desigualdad triangular</h2>
+      <div class="caja centro">Para todos $a,b\in\mathbb{R}$: $|a+b|\leq |a|+|b|$</div>
+      <p><b>Demostración.</b> Sumando $-|a|\leq a\leq|a|$ con $-|b|\leq b\leq|b|$:</p>
+      <p>$-(|a|+|b|)\leq a+b\leq |a|+|b|$.</p>
+      <p>Esto significa $|a+b|\leq|a|+|b|$. $\blacksquare$</p>
+      <div class="caja"><p>Hay igualdad cuando $a$ y $b$ tienen el mismo signo, o alguno de ellos es $0$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.12 Consecuencia de la desigualdad triangular</h2>
+      <div class="caja centro">$\bigl||a|-|b|\bigr|\leq|a-b|$</div>
+      <p>Como $|a|=|(a-b)+b|\leq|a-b|+|b|$, se tiene $|a|-|b|\leq|a-b|$. Intercambiando $a$ y $b$: $|b|-|a|\leq|a-b|$.</p>
+      <p>Juntas dan la desigualdad de arriba.</p>
+      <div class="caja"><p>Interpretación: la diferencia de las longitudes nunca supera la distancia entre los dos puntos.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>🧠 Ejercicio para la clase</h2>
+      <div id="reto-vista"></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.13 Reglas básicas</h2>
+      <p>Sea $c\gt 0$ y $u$ una expresión:</p>
+      <table style="width:100%;font-size:1rem;border-collapse:collapse">
+        <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Desigualdad</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Equivalente</th></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$|u|\lt c$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-c\lt u\lt c$</td></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$|u|\leq c$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-c\leq u\leq c$</td></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$|u|\gt c$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$u\lt -c$ o $u\gt c$</td></tr>
+        <tr><td style="padding:.3rem">$|u|\geq c$</td><td style="padding:.3rem">$u\leq -c$ o $u\geq c$</td></tr>
+      </table>
+      <div class="caja"><p>Si $c\lt 0$: $|u|\lt c$ no tiene solución, y $|u|\gt c$ se cumple siempre: el conjunto es $\mathbb{R}$. Si $c=0$, $|u|\leq 0$ solo ocurre cuando $u=0$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.13 Ejemplo: $|2x-1|\lt 5$</h2>
+      <p>Con $u=2x-1$ y $c=5$: $-5\lt 2x-1\lt 5$.</p>
+      <p>Sume $1$: $-4\lt 2x\lt 6$. Divida entre $2$: $-2\lt x\lt 3$. Solución: $(-2,3)$.</p>
+      <div class="caja"><p>Geométricamente: $|2x-1|\lt 5$ equivale a $\left|x-\frac12\right|\lt\frac52$. Es decir, $x$ está a menos de $\frac52$ de $\frac12$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.13 Ejemplos: mayor que y dos casos</h2>
+      <div class="caja"><p><b>(a)</b> $|x-2|\geq 3$: $x-2\geq 3$ o $x-2\leq -3$. Solución: $x\geq 5$ o $x\leq -1$, es decir $(-\infty,-1]\cup[5,\infty)$.</p></div>
+      <div class="caja"><p><b>(b)</b> $|3x+1|\gt 2$: $3x+1\gt 2$ o $3x+1\lt -2$. Solución: $x\gt \frac13$ o $x\lt -1$, es decir $(-\infty,-1)\cup(\frac13,\infty)$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.13 Técnicas: cuadrados y expresiones cuadráticas</h2>
+      <div class="caja"><p><b>(c)</b> $|x^2-4|\lt 5$: $-5\lt x^2-4\lt 5$, así $-1\lt x^2\lt 9$. Como $x^2\gt -1$ siempre, queda $x^2\lt 9$. Solución: $(-3,3)$.</p></div>
+      <div class="caja"><p><b>(d)</b> $|x-1|\lt|x+2|$: ambos lados son $\geq 0$, así que se puede elevar al cuadrado: $(x-1)^2\lt(x+2)^2$.</p>
+        <p>Desarrolle: $-6x\lt 3$, así $x\gt -\frac12$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.13 Errores comunes</h2>
+      <ul>
+        <li>$|a+b|\distinto |a|+|b|$ en general. Con $a=3$, $b=-5$: $2\distinto 8$.</li>
+        <li>$|u|\lt c$ no equivale a $u\lt c$: se pierde la cota inferior. Escriba siempre $-c\lt u\lt c$.</li>
+        <li>$|u|\gt c$ produce <b>dos</b> intervalos unidos, no uno solo.</li>
+        <li>Elevar al cuadrado una desigualdad solo es válido si <b>ambos</b> lados son $\geq 0$.</li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>Aplicación: tolerancia de manufactura</h2>
+      <p>Una pieza debe medir $10$ cm, con tolerancia de $\pm 0.05$ cm. Si $L$ es la longitud real, la pieza es aceptable cuando $|L-10|\leq 0.05$.</p>
+      <div class="caja"><p>$-0.05\leq L-10\leq 0.05$. Sume $10$: $9.95\leq L\leq 10.05$.</p></div>
+      <p>Las piezas fuera del intervalo $[9.95,\,10.05]$ se rechazan.</p>
+    </article>
+
+    <article class="slide">
+      <h2>Aplicación: sensor de proximidad y control de error</h2>
+      <p><b>Sensor.</b> Un sensor detecta objetos a menos de $3$ m de la posición $5$ m. Si $x$ es la posición del objeto: $|x-5|\lt 3$, así $2\lt x\lt 8$.</p>
+      <p><b>Control de error.</b> ¿Qué tan cerca de $2$ debe estar $x$ para que $|2x+1-5|\lt 0.1$?</p>
+      <div class="caja"><p>$|2x-4|=2|x-2|\lt 0.1$, así $|x-2|\lt 0.05$. Con $\delta=0.05$, la salida $2x+1$ queda a menos de $0.1$ de $5$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.13 Método general</h2>
+      <ol>
+        <li>Identifique la forma: $|u|\lt c$, $|u|\gt c$, $|u|=|v|$ o una combinación.</li>
+        <li>Si $c\lt 0$, decida de inmediato: $\emptyset$ o $\mathbb{R}$.</li>
+        <li>Quite el valor absoluto: $-c\lt u\lt c$, o bien dos casos $u\lt -c$ y $u\gt c$.</li>
+        <li>Despeje. Si $u$ es cuadrática, use la tabla de signos del tema 1.9.</li>
+        <li>Reúna las soluciones: intersección para "y", unión para "o". Verifique un punto de cada tramo.</li>
+      </ol>
+    </article>
+
+    <article class="slide">
+      <h2>☁️ ¿Qué te llevas de la clase de hoy?</h2>
+      <p>Una palabra o una frase corta. Aparecerá en vivo.</p>
+      <div class="nube" id="nube"></div>
+    </article>
+
+    <article class="slide">
+      <h2>🏅 Podio de aciertos en retos</h2>
+      <div class="podio" id="podio"></div>
+      <p class="centro" id="podio-aviso" style="opacity:.8"></p>
+    </article>
+
+    <article class="slide">
+      <h2>📖 Bibliografía sugerida</h2>
+      <ul>
+        <li><b>Álgebra y precálculo:</b> Swokowski, E. W. y Cole, J. A., <i>Álgebra y trigonometría con geometría analítica</i> (valor absoluto, desigualdades y aplicaciones).</li>
+        <li><b>Precálculo:</b> Stewart, J., <i>Precálculo</i> (desigualdades con valor absoluto).</li>
+        <li><b>Álgebra:</b> Baldor, A., <i>Álgebra</i> (valor absoluto y desigualdades).</li>
+      </ul>
+      <p style="opacity:.75;font-size:1rem;margin-top:.8rem">Verifique edición y numeración de capítulos antes de citarlos en material formal.</p>
+    </article>
+
+  </div>
+
+  <div class="ctrl docente-only">
+    <button class="b" id="prev">◀</button>
+    <span id="cnt"></span>
+    <button class="b" id="next">▶</button>
+    <button class="b" id="ctrl-abrir" title="Abrir el control de práctica en una ventana aparte">🎛 Control</button>
+    <button class="b" id="reset" title="Borrar participaciones y empezar de nuevo">⟲ Reiniciar</button>
+  </div>
+
+  <!-- Vista del alumno: lo que se muestra según la diapositiva actual -->
+  <div class="card alumno-only" id="vivo">
+    <h2 id="v-titulo" style="color:var(--verde-claro);margin-bottom:.6rem">Conectando…</h2>
+    <div id="v-cuerpo"></div>
+  </div>
+</section>
+
+<!-- ================= PRÁCTICA ================= -->
+<section id="practica" class="vista">
+  <div class="card">
+    <h2 style="color:var(--verde-claro);margin-bottom:.6rem">Control de práctica en vivo</h2>
+    <p>Los alumnos ven el mismo ejercicio en su celular. La respuesta correcta no aparece en la pantalla hasta que usted la revele.</p>
+    <p style="margin-top:.8rem"><b>1.</b> Elija un ejercicio y pulse <b>Abrir</b>. La pantalla pasa a la diapositiva de práctica.</p>
+    <p><b>2.</b> Cuando los alumnos hayan respondido, pulse <b>Revelar respuesta</b>.</p>
+    <p><b>3.</b> Pulse <b>Cerrar</b> para volver a la espera.</p>
+    <select id="sel-reto" style="margin-top:.8rem"></select>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn" id="abrir">▶ Abrir ejercicio</button>
+      <button class="btn" id="revelar">👁 Revelar respuesta</button>
+      <button class="btn" id="cerrar" style="background:#b91c1c">■ Cerrar</button>
+    </div>
+    <p id="ctrl-estado" class="msg"></p>
+    <div style="margin-top:1.2rem;border-top:1px solid var(--borde);padding-top:.9rem">
+      <p><b>Encuesta rápida</b> (diapositiva 4)</p>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn" id="revelar-enc">👁 Revelar respuesta</button>
+        <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos y reiniciar encuesta</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ==================== CONFIGURACIÓN ==================== */
+const SALA = 'algebra-u1';
+const CONFIG = {
+  firebase: {
+    apiKey: "",            // Opcional: copiar de Configuración del proyecto → Tus apps (si la conexión falla)
+    authDomain: "clases-algebra-slides.firebaseapp.com",
+    databaseURL: "https://clases-algebra-slides-default-rtdb.firebaseio.com",
+    projectId: "clases-algebra-slides",
+    storageBucket: "",     // Opcional: solo lo usa Storage
+    messagingSenderId: "", // Opcional: solo lo usa Cloud Messaging
+    appId: ""              // Opcional: copiar de Configuración del proyecto → Tus apps
+  }
+};
+const R = 'sala/' + SALA;
+const esAlumno = new URLSearchParams(location.search).has('p');
+if (esAlumno) document.body.classList.add('alumno');
+const CONTROL = new URLSearchParams(location.search).has('control');
+if (CONTROL) document.body.classList.add('control');
+const $ = id => document.getElementById(id);
+const linkAlumno = location.href.split('?')[0] + '?p=1';
+
+// Diapositivas que son actividades en vivo (índice → tipo)
+const TIPO = {2:'qr', 3:'encuesta', 11:'reto', 20:'palabras', 21:'podio'};
+
+const ENCUESTA = {
+  q: String.raw`¿Cuál es el conjunto solución de $|x-3|\lt 2$?`,
+  o: [String.raw`$(-1,5)$`, String.raw`$(1,5)$`, String.raw`$(1,3)$`, String.raw`$(-\infty,1)\cup(5,\infty)$`],
+  a: 1
+};
+
+/* ==================== UTILIDADES ==================== */
+function mates(el){
+  if(typeof renderMathInElement!=='function') return;
+  renderMathInElement(el,{
+
+    macros:{'\\distinto':'\\mathrel{\\mathrlap{\\,/}{=}}'},    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  });
+}
+function barajar(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function aArray(v){ return Array.isArray(v) ? v : Object.values(v || {}); }
+const VERSION_KEY = () => `${SALA}-${VER}-`;
+let VER = '0';
+const flag = k => localStorage.getItem(VERSION_KEY() + k) === '1';
+const setFlag = k => localStorage.setItem(VERSION_KEY() + k, '1');
+const lsGet = k => { try { return localStorage.getItem(VERSION_KEY() + k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(VERSION_KEY() + k, v); } catch(e){} };
+
+// Estado compartido y datos en vivo
+let ESTADO = {slide:0, reto:null};
+let DATOS = {votos:{}, respuestas:{}, nube:{}};
+
+/* ==================== FIREBASE ==================== */
+const FB_OK = typeof firebase !== 'undefined';
+const STUB_REF = {on(){}, once(){}, push(){ return {}; }, set(){ return Promise.resolve(); },
+                  update(){ return Promise.resolve(); }, remove(){ return Promise.resolve(); }};
+let db = {ref(){ return STUB_REF; }};
+if (FB_OK){
+  try { firebase.initializeApp(CONFIG.firebase); db = firebase.database(); }
+  catch(e){ console.error('Firebase: ', e); }
+} else {
+  console.warn('Firebase no cargó: la clase funciona, sin conexión en vivo.');
+}
+
+db.ref(R + '/ver').on('value', s => {
+  VER = s.val() || '0';
+  renderAlumno();
+});
+db.ref(R + '/estado').on('value', s => {
+  ESTADO = s.val() || {slide:0, reto:null};
+  if (esAlumno){ renderAlumno(); return; }
+  // La ventana principal sigue la diapositiva que marque el control de práctica
+  if (!CONTROL && typeof ESTADO.slide === 'number' && ESTADO.slide !== k) mostrar(ESTADO.slide);
+  renderDocenteVivo();
+});
+db.ref(R + '/votos').on('value', s => { DATOS.votos = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/respuestas').on('value', s => { DATOS.respuestas = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/nube').on('value', s => { DATOS.nube = s.val() || {}; renderDocenteVivo(); });
+
+/* ==================== CLASE: DIAPOSITIVAS (docente) ==================== */
+const slides = [...document.querySelectorAll('#slides .slide')];
+let k = 0;
+
+function mostrar(n){
+  k = Math.max(0, Math.min(n, slides.length - 1));
+  slides.forEach((s, i) => s.classList.toggle('on', i === k));
+  $('cnt').textContent = (k + 1) + ' / ' + slides.length;
+  $('logo-up').style.display = k === 0 ? 'none' : 'block';
+  mates($('clase'));
+}
+function ir(n){
+  mostrar(n);
+  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
+  renderDocenteVivo();
+}
+$('next').onclick = () => ir(k + 1);
+$('prev').onclick = () => ir(k - 1);
+document.addEventListener('keydown', e => {
+  if (esAlumno || CONTROL || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!$('clase').classList.contains('on')) return;
+  if (['ArrowRight',' ','PageDown'].includes(e.key)){ e.preventDefault(); ir(k + 1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
+});
+
+/* Borra registros uno por uno. Así no depende de permisos sobre el nodo padre
+   (en las reglas suele permitirse escribir solo en votos/$id, nube/$id, respuestas/$reto/$nombre). */
+function vaciarColeccion(ruta){
+  return db.ref(R + '/' + ruta).once('value').then(s => {
+    const v = s.val() || {};
+    return Promise.all(Object.keys(v).map(c => db.ref(R + '/' + ruta + '/' + c).remove()));
+  });
+}
+function vaciarRespuestas(){
+  return db.ref(R + '/respuestas').once('value').then(s => {
+    const v = s.val() || {};
+    const tareas = [];
+    Object.keys(v).forEach(t => Object.keys(v[t] || {}).forEach(n =>
+      tareas.push(db.ref(R + '/respuestas/' + t + '/' + n).remove())));
+    return Promise.all(tareas);
+  });
+}
+function avisarError(e){ alert('No se pudo completar. Revise la conexión o las reglas de Firebase.\n' + (e && e.message ? e.message : e)); }
+
+$('reset').onclick = () => {
+  if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
+  Promise.all([vaciarColeccion('votos'), vaciarColeccion('nube'), vaciarRespuestas()])
+    .then(() => db.ref(R + '/estado').update({slide: k, reto: null, encuestaRevelada: false}))
+    .then(() => db.ref(R + '/ver').set(String(Date.now())))
+    .catch(avisarError);
+};
+
+$('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
+
+/* ==================== PESTAÑAS ==================== */
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
+    mates($(b.dataset.v));
+  };
+});
+if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
+
+/* ==================== DOCENTE: QR, retos y resultados ==================== */
+if (!esAlumno){
+  if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
+  $('enc-pregunta').innerHTML = ENCUESTA.q;
+
+  $('abrir').onclick = () => {
+    const i = +$('sel-reto').value;
+    const perm = barajar([...Array(BANCO[i].o.length).keys()]);
+    ir(SLIDE_RETO);
+    db.ref(R + '/estado/reto').set({i, perm, t: Date.now(), revelada: false});
+  };
+  $('revelar').onclick = () => {
+    if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
+  };
+  $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
+  $('borrar-votos').onclick = () => {
+    if (!confirm('¿Borrar los votos de la encuesta rápida?')) return;
+    vaciarColeccion('votos')
+      .then(() => db.ref(R + '/estado').update({encuestaRevelada: false}))
+      .catch(avisarError);
+  };
+  $('revelar-enc').onclick = () => db.ref(R + '/estado').update({encuestaRevelada: true});
+}
+
+// Barras: etiquetas (HTML/LaTeX), cuentas y marca opcional de correcta
+function barras(cont, etiquetas, cuentas, correcta){
+  cont.innerHTML = '';
+  const total = cuentas.reduce((a, b) => a + b, 0) || 1;
+  etiquetas.forEach((t, j) => {
+    const f = document.createElement('div');
+    f.className = 'barra-fila' + (j === correcta ? ' ok-fila' : '');
+    f.innerHTML = `<div class="etq">${t}</div>
+      <div class="pista"><div class="relleno" style="width:${cuentas[j] / total * 100}%"></div></div>
+      <div class="conteo">${cuentas[j]}</div>`;
+    cont.appendChild(f);
+  });
+  mates(cont);
+}
+
+function contar(obj, n){
+  const c = Array(n).fill(0);
+  Object.values(obj || {}).forEach(v => { if (c[v.op] !== undefined) c[v.op]++; });
+  return c;
+}
+
+// Podio: aciertos de cada alumno en todos los retos
+function ranking(){
+  const agg = {};
+  Object.values(DATOS.respuestas || {}).forEach(reto => {
+    Object.values(reto || {}).forEach(v => {
+      agg[v.n] = agg[v.n] || {n: v.n, ok: 0, tot: 0};
+      agg[v.n].tot++;
+      if (v.ok) agg[v.n].ok++;
+    });
+  });
+  return Object.values(agg).sort((a, b) => b.ok - a.ok || a.tot - b.tot || a.n.localeCompare(b.n)).slice(0, 3);
+}
+
+function renderDocenteVivo(){
+  if (esAlumno) return;
+
+  // Encuesta
+  if (k === 2 || document.querySelectorAll('#slides .slide')[2]){
+    const c = contar(DATOS.votos, ENCUESTA.o.length);
+    barras($('enc-barras'), ENCUESTA.o, c, ESTADO.encuestaRevelada ? ENCUESTA.a : -1);
+  }
+
+  // Práctica en vivo (diapositiva 9): la respuesta solo aparece al revelarla
+  if (ESTADO.reto){
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const correcta = perm.indexOf(p.a);
+    const ops = aArray(perm).map(orig => p.o[orig]);
+    const entradas = DATOS.respuestas[abierto] || {};
+    const lista = Object.values(entradas);
+    const aciertos = lista.filter(v => v.ok).length;
+    $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
+      `<div id="reto-bar"></div>` +
+      `<p class="centro" style="margin-top:.6rem">Respuestas: ${lista.length}${revelada ? ' · Correctas: ' + aciertos : ''}</p>` +
+      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>');
+    barras($('reto-bar'), ops, contar(entradas, ops.length), revelada ? correcta : -1);
+    mates($('reto-vista'));
+    $('ctrl-estado').textContent = `Ejercicio ${i + 1} abierto · Respuestas: ${lista.length} · ${revelada ? 'Respuesta revelada' : 'Sin revelar'}`;
+    $('revelar').disabled = revelada;
+  } else {
+    $('reto-vista').innerHTML = '<p class="centro" style="opacity:.8">Abra un ejercicio desde la pestaña Práctica.</p>';
+    $('ctrl-estado').textContent = 'No hay ejercicio abierto.';
+    $('revelar').disabled = true;
+  }
+
+  // Nube de palabras (diapositiva 9)
+  const colores = ['#e7c99a','#B9975B','#ffffff','#ffffff','#c9a0ad'];
+  $('nube').innerHTML = '';
+  Object.values(DATOS.nube).forEach((v, n) => {
+    const s = document.createElement('span');
+    s.className = 'palabra';
+    s.style.color = colores[n % colores.length];
+    s.textContent = v.t;
+    $('nube').appendChild(s);
+  });
+
+  // Podio (diapositiva 11)
+  const top = ranking();
+  $('podio').innerHTML = '';
+  if (!top.length){
+    $('podio-aviso').textContent = 'Aún no hay respuestas con nombre en los retos.';
+  } else {
+    $('podio-aviso').textContent = '';
+    [1, 0, 2].forEach(j => {
+      const r = top[j];
+      if (!r) return;
+      const d = document.createElement('div');
+      d.className = 'puesto p' + (j + 1);
+      d.innerHTML = `<b>${['🥇','🥈','🥉'][j]}</b><h3>${r.n}</h3><small>${r.ok} de ${r.tot} correctas</small>`;
+      $('podio').appendChild(d);
+    });
+  }
+}
+
+/* ==================== ALUMNO: vista en vivo ==================== */
+function renderAlumno(){
+  if (!esAlumno) return;
+  const s = ESTADO.slide ?? 0;
+  const tipo = TIPO[s];
+  const t = $('v-titulo'), c = $('v-cuerpo');
+  c.innerHTML = '';
+
+  if (tipo === 'encuesta'){
+    t.textContent = '📊 Encuesta rápida';
+    c.innerHTML = `<p>${ENCUESTA.q}</p>`;
+    if (flag('enc')){
+      c.insertAdjacentHTML('beforeend', '<p class="msg">Ya respondiste ✅</p>');
+    } else {
+      const ops = document.createElement('div');
+      ops.className = 'ops';
+      ENCUESTA.o.forEach((txt, j) => {
+        const b = document.createElement('button');
+        b.className = 'op';
+        b.innerHTML = txt;
+        b.onclick = () => {
+          db.ref(R + '/votos').push({op: j, t: Date.now()});
+          setFlag('enc');
+          renderAlumno();
+        };
+        ops.appendChild(b);
+      });
+      c.appendChild(ops);
+    }
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'reto'){
+    t.textContent = '🧠 Ejercicio para la clase';
+    if (!ESTADO.reto){
+      c.innerHTML = '<p>Esperando que el docente abra un ejercicio…</p>';
+      return;
+    }
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const clave = 'reto-' + abierto;
+    const previa = lsGet(clave);
+    const elegida = lsGet(clave + '-op');
+    c.innerHTML = `<div class="enun">${p.q}</div>
+      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${NOMBRE.replace(/"/g,'')}">
+      <div class="ops"></div><div class="msg" id="msg-reto"></div><div id="res-reto"></div>`;
+    const cont = c.querySelector('.ops');
+    const bloqueado = previa !== null || revelada;
+    aArray(perm).forEach((orig, j) => {
+      const b = document.createElement('button');
+      b.className = 'op';
+      b.innerHTML = p.o[orig];
+      b.disabled = bloqueado;
+      if (revelada && orig === p.a) b.classList.add('ok');
+      if (elegida === String(j) && previa === '0') b.classList.add('ko');
+      b.onclick = () => {
+        const n = NOMBRE.trim();
+        if (!n){ $('msg-reto').textContent = 'Escribe tu nombre antes de responder.'; return; }
+        const key = n.replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
+        const ok = orig === p.a;
+        db.ref(`${R}/respuestas/${abierto}/${key}`).set({n, op: j, ok, t: Date.now()});
+        lsSet(clave, ok ? '1' : '0');
+        lsSet(clave + '-op', String(j));
+        renderAlumno();
+      };
+      cont.appendChild(b);
+    });
+    $('nombre-alumno').oninput = e => { NOMBRE = e.target.value; };
+    let msg = '';
+    if (previa === '1') msg = '¡Correcta! ✅';
+    else if (previa === '0') msg = 'Incorrecta ❌';
+    else if (revelada) msg = 'La respuesta ya fue revelada.';
+    $('msg-reto').textContent = msg;
+    if (revelada) $('res-reto').innerHTML = explicacion(p);
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'palabras'){
+    t.textContent = '☁️ ¿Qué te llevas de hoy?';
+    c.innerHTML = `<input id="palabra" placeholder="Una palabra o una frase corta" maxlength="120">
+      <button class="btn" id="btn-palabra">Enviar</button><div class="msg" id="msg-palabra"></div>`;
+    if (flag('palabra')){
+      $('msg-palabra').textContent = 'Ya enviaste tu respuesta ✅';
+      $('btn-palabra').disabled = true;
+    }
+    $('btn-palabra').onclick = () => {
+      const txt = $('palabra').value.trim().slice(0, 120);
+      if (!txt) return;
+      db.ref(R + '/nube').push({t: txt});
+      setFlag('palabra');
+      renderAlumno();
+    };
+    return;
+  }
+
+  if (tipo === 'podio'){
+    t.textContent = '🏅 Podio';
+    c.innerHTML = '<p>Mira el podio en la pantalla del docente 👀</p>';
+    return;
+  }
+
+  t.textContent = s === 0 ? 'Bienvenidos' : 'Mira la pantalla 👀';
+  c.innerHTML = `<p>Sigue la clase en la pantalla. La actividad aparecerá aquí cuando el docente la abra.</p>`;
+}
+
+/* ==================== PRÁCTICA: banco de ejercicios ==================== */
+/* n = nivel, a = índice de la opción correcta antes de barajar */
+const BANCO=[
+  {n:1, q:String.raw`Simplifique $|3-\pi|$.`,
+   o:[String.raw`$3-\pi$`, String.raw`$\pi-3$`, String.raw`$\pi+3$`, String.raw`$-\pi-3$`], a:1,
+   ex:[String.raw`$3-\pi\lt 0$, porque $\pi\approx 3.14$.`, String.raw`Por definición, $|a|=-a$ si $a\lt 0$: $|3-\pi|=-(3-\pi)=\pi-3$.`]},
+  {n:1, q:String.raw`Si $|x|=8$, ¿cuál es $x$?`,
+   o:[String.raw`$x=8$`, String.raw`$x=-8$`, String.raw`$x=0$`, String.raw`$x=\pm 8$`], a:3,
+   ex:[String.raw`$|x|$ es la distancia de $x$ a $0$.`, String.raw`Tanto $8$ como $-8$ están a distancia $8$ de $0$.`]},
+  {n:1, q:String.raw`¿Qué describe $|x-5|\lt 2$ en la recta real?`,
+   o:[String.raw`Los puntos a distancia menor que $2$ de $5$`, String.raw`Los puntos a distancia mayor que $2$ de $5$`, String.raw`Los puntos a distancia menor que $5$ de $2$`, String.raw`Los puntos a distancia exactamente $2$ de $5$`], a:0,
+   ex:[String.raw`$|x-5|$ mide la distancia entre $x$ y $5$.`, String.raw`La desigualdad pide que esa distancia sea menor que $2$.`]},
+  {n:1, q:String.raw`Calcule $|-2|\cdot|5-8|$.`,
+   o:[String.raw`$-6$`, String.raw`$-2$`, String.raw`$6$`, String.raw`$30$`], a:2,
+   ex:[String.raw`$|-2|=2$ y $|5-8|=|-3|=3$.`, String.raw`$2\cdot 3=6$.`]},
+  {n:1, q:String.raw`Resuelva $|2x-3|=5$.`,
+   o:[String.raw`$x=4$ o $x=1$`, String.raw`$x=4$ o $x=-1$`, String.raw`$x=-4$ o $x=1$`, String.raw`$x=8$ o $x=-2$`], a:1,
+   ex:[String.raw`Caso 1: $2x-3=5$, así $x=4$.`, String.raw`Caso 2: $2x-3=-5$, así $x=-1$. Verificación: $|2(4)-3|=5$ y $|2(-1)-3|=5$.`]},
+  {n:1, q:String.raw`¿Cuántas soluciones tiene $|x+4|=-3$?`,
+   o:[String.raw`Una`, String.raw`Dos`, String.raw`Infinitas`, String.raw`Ninguna`], a:3,
+   ex:[String.raw`Un valor absoluto nunca es negativo.`, String.raw`Por eso no puede igualar a $-3$.`]},
+  {n:2, q:String.raw`Si $|a|=3$ y $|b|=4$, calcule $|ab|$.`,
+   o:[String.raw`$12$`, String.raw`$7$`, String.raw`$-12$`, String.raw`$1$`], a:0,
+   ex:[String.raw`$|ab|=|a|\,|b|$.`, String.raw`$3\cdot 4=12$.`]},
+  {n:2, q:String.raw`Si $|a|=3$, calcule $\left|\frac{a}{-6}\right|$.`,
+   o:[String.raw`$-\frac12$`, String.raw`$2$`, String.raw`$\frac12$`, String.raw`$\frac13$`], a:2,
+   ex:[String.raw`$\left|\frac{a}{-6}\right|=\frac{|a|}{|-6|}=\frac{3}{6}$.`, String.raw`Resultado: $\frac12$. Un valor absoluto nunca es negativo.`]},
+  {n:2, q:String.raw`¿Cuál afirmación NO es válida para todo real $a$?`,
+   o:[String.raw`$|a|\geq 0$`, String.raw`$|a|=a$`, String.raw`$|-a|=|a|$`, String.raw`$|a|^2=a^2$`], a:1,
+   ex:[String.raw`$|a|\geq 0$, $|-a|=|a|$ y $|a|^2=a^2$ son válidas para todo $a$.`, String.raw`$|a|=a$ falla si $a\lt 0$: $|-2|=2\distinto -2$.`]},
+  {n:2, q:String.raw`¿Cuál afirmación es verdadera para todos $a,b$?`,
+   o:[String.raw`$|a+b|\geq |a|+|b|$`, String.raw`$|a+b|=|a|+|b|$`, String.raw`$|a+b|=|a|-|b|$`, String.raw`$|a+b|\leq |a|+|b|$`], a:3,
+   ex:[String.raw`Es la desigualdad triangular.`, String.raw`Con $a=3$, $b=-5$: $|-2|=2\leq 8$. Las demás fallan con este ejemplo: $2\geq 8$, $2=8$ y $2=-2$ son falsas.`]},
+  {n:2, q:String.raw`Calcule $|a-b|$ si $a=3$ y $b=-5$.`,
+   o:[String.raw`$8$`, String.raw`$2$`, String.raw`$-2$`, String.raw`$4$`], a:0,
+   ex:[String.raw`$a-b=3-(-5)=8$.`, String.raw`Así $|a-b|=8$.`]},
+  {n:2, q:String.raw`¿Cuál afirmación es verdadera para todos $a,b$?`,
+   o:[String.raw`$|a-b|\leq\bigl||a|-|b|\bigr|$`, String.raw`$|a-b|=|a|-|b|$`, String.raw`$\bigl||a|-|b|\bigr|\leq|a-b|$`, String.raw`$|a|+|b|\leq|a-b|$`], a:2,
+   ex:[String.raw`Con $a=3$, $b=-5$: $\bigl||3|-|-5|\bigr|=2\leq 8$.`, String.raw`La opción $|a|+|b|\leq|a-b|$ falla con $a=b=1$: $2$ no es menor o igual que $0$.`]},
+  {n:3, q:String.raw`Resuelva $|x|\lt 4$.`,
+   o:[String.raw`$(-\infty,-4)\cup(4,\infty)$`, String.raw`$(-4,4)$`, String.raw`$(4,\infty)$`, String.raw`$[-4,4]$`], a:1,
+   ex:[String.raw`$|x|\lt 4$ equivale a $-4\lt x\lt 4$.`, String.raw`Solución: $(-4,4)$.`]},
+  {n:3, q:String.raw`Resuelva $|x-1|\geq 3$.`,
+   o:[String.raw`$[-2,4]$`, String.raw`$(-\infty,-2)\cup(4,\infty)$`, String.raw`$(-2,4)$`, String.raw`$(-\infty,-2]\cup[4,\infty)$`], a:3,
+   ex:[String.raw`$x-1\geq 3$ o $x-1\leq -3$.`, String.raw`Resultado: $x\geq 4$ o $x\leq -2$.`]},
+  {n:3, q:String.raw`Resuelva $|2x+1|\lt 5$.`,
+   o:[String.raw`$(-3,2)$`, String.raw`$(-2,3)$`, String.raw`$(-3,2]$`, String.raw`$(-\infty,-3)\cup(2,\infty)$`], a:0,
+   ex:[String.raw`$-5\lt 2x+1\lt 5$.`, String.raw`Reste $1$ y divida entre $2$: $-3\lt x\lt 2$.`]},
+  {n:3, q:String.raw`Resuelva $|3x-2|\leq 0$.`,
+   o:[String.raw`$\emptyset$`, String.raw`$\mathbb{R}$`, String.raw`$\{\frac23\}$`, String.raw`$(0,\frac23)$`], a:2,
+   ex:[String.raw`Un valor absoluto es $0$ solo si lo que está dentro es $0$.`, String.raw`$3x-2=0$, así $x=\frac23$.`]},
+  {n:3, q:String.raw`Resuelva $|x+3|\gt -1$.`,
+   o:[String.raw`$\emptyset$`, String.raw`$\mathbb{R}$`, String.raw`$(-1,\infty)$`, String.raw`$(-\infty,-1)$`], a:1,
+   ex:[String.raw`Un valor absoluto es siempre $\geq 0\gt -1$.`, String.raw`Por eso todo real cumple la desigualdad.`]},
+  {n:3, q:String.raw`Resuelva $|x-2|=|x+4|$.`,
+   o:[String.raw`$x=1$`, String.raw`$x=-3$`, String.raw`$x=3$`, String.raw`$x=-1$`], a:3,
+   ex:[String.raw`Caso 1: $x-2=x+4$ no tiene solución.`, String.raw`Caso 2: $x-2=-(x+4)$, así $2x=-2$ y $x=-1$.`]},
+  {n:4, q:String.raw`Resuelva $|2x-1|\lt 5$.`,
+   o:[String.raw`$(-2,3)$`, String.raw`$(-3,2)$`, String.raw`$(-\infty,-2)\cup(3,\infty)$`, String.raw`$[-2,3]$`], a:0,
+   ex:[String.raw`$-5\lt 2x-1\lt 5$.`, String.raw`Sume $1$ y divida entre $2$: $-2\lt x\lt 3$.`]},
+  {n:4, q:String.raw`Resuelva $|x+2|\geq 4$.`,
+   o:[String.raw`$[-6,2]$`, String.raw`$(-\infty,-2]\cup[4,\infty)$`, String.raw`$(-\infty,-6]\cup[2,\infty)$`, String.raw`$(-6,2)$`], a:2,
+   ex:[String.raw`$x+2\geq 4$ o $x+2\leq -4$.`, String.raw`Resultado: $x\geq 2$ o $x\leq -6$.`]},
+  {n:4, q:String.raw`Resuelva $|x^2-4|\lt 5$.`,
+   o:[String.raw`$(-\infty,-3)\cup(3,\infty)$`, String.raw`$(-3,3)$`, String.raw`$(-1,3)$`, String.raw`$[-3,3]$`], a:1,
+   ex:[String.raw`$-5\lt x^2-4\lt 5$, así $-1\lt x^2\lt 9$.`, String.raw`$x^2\gt -1$ siempre se cumple; $x^2\lt 9$ da $(-3,3)$.`]},
+  {n:4, q:String.raw`Resuelva $|x-1|\lt|x+2|$.`,
+   o:[String.raw`$x\lt -\frac12$`, String.raw`$x\gt 1$`, String.raw`$x\lt 1$`, String.raw`$x\gt -\frac12$`], a:3,
+   ex:[String.raw`Ambos lados son $\geq 0$: eleve al cuadrado, $(x-1)^2\lt(x+2)^2$.`, String.raw`Desarrolle: $-6x\lt 3$, así $x\gt -\frac12$.`]},
+  {n:4, q:String.raw`Resuelva $|5-x|\gt 2x$.`,
+   o:[String.raw`$(-\infty,\frac53)$`, String.raw`$(\frac53,\infty)$`, String.raw`$(-\infty,\frac53]$`, String.raw`$(0,\frac53)$`], a:0,
+   ex:[String.raw`Si $x\leq 5$: $5-x\gt 2x$, así $x\lt \frac53$. Si $x\gt 5$: $x-5\gt 2x$ da $x\lt -5$, contradicción.`, String.raw`Los $x\lt 0$ cumplen automáticamente. Solución: $(-\infty,\frac53)$.`]},
+  {n:4, q:String.raw`Resuelva $|x-1|+|x|\leq 5$.`,
+   o:[String.raw`$[-4,1]$`, String.raw`$[0,4]$`, String.raw`$[-2,3]$`, String.raw`$[-1,3]$`], a:2,
+   ex:[String.raw`Caso $x\geq 1$: $2x-1\leq 5$, así $x\leq 3$: $[1,3]$.`, String.raw`Caso $0\leq x\lt 1$: la suma es $1\leq 5$ siempre: $[0,1)$. Caso $x\lt 0$: $1-2x\leq 5$, así $x\geq -2$: $[-2,0)$. Unión: $[-2,3]$.`]},
+  {n:5, q:String.raw`Una pieza debe medir $10$ cm con tolerancia de $\pm 0.05$ cm. Si $L$ es la longitud real, ¿qué desigualdad describe las piezas aceptables?`,
+   o:[String.raw`$|L-0.05|\leq 10$`, String.raw`$|L-10|\leq 0.05$`, String.raw`$|L+10|\leq 0.05$`, String.raw`$|L-10|\geq 0.05$`], a:1,
+   ex:[String.raw`La diferencia entre la medida real y la nominal no debe superar $0.05$ cm.`, String.raw`Por eso $|L-10|\leq 0.05$, que equivale a $9.95\leq L\leq 10.05$.`]},
+  {n:5, q:String.raw`Con la tolerancia anterior, ¿cuál es el intervalo de longitudes aceptables?`,
+   o:[String.raw`$[9.5,\,10.5]$`, String.raw`$[9.995,\,10.005]$`, String.raw`$[10.05,\,9.95]$`, String.raw`$[9.95,\,10.05]$`], a:3,
+   ex:[String.raw`$-0.05\leq L-10\leq 0.05$.`, String.raw`Sume $10$: $9.95\leq L\leq 10.05$.`]},
+  {n:5, q:String.raw`Un sensor detecta objetos a menos de $3$ m de la posición $5$ m. ¿Qué intervalo de posiciones $x$ detecta?`,
+   o:[String.raw`$(2,8)$`, String.raw`$[2,8]$`, String.raw`$(-3,3)$`, String.raw`$(5,8)$`], a:0,
+   ex:[String.raw`La distancia de $x$ a $5$ es $|x-5|$, y debe ser menor que $3$.`, String.raw`$|x-5|\lt 3$ da $-3\lt x-5\lt 3$, así $2\lt x\lt 8$. El límite no se incluye: la distancia debe ser estrictamente menor.`]},
+  {n:5, q:String.raw`¿Qué tan cerca de $2$ debe estar $x$ para que $|2x+1-5|\lt 0.1$?`,
+   o:[String.raw`$|x-2|\lt 0.1$`, String.raw`$|x-2|\lt 0.2$`, String.raw`$|x-2|\lt 0.05$`, String.raw`$|x-2|\lt 0.5$`], a:2,
+   ex:[String.raw`$|2x+1-5|=|2x-4|=2|x-2|$.`, String.raw`Entonces $2|x-2|\lt 0.1$, así $|x-2|\lt 0.05$.`]},
+  {n:5, q:String.raw`Un cojinete tiene diámetro nominal $25$ mm y tolerancia de $\pm 0.02$ mm. ¿Qué intervalo de diámetros $d$ es aceptable?`,
+   o:[String.raw`$[24.9,\,25.1]$`, String.raw`$[24.98,\,25.02]$`, String.raw`$[24.99,\,25.01]$`, String.raw`$[24.95,\,25.05]$`], a:1,
+   ex:[String.raw`$|d-25|\leq 0.02$, así $-0.02\leq d-25\leq 0.02$.`, String.raw`Sume $25$: $24.98\leq d\leq 25.02$.`]},
+  {n:5, q:String.raw`Una balanza tiene error máximo de $\pm 2$ g. Marca $500$ g para una muestra de masa real $m$. ¿Qué desigualdad describe $m$?`,
+   o:[String.raw`$|m-2|\leq 500$`, String.raw`$|m+500|\leq 2$`, String.raw`$|m-500|\geq 2$`, String.raw`$|m-500|\leq 2$`], a:3,
+   ex:[String.raw`El error es la distancia entre la masa real y la medida: no debe superar $2$ g.`, String.raw`$|m-500|\leq 2$, es decir $498\leq m\leq 502$.`]}
+];
+
+const NIVELES = {1:'Nivel 1 · Valor absoluto', 2:'Nivel 2 · Propiedades y desigualdad triangular', 3:'Nivel 3 · Ecuaciones y desigualdades básicas', 4:'Nivel 4 · Desigualdades por casos', 5:'Nivel 5 · Aplicaciones'};
+const SLIDE_RETO = 11;
+let NOMBRE = '';
+
+function explicacion(p){
+  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+}
+
+// Convierte LaTeX a texto legible para el selector (un <select> no renderiza fórmulas)
+function aTexto(t){
+  return t.replace(/\$/g,'')
+    .replace(/\\not=/g,'≠').replace(/\\distinto/g,'≠').replace(/\\notin/g,'∉').replace(/\\in\b/g,'∈')
+    .replace(/\\geq?/g,'≥').replace(/\\leq?/g,'≤').replace(/\\subset/g,'⊂').replace(/\\cup/g,'∪').replace(/\\cap/g,'∩').replace(/\\emptyset/g,'∅')
+    .replace(/\\mathbb\{(\w)\}/g,'$1').replace(/\\sqrt\{(\w+)\}/g,'√$1').replace(/\\sqrt(\w)/g,'√$1')
+    .replace(/\\d?frac\{(\w+)\}\{(\w+)\}/g,'$1/$2').replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,'($1)/($2)').replace(/\\lt\b/g,'<').replace(/\\gt\b/g,'>').replace(/\\setminus/g,'∖')
+    .replace(/\\varepsilon/g,'ε').replace(/\\infty/g,'∞').replace(/\\mid/g,'|').replace(/\\cdot/g,'·')
+    .replace(/\\(l?dots)/g,'…').replace(/\\left|\\right/g,'').replace(/\\/g,'')
+    .replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+}
+// Selector de retos: se llena al final, cuando BANCO ya existe
+if (!esAlumno){
+  // Selector de preguntas del reto (todas las del banco)
+  BANCO.forEach((p, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${i + 1}. Nivel ${p.n}: ` + aTexto(p.q).slice(0, 70) + '…';
+    $('sel-reto').appendChild(o);
+  });
+
+}
+
+// Arranque
+if (!esAlumno && !CONTROL){ ir(0); }
+mates(document.body);
+</script>
+</body>
+</html>
