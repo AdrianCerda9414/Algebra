@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra · Unidad 1 · Temas 1.7 a 1.10</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+  .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
+  .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+  .tabs button.on{background:var(--verde)}
+  .vista{display:none;padding:1rem;max-width:980px;margin:0 auto}
+  .vista.on{display:block}
+  body.alumno .docente-only{display:none!important}
+  body:not(.alumno) .alumno-only{display:none!important}
+  body.alumno #slides{display:none}
+
+  /* Diapositivas */
+  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+         background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
+  .slide.on{display:flex}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
+  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
+  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide ul,.slide ol{margin-left:1.4rem}
+  .centro{text-align:center}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .qr-box canvas,.qr-box img{display:block;margin:auto}
+
+  /* Controles */
+  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  button.b:hover{filter:brightness(1.15)}
+  .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
+  .btn:hover:not(:disabled){filter:brightness(1.12)}
+  .btn:disabled{opacity:.4;cursor:default}
+  select{padding:.6rem;border-radius:12px;font-size:1rem;max-width:100%;width:min(640px,100%)}
+  input{width:100%;padding:.8rem 1rem;border-radius:12px;border:none;font-size:1.05rem;margin:.3rem 0}
+
+  /* Barras de resultados */
+  .barra-fila{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr 60px;gap:.8rem;align-items:center;margin:.5rem 0;font-size:1.05rem}
+  .pista{background:rgba(255,255,255,.1);border-radius:999px;height:30px;overflow:hidden;border:1px solid var(--borde)}
+  .relleno{height:100%;width:0;transition:width .5s ease;border-radius:999px;background:var(--verde-claro)}
+  .conteo{font-weight:800;color:var(--amarillo);text-align:right}
+  .ok-fila .relleno{background:var(--ok)}
+  .ok-fila{color:var(--verde-claro)}
+
+  /* Alumno: opciones */
+  .ops{display:grid;gap:.6rem;margin-top:.6rem}
+  .op{text-align:left;padding:.75rem 1rem;border-radius:14px;border:2px solid var(--borde);background:rgba(255,255,255,.06);color:#fff;font-size:1.05rem;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--verde-claro)}
+  .op:disabled{cursor:default;opacity:.8}
+  .op.sel{border-color:var(--amarillo)}
+  .msg{min-height:1.4em;font-weight:700;color:var(--amarillo);margin-top:.5rem}
+
+  /* Práctica */
+  .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:700;margin-bottom:1rem;font-size:1.05rem}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:1.3rem 1.5rem}
+  .tag{display:inline-block;background:var(--azul-claro);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;font-weight:700;margin-bottom:.6rem}
+  .enun{font-size:1.15rem;line-height:1.5;margin-bottom:1rem}
+  .op.ok{background:var(--ok);border-color:var(--ok)}
+  .op.ko{background:var(--ko);border-color:var(--ko)}
+  .fb{margin-top:1rem}
+  .msg-ok{color:var(--verde-claro);font-weight:800;font-size:1.1rem}
+  .msg-ko{color:#fecaca;font-weight:800;font-size:1.1rem}
+  .exp{background:rgba(0,0,0,.25);border-radius:14px;padding:.9rem 1.1rem;margin-top:.7rem}
+  .exp li{margin:.35rem 0 .35rem 1.2rem;line-height:1.5}
+  .final{text-align:center;padding:2rem 1rem}
+  .final h2{font-size:1.9rem;margin-bottom:.8rem}
+  .final p{font-size:1.15rem;margin:.4rem 0}
+
+  /* Podio y nube */
+  .podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0;min-height:200px}
+  .puesto{border-radius:16px 16px 0 0;width:180px;padding:.8rem;display:flex;flex-direction:column;justify-content:flex-end;color:var(--azul);text-align:center}
+  .puesto b{font-size:2rem}
+  .p1{height:220px;background:#B9975B}.p2{height:170px;background:#cbd5e1}.p3{height:130px;background:#fdba74}
+  .nube{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.4rem;min-height:200px;align-items:center;margin-top:1rem}
+  .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
+
+  body.alumno .tabs{display:none}
+  body.control #clase{display:none!important}
+  body.control .tabs{display:none}
+  body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
+  .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
+  .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
+  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
+</nav>
+
+<!-- ================= CLASE (docente) ================= -->
+<section id="clase" class="vista on">
+
+  <img id="logo-up" class="logo-up docente-only" src="logo-up.png" alt="Universidad Panamericana">
+
+  <div id="slides">
+
+<article class="slide on">
+      <div class="centro">
+        <img class="logo-portada" src="logo-up.png" alt="Universidad Panamericana">
+        <p>Álgebra · Bloque básico · MAT 0010</p>
+        <h1>Unidad 1: Subconjuntos notables de los números reales</h1>
+        <p><b>Temas 1.7 a 1.10</b></p>
+        <p style="opacity:.8;margin-top:1rem">Dr. J. Adrián Cerda R.</p>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>🎯 Objetivos de la sesión</h2>
+      <ol>
+        <li>Distinguir intervalos abiertos, cerrados y semiabiertos, y operarlos con $\cup$, $\cap$ y complemento.</li>
+        <li>Aplicar las propiedades de orden de los números reales, incluido el cambio de sentido.</li>
+        <li>Resolver desigualdades lineales y cuadráticas.</li>
+        <li>Resolver desigualdades con funciones racionales mediante tabla de signos.</li>
+      </ol>
+    </article>
+
+<article class="slide">
+      <h2>📱 Escaneen para participar</h2>
+      <div class="centro">
+        <div class="qr-box"><div id="qr"></div></div>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>📊 Encuesta rápida</h2>
+      <p id="enc-pregunta"></p>
+      <div id="enc-barras" style="margin-top:.6rem"></div>
+      <p style="opacity:.8;margin-top:.8rem">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>
+    </article>
+
+    <article class="slide">
+      <h2>1.7 Intervalos</h2>
+      <p>Un intervalo es un subconjunto de $\mathbb{R}$ formado por todos los números comprendidos entre dos extremos.</p>
+      <table style="width:100%;font-size:.95rem;border-collapse:collapse">
+        <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Notación</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Conjunto</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Tipo</th></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$(a,b)$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\{x: a\lt x\lt b\}$</td><td style="padding:.3rem;border-bottom:1px solid #8884">Abierto</td></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$[a,b]$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\{x: a\leq x\leq b\}$</td><td style="padding:.3rem;border-bottom:1px solid #8884">Cerrado</td></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$[a,b)$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\{x: a\leq x\lt b\}$</td><td style="padding:.3rem;border-bottom:1px solid #8884">Semiabierto</td></tr>
+        <tr><td style="padding:.3rem">$(a,\infty)$</td><td style="padding:.3rem">$\{x: x\gt a\}$</td><td style="padding:.3rem">No acotado</td></tr>
+      </table>
+      <div class="caja"><p>Paréntesis: el extremo <b>no</b> pertenece al intervalo. Corchete: sí pertenece. $\infty$ no es un número real, así que siempre va con paréntesis.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.7 Operaciones con intervalos</h2>
+      <p>Sean $A=(-1,4]$ y $B=[2,7)$.</p>
+      <div class="caja"><p><b>Unión</b> $A\cup B$: los elementos de $A$, de $B$ o de ambos.</p>
+        <p>$A\cup B=(-1,7)$. El $4$ entra por $A$; el $7$ no entra, porque no está en ninguno de los dos.</p></div>
+      <div class="caja"><p><b>Intersección</b> $A\cap B$: los elementos que están en ambos.</p>
+        <p>$A\cap B=[2,4]$. El $2$ entra porque pertenece a $A$ y a $B$.</p></div>
+      <div class="caja"><p><b>Complemento</b> respecto a $\mathbb{R}$: $A^c=(-\infty,-1]\cup(4,\infty)$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.8 Propiedades de las desigualdades</h2>
+      <p>Para $a,b,c\in\mathbb{R}$:</p>
+      <ul>
+        <li><b>Tricotomía:</b> exactamente una de $a\lt b$, $a=b$ o $a\gt b$ se cumple.</li>
+        <li><b>Transitividad:</b> si $a\lt b$ y $b\lt c$, entonces $a\lt c$.</li>
+        <li><b>Suma:</b> si $a\lt b$, entonces $a+c\lt b+c$.</li>
+        <li><b>Multiplicar por $c\gt 0$:</b> si $a\lt b$, entonces $ac\lt bc$.</li>
+        <li><b>Multiplicar por $c\lt 0$:</b> si $a\lt b$, entonces $ac\gt bc$. <b>El sentido se invierte.</b></li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>1.8 Cuidado: el signo y los inversos</h2>
+      <div class="caja"><p><b>Ejemplo:</b> desde $2\lt 5$, multiplique por $-3$: $-6\gt -15$. El sentido cambió.</p></div>
+      <div class="caja"><p><b>Inversos:</b> si $a$ y $b$ tienen el mismo signo, $a\lt b$ implica $\frac1a\gt\frac1b$. Con $2\lt 4$: $\frac12\gt\frac14$.</p>
+        <p>Si los signos son distintos, la conclusión falla. Con $a=-1$ y $b=2$ se tiene $a\lt b$, pero $\frac1a=-1$ no es mayor que $\frac1b=\frac12$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.8 Demostración: multiplicar por $c\gt 0$</h2>
+      <p><b>Hipótesis:</b> $a\lt b$ y $c\gt 0$. <b>Tesis:</b> $ac\lt bc$.</p>
+      <ol>
+        <li>Por definición de $a\lt b$, la diferencia $b-a$ es positiva.</li>
+        <li>Como $c\gt 0$, el producto de dos positivos es positivo: $(b-a)c\gt 0$.</li>
+        <li>Desarrollando: $bc-ac\gt 0$, es decir, $ac\lt bc$. $\blacksquare$</li>
+      </ol>
+      <div class="caja"><p>Si $c\lt 0$, el producto $(b-a)c$ es negativo; por eso el sentido se invierte.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>🧠 Ejercicio para la clase</h2>
+      <div id="reto-vista"></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.9 Desigualdades lineales</h2>
+      <p>Se despeja igual que una ecuación, con una excepción: <b>al multiplicar o dividir por un negativo, cambie el sentido</b>.</p>
+      <div class="caja"><p><b>Ejemplo:</b> $3x-5\leq 2x+1$.</p>
+        <p>Reste $2x$ y sume $5$: $x\leq 6$. Solución: $(-\infty,6]$.</p>
+        <p>Verificación con $x=6$: $13\leq 13$ ✓. Con $x=7$: $16\leq 15$ ✗, así que $7$ no es solución.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.9 Inversión de sentido y doble desigualdad</h2>
+      <div class="caja"><p><b>Inversión:</b> $-2x+3\gt 7 \Rightarrow -2x\gt 4 \Rightarrow x\lt -2$. Solución: $(-\infty,-2)$.</p></div>
+      <div class="caja"><p><b>Doble desigualdad:</b> $-3\lt 2x-1\leq 5$.</p>
+        <p>Sume $1$ a los tres miembros: $-2\lt 2x\leq 6$.</p>
+        <p>Divida entre $2$: $-1\lt x\leq 3$. Solución: $(-1,3]$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.9 Desigualdades cuadráticas: método</h2>
+      <ol>
+        <li>Pase todo a un lado, de modo que quede $ax^2+bx+c$ comparado con $0$.</li>
+        <li>Factorice o use la fórmula general para hallar las raíces.</li>
+        <li>Ubique las raíces en la recta real. Ellas separan intervalos.</li>
+        <li>Pruebe un punto de cada intervalo y registre el signo.</li>
+        <li>Elija los intervalos que cumplen la desigualdad. Incluya las raíces solo si la desigualdad es $\leq$ o $\geq$.</li>
+      </ol>
+    </article>
+
+    <article class="slide">
+      <h2>1.9 Ejemplos cuadráticos (1/2)</h2>
+      <div class="caja"><p><b>(a)</b> $x^2-5x+6\lt 0$ $\Rightarrow$ $(x-2)(x-3)\lt 0$. Raíces $2$ y $3$.</p>
+        <p>Pruebas: $x=0$: $6\gt 0$ ✗; $x=2.5$: $(0.5)(-0.5)\lt 0$ ✓; $x=4$: $2\gt 0$ ✗.</p>
+        <p>Solución: $(2,3)$. Las raíces no se incluyen, porque la desigualdad es estricta.</p></div>
+      <div class="caja"><p><b>(b)</b> $x^2-x-6\geq 0$ $\Rightarrow$ $(x-3)(x+2)\geq 0$. Raíces $-2$ y $3$.</p>
+        <p>Pruebas: $x=-3$: $6\gt 0$ ✓; $x=0$: $-6\lt 0$ ✗; $x=4$: $6\gt 0$ ✓.</p>
+        <p>Solución: $(-\infty,-2]\cup[3,\infty)$. Las raíces sí se incluyen.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.9 Ejemplos cuadráticos (2/2)</h2>
+      <div class="caja"><p><b>(c) Sin raíces reales:</b> $x^2+2x+5\gt 0$.</p>
+        <p>$\Delta=4-20=-16\lt 0$ y $a=1\gt 0$: la parábola nunca toca el eje $x$ y siempre está arriba. Solución: $\mathbb{R}$.</p></div>
+      <div class="caja"><p><b>(d) Raíz doble:</b> $x^2-4x+4\leq 0$.</p>
+        <p>$x^2-4x+4=(x-2)^2$. Un cuadrado nunca es negativo, así que solo es $\leq 0$ cuando $x=2$. Solución: $\{2\}$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.10 Funciones racionales: dominio y puntos críticos</h2>
+      <p>Una función racional es $\frac{P(x)}{Q(x)}$, con $P$ y $Q$ polinomios y $Q(x)\distinto 0$.</p>
+      <div class="caja"><p><b>Puntos críticos:</b> los ceros de $P$ y los ceros de $Q$. Son los puntos donde el signo puede cambiar.</p></div>
+      <ul>
+        <li>Un cero de $P$ puede incluirse, si la desigualdad no es estricta, porque ahí la fracción vale $0$.</li>
+        <li>Un cero de $Q$ <b>nunca</b> se incluye, porque ahí la función no está definida.</li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>1.10 Ejemplo: $\frac{x-2}{x+1}\geq 0$</h2>
+      <p>Críticos: $x=2$ (numerador) y $x=-1$ (denominador).</p>
+      <table style="width:100%;font-size:.95rem;border-collapse:collapse;text-align:center">
+        <tr><th style="padding:.3rem;border-bottom:2px solid currentColor">Intervalo</th><th style="padding:.3rem;border-bottom:2px solid currentColor">$x-2$</th><th style="padding:.3rem;border-bottom:2px solid currentColor">$x+1$</th><th style="padding:.3rem;border-bottom:2px solid currentColor">Cociente</th></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$(-\infty,-1)$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$+$</td></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$(-1,2)$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$+$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td></tr>
+        <tr><td style="padding:.3rem">$(2,\infty)$</td><td style="padding:.3rem">$+$</td><td style="padding:.3rem">$+$</td><td style="padding:.3rem">$+$</td></tr>
+      </table>
+      <div class="caja"><p>$x=-1$ se excluye, porque anula el denominador. $x=2$ se incluye, porque el cociente vale $0$. Solución: $(-\infty,-1)\cup[2,\infty)$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.10 Ejemplo: $\frac{x^2-x-6}{x-1}\lt 0$</h2>
+      <p>Factorice: $\frac{(x-3)(x+2)}{x-1}\lt 0$. Críticos: $-2$, $1$ y $3$.</p>
+      <table style="width:100%;font-size:.95rem;border-collapse:collapse;text-align:center">
+        <tr><th style="padding:.3rem;border-bottom:2px solid currentColor">Intervalo</th><th style="padding:.3rem;border-bottom:2px solid currentColor">$x+2$</th><th style="padding:.3rem;border-bottom:2px solid currentColor">$x-3$</th><th style="padding:.3rem;border-bottom:2px solid currentColor">$x-1$</th><th style="padding:.3rem;border-bottom:2px solid currentColor">Cociente</th></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$(-\infty,-2)$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$(-2,1)$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$+$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$+$</td></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$(1,3)$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$+$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$+$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td></tr>
+        <tr><td style="padding:.3rem">$(3,\infty)$</td><td style="padding:.3rem">$+$</td><td style="padding:.3rem">$+$</td><td style="padding:.3rem">$+$</td><td style="padding:.3rem">$+$</td></tr>
+      </table>
+      <div class="caja"><p>La desigualdad es estricta, así que $-2$ y $3$ se excluyen (el cociente vale $0$). $1$ se excluye porque anula el denominador. Solución: $(-\infty,-2)\cup(1,3)$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.10 Cuidado al simplificar</h2>
+      <div class="caja"><p>Resuelva $\frac{x-1}{x^2+x-2}\gt 0$.</p>
+        <p>Factorice: $x^2+x-2=(x-1)(x+2)$. La expresión es $\frac{x-1}{(x-1)(x+2)}$.</p>
+        <p>Para $x\distinto 1$ se puede cancelar: queda $\frac{1}{x+2}\gt 0$, es decir, $x\gt -2$.</p>
+        <p>Pero $x=1$ anula el denominador original, así que se excluye. Solución: $(-2,1)\cup(1,\infty)$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.10 Método general</h2>
+      <ol>
+        <li>Pase todo a un lado y obtenga una sola fracción $\frac{P(x)}{Q(x)}$ comparada con $0$.</li>
+        <li>Factorice $P$ y $Q$.</li>
+        <li>Ubique los ceros de $P$ y de $Q$ en la recta real.</li>
+        <li>Construya la tabla de signos con una prueba por intervalo.</li>
+        <li>Incluya los ceros de $P$ solo si la desigualdad no es estricta. Excluya siempre los de $Q$.</li>
+      </ol>
+    </article>
+
+    <article class="slide">
+      <h2>Aplicación: costo promedio</h2>
+      <p>Un taller tiene un costo fijo de $500$ pesos y cada pieza cuesta $20$ pesos. El costo promedio por pieza es $C(x)=\frac{500+20x}{x}$, con $x\gt 0$. ¿Desde qué cantidad de piezas el costo promedio es menor o igual que $30$ pesos?</p>
+      <div class="caja"><p>$\frac{500+20x}{x}\leq 30$. Como $x\gt 0$, multiplique por $x$ sin cambiar el sentido: $500+20x\leq 30x$.</p>
+        <p>$500\leq 10x$, así que $x\geq 50$. Solución: $[50,\infty)$. Compruebe: $C(50)=30$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>Aplicación: área de un rectángulo</h2>
+      <p>Un rectángulo tiene perímetro $20$ m. Si un lado mide $x$ m, el otro mide $10-x$ m. ¿Para qué valores de $x$ el área es de al menos $21$ m²?</p>
+      <div class="caja"><p>$x(10-x)\geq 21 \Rightarrow -x^2+10x-21\geq 0 \Rightarrow x^2-10x+21\leq 0$.</p>
+        <p>$(x-3)(x-7)\leq 0$. Solución: $[3,7]$. En $x=3$ y $x=7$ el área vale exactamente $21$ m².</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>☁️ ¿Qué te llevas de la clase de hoy?</h2>
+      <p>Una palabra o una frase corta. Aparecerá en vivo.</p>
+      <div class="nube" id="nube"></div>
+    </article>
+
+    <article class="slide">
+      <h2>🏅 Podio de aciertos en retos</h2>
+      <div class="podio" id="podio"></div>
+      <p class="centro" id="podio-aviso" style="opacity:.8"></p>
+    </article>
+
+    <article class="slide">
+      <h2>📖 Bibliografía sugerida</h2>
+      <ul>
+        <li><b>Álgebra:</b> Baldor, A., <i>Álgebra</i> (desigualdades, intervalos y expresiones racionales).</li>
+        <li><b>Precálculo:</b> Stewart, J., <i>Precálculo</i> (desigualdades y funciones racionales).</li>
+        <li><b>Álgebra y cálculo:</b> Larson, R., <i>Precálculo</i> (desigualdades con valor absoluto y racionales).</li>
+      </ul>
+      <p style="opacity:.75;font-size:1rem;margin-top:.8rem">Verifique edición y numeración de capítulos antes de citarlos en material formal.</p>
+    </article>
+
+  </div>
+
+  <div class="ctrl docente-only">
+    <button class="b" id="prev">◀</button>
+    <span id="cnt"></span>
+    <button class="b" id="next">▶</button>
+    <button class="b" id="ctrl-abrir" title="Abrir el control de práctica en una ventana aparte">🎛 Control</button>
+    <button class="b" id="reset" title="Borrar participaciones y empezar de nuevo">⟲ Reiniciar</button>
+  </div>
+
+  <!-- Vista del alumno: lo que se muestra según la diapositiva actual -->
+  <div class="card alumno-only" id="vivo">
+    <h2 id="v-titulo" style="color:var(--verde-claro);margin-bottom:.6rem">Conectando…</h2>
+    <div id="v-cuerpo"></div>
+  </div>
+</section>
+
+<!-- ================= PRÁCTICA ================= -->
+<section id="practica" class="vista">
+  <div class="card">
+    <h2 style="color:var(--verde-claro);margin-bottom:.6rem">Control de práctica en vivo</h2>
+    <p>Los alumnos ven el mismo ejercicio en su celular. La respuesta correcta no aparece en la pantalla hasta que usted la revele.</p>
+    <p style="margin-top:.8rem"><b>1.</b> Elija un ejercicio y pulse <b>Abrir</b>. La pantalla pasa a la diapositiva de práctica.</p>
+    <p><b>2.</b> Cuando los alumnos hayan respondido, pulse <b>Revelar respuesta</b>.</p>
+    <p><b>3.</b> Pulse <b>Cerrar</b> para volver a la espera.</p>
+    <select id="sel-reto" style="margin-top:.8rem"></select>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn" id="abrir">▶ Abrir ejercicio</button>
+      <button class="btn" id="revelar">👁 Revelar respuesta</button>
+      <button class="btn" id="cerrar" style="background:#b91c1c">■ Cerrar</button>
+    </div>
+    <p id="ctrl-estado" class="msg"></p>
+    <div style="margin-top:1.2rem;border-top:1px solid var(--borde);padding-top:.9rem">
+      <p><b>Encuesta rápida</b> (diapositiva 4)</p>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn" id="revelar-enc">👁 Revelar respuesta</button>
+        <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos y reiniciar encuesta</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ==================== CONFIGURACIÓN ==================== */
+const SALA = 'algebra-u1';
+const CONFIG = {
+  firebase: {
+    apiKey: "",            // Opcional: copiar de Configuración del proyecto → Tus apps (si la conexión falla)
+    authDomain: "clases-algebra-slides.firebaseapp.com",
+    databaseURL: "https://clases-algebra-slides-default-rtdb.firebaseio.com",
+    projectId: "clases-algebra-slides",
+    storageBucket: "",     // Opcional: solo lo usa Storage
+    messagingSenderId: "", // Opcional: solo lo usa Cloud Messaging
+    appId: ""              // Opcional: copiar de Configuración del proyecto → Tus apps
+  }
+};
+const R = 'sala/' + SALA;
+const esAlumno = new URLSearchParams(location.search).has('p');
+if (esAlumno) document.body.classList.add('alumno');
+const CONTROL = new URLSearchParams(location.search).has('control');
+if (CONTROL) document.body.classList.add('control');
+const $ = id => document.getElementById(id);
+const linkAlumno = location.href.split('?')[0] + '?p=1';
+
+// Diapositivas que son actividades en vivo (índice → tipo)
+const TIPO = {2:'qr', 3:'encuesta', 9:'reto', 22:'palabras', 23:'podio'};
+
+const ENCUESTA = {
+  q: String.raw`¿Cuál es la solución de $2x-3\gt 5$?`,
+  o: [String.raw`$x\gt 4$`, String.raw`$x\gt 1$`, String.raw`$x\lt 4$`, String.raw`$x\geq 4$`],
+  a: 2
+};
+
+/* ==================== UTILIDADES ==================== */
+function mates(el){
+  if(typeof renderMathInElement!=='function') return;
+  renderMathInElement(el,{
+
+    macros:{'\\distinto':'\\mathrel{\\mathrlap{\\,/}{=}}'},    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  });
+}
+function barajar(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function aArray(v){ return Array.isArray(v) ? v : Object.values(v || {}); }
+const VERSION_KEY = () => `${SALA}-${VER}-`;
+let VER = '0';
+const flag = k => localStorage.getItem(VERSION_KEY() + k) === '1';
+const setFlag = k => localStorage.setItem(VERSION_KEY() + k, '1');
+const lsGet = k => { try { return localStorage.getItem(VERSION_KEY() + k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(VERSION_KEY() + k, v); } catch(e){} };
+
+// Estado compartido y datos en vivo
+let ESTADO = {slide:0, reto:null};
+let DATOS = {votos:{}, respuestas:{}, nube:{}};
+
+/* ==================== FIREBASE ==================== */
+const FB_OK = typeof firebase !== 'undefined';
+const STUB_REF = {on(){}, once(){}, push(){ return {}; }, set(){ return Promise.resolve(); },
+                  update(){ return Promise.resolve(); }, remove(){ return Promise.resolve(); }};
+let db = {ref(){ return STUB_REF; }};
+if (FB_OK){
+  try { firebase.initializeApp(CONFIG.firebase); db = firebase.database(); }
+  catch(e){ console.error('Firebase: ', e); }
+} else {
+  console.warn('Firebase no cargó: la clase funciona, sin conexión en vivo.');
+}
+
+db.ref(R + '/ver').on('value', s => {
+  VER = s.val() || '0';
+  renderAlumno();
+});
+db.ref(R + '/estado').on('value', s => {
+  ESTADO = s.val() || {slide:0, reto:null};
+  if (esAlumno){ renderAlumno(); return; }
+  // La ventana principal sigue la diapositiva que marque el control de práctica
+  if (!CONTROL && typeof ESTADO.slide === 'number' && ESTADO.slide !== k) mostrar(ESTADO.slide);
+  renderDocenteVivo();
+});
+db.ref(R + '/votos').on('value', s => { DATOS.votos = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/respuestas').on('value', s => { DATOS.respuestas = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/nube').on('value', s => { DATOS.nube = s.val() || {}; renderDocenteVivo(); });
+
+/* ==================== CLASE: DIAPOSITIVAS (docente) ==================== */
+const slides = [...document.querySelectorAll('#slides .slide')];
+let k = 0;
+
+function mostrar(n){
+  k = Math.max(0, Math.min(n, slides.length - 1));
+  slides.forEach((s, i) => s.classList.toggle('on', i === k));
+  $('cnt').textContent = (k + 1) + ' / ' + slides.length;
+  $('logo-up').style.display = k === 0 ? 'none' : 'block';
+  mates($('clase'));
+}
+function ir(n){
+  mostrar(n);
+  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
+  renderDocenteVivo();
+}
+$('next').onclick = () => ir(k + 1);
+$('prev').onclick = () => ir(k - 1);
+document.addEventListener('keydown', e => {
+  if (esAlumno || CONTROL || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!$('clase').classList.contains('on')) return;
+  if (['ArrowRight',' ','PageDown'].includes(e.key)){ e.preventDefault(); ir(k + 1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
+});
+
+/* Borra registros uno por uno. Así no depende de permisos sobre el nodo padre
+   (en las reglas suele permitirse escribir solo en votos/$id, nube/$id, respuestas/$reto/$nombre). */
+function vaciarColeccion(ruta){
+  return db.ref(R + '/' + ruta).once('value').then(s => {
+    const v = s.val() || {};
+    return Promise.all(Object.keys(v).map(c => db.ref(R + '/' + ruta + '/' + c).remove()));
+  });
+}
+function vaciarRespuestas(){
+  return db.ref(R + '/respuestas').once('value').then(s => {
+    const v = s.val() || {};
+    const tareas = [];
+    Object.keys(v).forEach(t => Object.keys(v[t] || {}).forEach(n =>
+      tareas.push(db.ref(R + '/respuestas/' + t + '/' + n).remove())));
+    return Promise.all(tareas);
+  });
+}
+function avisarError(e){ alert('No se pudo completar. Revise la conexión o las reglas de Firebase.\n' + (e && e.message ? e.message : e)); }
+
+$('reset').onclick = () => {
+  if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
+  Promise.all([vaciarColeccion('votos'), vaciarColeccion('nube'), vaciarRespuestas()])
+    .then(() => db.ref(R + '/estado').update({slide: k, reto: null, encuestaRevelada: false}))
+    .then(() => db.ref(R + '/ver').set(String(Date.now())))
+    .catch(avisarError);
+};
+
+$('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
+
+/* ==================== PESTAÑAS ==================== */
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
+    mates($(b.dataset.v));
+  };
+});
+if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
+
+/* ==================== DOCENTE: QR, retos y resultados ==================== */
+if (!esAlumno){
+  if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
+  $('enc-pregunta').innerHTML = ENCUESTA.q;
+
+  $('abrir').onclick = () => {
+    const i = +$('sel-reto').value;
+    const perm = barajar([...Array(BANCO[i].o.length).keys()]);
+    ir(SLIDE_RETO);
+    db.ref(R + '/estado/reto').set({i, perm, t: Date.now(), revelada: false});
+  };
+  $('revelar').onclick = () => {
+    if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
+  };
+  $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
+  $('borrar-votos').onclick = () => {
+    if (!confirm('¿Borrar los votos de la encuesta rápida?')) return;
+    vaciarColeccion('votos')
+      .then(() => db.ref(R + '/estado').update({encuestaRevelada: false}))
+      .catch(avisarError);
+  };
+  $('revelar-enc').onclick = () => db.ref(R + '/estado').update({encuestaRevelada: true});
+}
+
+// Barras: etiquetas (HTML/LaTeX), cuentas y marca opcional de correcta
+function barras(cont, etiquetas, cuentas, correcta){
+  cont.innerHTML = '';
+  const total = cuentas.reduce((a, b) => a + b, 0) || 1;
+  etiquetas.forEach((t, j) => {
+    const f = document.createElement('div');
+    f.className = 'barra-fila' + (j === correcta ? ' ok-fila' : '');
+    f.innerHTML = `<div class="etq">${t}</div>
+      <div class="pista"><div class="relleno" style="width:${cuentas[j] / total * 100}%"></div></div>
+      <div class="conteo">${cuentas[j]}</div>`;
+    cont.appendChild(f);
+  });
+  mates(cont);
+}
+
+function contar(obj, n){
+  const c = Array(n).fill(0);
+  Object.values(obj || {}).forEach(v => { if (c[v.op] !== undefined) c[v.op]++; });
+  return c;
+}
+
+// Podio: aciertos de cada alumno en todos los retos
+function ranking(){
+  const agg = {};
+  Object.values(DATOS.respuestas || {}).forEach(reto => {
+    Object.values(reto || {}).forEach(v => {
+      agg[v.n] = agg[v.n] || {n: v.n, ok: 0, tot: 0};
+      agg[v.n].tot++;
+      if (v.ok) agg[v.n].ok++;
+    });
+  });
+  return Object.values(agg).sort((a, b) => b.ok - a.ok || a.tot - b.tot || a.n.localeCompare(b.n)).slice(0, 3);
+}
+
+function renderDocenteVivo(){
+  if (esAlumno) return;
+
+  // Encuesta
+  if (k === 2 || document.querySelectorAll('#slides .slide')[2]){
+    const c = contar(DATOS.votos, ENCUESTA.o.length);
+    barras($('enc-barras'), ENCUESTA.o, c, ESTADO.encuestaRevelada ? ENCUESTA.a : -1);
+  }
+
+  // Práctica en vivo (diapositiva 9): la respuesta solo aparece al revelarla
+  if (ESTADO.reto){
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const correcta = perm.indexOf(p.a);
+    const ops = aArray(perm).map(orig => p.o[orig]);
+    const entradas = DATOS.respuestas[abierto] || {};
+    const lista = Object.values(entradas);
+    const aciertos = lista.filter(v => v.ok).length;
+    $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
+      `<div id="reto-bar"></div>` +
+      `<p class="centro" style="margin-top:.6rem">Respuestas: ${lista.length}${revelada ? ' · Correctas: ' + aciertos : ''}</p>` +
+      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>');
+    barras($('reto-bar'), ops, contar(entradas, ops.length), revelada ? correcta : -1);
+    mates($('reto-vista'));
+    $('ctrl-estado').textContent = `Ejercicio ${i + 1} abierto · Respuestas: ${lista.length} · ${revelada ? 'Respuesta revelada' : 'Sin revelar'}`;
+    $('revelar').disabled = revelada;
+  } else {
+    $('reto-vista').innerHTML = '<p class="centro" style="opacity:.8">Abra un ejercicio desde la pestaña Práctica.</p>';
+    $('ctrl-estado').textContent = 'No hay ejercicio abierto.';
+    $('revelar').disabled = true;
+  }
+
+  // Nube de palabras (diapositiva 9)
+  const colores = ['#e7c99a','#B9975B','#ffffff','#ffffff','#c9a0ad'];
+  $('nube').innerHTML = '';
+  Object.values(DATOS.nube).forEach((v, n) => {
+    const s = document.createElement('span');
+    s.className = 'palabra';
+    s.style.color = colores[n % colores.length];
+    s.textContent = v.t;
+    $('nube').appendChild(s);
+  });
+
+  // Podio (diapositiva 11)
+  const top = ranking();
+  $('podio').innerHTML = '';
+  if (!top.length){
+    $('podio-aviso').textContent = 'Aún no hay respuestas con nombre en los retos.';
+  } else {
+    $('podio-aviso').textContent = '';
+    [1, 0, 2].forEach(j => {
+      const r = top[j];
+      if (!r) return;
+      const d = document.createElement('div');
+      d.className = 'puesto p' + (j + 1);
+      d.innerHTML = `<b>${['🥇','🥈','🥉'][j]}</b><h3>${r.n}</h3><small>${r.ok} de ${r.tot} correctas</small>`;
+      $('podio').appendChild(d);
+    });
+  }
+}
+
+/* ==================== ALUMNO: vista en vivo ==================== */
+function renderAlumno(){
+  if (!esAlumno) return;
+  const s = ESTADO.slide ?? 0;
+  const tipo = TIPO[s];
+  const t = $('v-titulo'), c = $('v-cuerpo');
+  c.innerHTML = '';
+
+  if (tipo === 'encuesta'){
+    t.textContent = '📊 Encuesta rápida';
+    c.innerHTML = `<p>${ENCUESTA.q}</p>`;
+    if (flag('enc')){
+      c.insertAdjacentHTML('beforeend', '<p class="msg">Ya respondiste ✅</p>');
+    } else {
+      const ops = document.createElement('div');
+      ops.className = 'ops';
+      ENCUESTA.o.forEach((txt, j) => {
+        const b = document.createElement('button');
+        b.className = 'op';
+        b.innerHTML = txt;
+        b.onclick = () => {
+          db.ref(R + '/votos').push({op: j, t: Date.now()});
+          setFlag('enc');
+          renderAlumno();
+        };
+        ops.appendChild(b);
+      });
+      c.appendChild(ops);
+    }
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'reto'){
+    t.textContent = '🧠 Ejercicio para la clase';
+    if (!ESTADO.reto){
+      c.innerHTML = '<p>Esperando que el docente abra un ejercicio…</p>';
+      return;
+    }
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const clave = 'reto-' + abierto;
+    const previa = lsGet(clave);
+    const elegida = lsGet(clave + '-op');
+    c.innerHTML = `<div class="enun">${p.q}</div>
+      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${NOMBRE.replace(/"/g,'')}">
+      <div class="ops"></div><div class="msg" id="msg-reto"></div><div id="res-reto"></div>`;
+    const cont = c.querySelector('.ops');
+    const bloqueado = previa !== null || revelada;
+    aArray(perm).forEach((orig, j) => {
+      const b = document.createElement('button');
+      b.className = 'op';
+      b.innerHTML = p.o[orig];
+      b.disabled = bloqueado;
+      if (revelada && orig === p.a) b.classList.add('ok');
+      if (elegida === String(j) && previa === '0') b.classList.add('ko');
+      b.onclick = () => {
+        const n = NOMBRE.trim();
+        if (!n){ $('msg-reto').textContent = 'Escribe tu nombre antes de responder.'; return; }
+        const key = n.replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
+        const ok = orig === p.a;
+        db.ref(`${R}/respuestas/${abierto}/${key}`).set({n, op: j, ok, t: Date.now()});
+        lsSet(clave, ok ? '1' : '0');
+        lsSet(clave + '-op', String(j));
+        renderAlumno();
+      };
+      cont.appendChild(b);
+    });
+    $('nombre-alumno').oninput = e => { NOMBRE = e.target.value; };
+    let msg = '';
+    if (previa === '1') msg = '¡Correcta! ✅';
+    else if (previa === '0') msg = 'Incorrecta ❌';
+    else if (revelada) msg = 'La respuesta ya fue revelada.';
+    $('msg-reto').textContent = msg;
+    if (revelada) $('res-reto').innerHTML = explicacion(p);
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'palabras'){
+    t.textContent = '☁️ ¿Qué te llevas de hoy?';
+    c.innerHTML = `<input id="palabra" placeholder="Una palabra o una frase corta" maxlength="120">
+      <button class="btn" id="btn-palabra">Enviar</button><div class="msg" id="msg-palabra"></div>`;
+    if (flag('palabra')){
+      $('msg-palabra').textContent = 'Ya enviaste tu respuesta ✅';
+      $('btn-palabra').disabled = true;
+    }
+    $('btn-palabra').onclick = () => {
+      const txt = $('palabra').value.trim().slice(0, 120);
+      if (!txt) return;
+      db.ref(R + '/nube').push({t: txt});
+      setFlag('palabra');
+      renderAlumno();
+    };
+    return;
+  }
+
+  if (tipo === 'podio'){
+    t.textContent = '🏅 Podio';
+    c.innerHTML = '<p>Mira el podio en la pantalla del docente 👀</p>';
+    return;
+  }
+
+  t.textContent = s === 0 ? 'Bienvenidos' : 'Mira la pantalla 👀';
+  c.innerHTML = `<p>Sigue la clase en la pantalla. La actividad aparecerá aquí cuando el docente la abra.</p>`;
+}
+
+/* ==================== PRÁCTICA: banco de ejercicios ==================== */
+/* n = nivel, a = índice de la opción correcta antes de barajar */
+const BANCO=[
+  {n:1, q:String.raw`Escriba en notación de intervalo $\{x\in\mathbb{R}: -2\lt x\leq 5\}$.`,
+   o:[String.raw`$[-2,5)$`, String.raw`$(-2,5]$`, String.raw`$(-2,5)$`, String.raw`$[-2,5]$`], a:1,
+   ex:[String.raw`Son los reales mayores que $-2$ y menores o iguales que $5$.`, String.raw`$-2$ no se incluye (paréntesis); $5$ sí (corchete). Resultado: $(-2,5]$.`]},
+  {n:1, q:String.raw`Calcule $(1,4)\cap[2,6]$.`,
+   o:[String.raw`$(1,6]$`, String.raw`$[2,4]$`, String.raw`$(1,2)$`, String.raw`$[2,4)$`], a:3,
+   ex:[String.raw`La intersección son los elementos comunes a ambos intervalos.`, String.raw`Desde $2$ (incluido en $[2,6]$) hasta $4$ (excluido en $(1,4)$): $[2,4)$.`]},
+  {n:1, q:String.raw`Calcule $(-\infty,3]\cup(1,7)$.`,
+   o:[String.raw`$(-\infty,7)$`, String.raw`$(1,3]$`, String.raw`$(-\infty,1]$`, String.raw`$(-\infty,3)$`], a:0,
+   ex:[String.raw`La unión contiene lo que está en alguno de los dos.`, String.raw`El primero cubre hasta $3$ incluido; el segundo cubre de $(3,7)$. Falta $7$, que no entra. Resultado: $(-\infty,7)$.`]},
+  {n:1, q:String.raw`¿Cuál afirmación es verdadera?`,
+   o:[String.raw`$3\in(3,5]$`, String.raw`$6\in(3,5]$`, String.raw`$5\in(3,5]$`, String.raw`$3\in(3,5)$`], a:2,
+   ex:[String.raw`$3\notin(3,5]$ porque el paréntesis excluye el $3$.`, String.raw`$6$ está fuera del intervalo. $5$ sí pertenece, porque el corchete lo incluye.`]},
+  {n:1, q:String.raw`Si $U=\mathbb{R}$ y $A=[1,4)$, calcule $A^c$.`,
+   o:[String.raw`$(-\infty,1]\cup(4,\infty)$`, String.raw`$(-\infty,1)\cup[4,\infty)$`, String.raw`$(1,4]$`, String.raw`$(-\infty,4)$`], a:1,
+   ex:[String.raw`$A^c$ son los reales que no están en $A$.`, String.raw`$1$ pertenece a $A$, así que no entra en $A^c$. Lo que queda es lo menor que $1$ y lo mayor o igual que $4$.`]},
+  {n:1, q:String.raw`Un intervalo $[a,b)$ tiene $a=-1$ y longitud $5$. ¿Cuál es $b$?`,
+   o:[String.raw`$b=5$`, String.raw`$b=-6$`, String.raw`$b=6$`, String.raw`$b=4$`], a:3,
+   ex:[String.raw`La longitud es $b-a$.`, String.raw`$b-(-1)=5$, así que $b=4$.`]},
+  {n:2, q:String.raw`Si $a\lt b$, ¿cuál afirmación es válida para todo $c\in\mathbb{R}$?`,
+   o:[String.raw`$a+c\lt b+c$`, String.raw`$ac\lt bc$`, String.raw`$-a\lt -b$`, String.raw`$\frac1a\lt\frac1b$`], a:0,
+   ex:[String.raw`Sumar $c$ a ambos lados conserva el orden, sin importar el signo de $c$.`, String.raw`$ac\lt bc$ falla si $c\lt 0$. $-a\lt -b$ falla con $a=1$, $b=2$, porque $-1\gt -2$. $\frac1a\lt\frac1b$ falla con $a=1$, $b=2$.`]},
+  {n:2, q:String.raw`Si $a\lt b$ y $c\lt 0$, ¿cuál es válido?`,
+   o:[String.raw`$ac\lt bc$`, String.raw`$a+c\gt b+c$`, String.raw`$ac\gt bc$`, String.raw`$ac=bc$`], a:2,
+   ex:[String.raw`Multiplicar por un negativo invierte la desigualdad.`, String.raw`Ejemplo: $1\lt 2$ y $c=-1$ dan $-1\gt -2$.`]},
+  {n:2, q:String.raw`Resuelva $-4x\gt 12$.`,
+   o:[String.raw`$x\gt -3$`, String.raw`$x\lt -3$`, String.raw`$x\lt 3$`, String.raw`$x\gt 3$`], a:1,
+   ex:[String.raw`Divida entre $-4$, que es negativo: el sentido cambia.`, String.raw`Resultado: $x\lt -3$.`]},
+  {n:2, q:String.raw`Si $0\lt a\lt b$, ¿cuál es verdadera?`,
+   o:[String.raw`$a^2\gt b^2$`, String.raw`$\frac1a\lt\frac1b$`, String.raw`$a-b\gt 0$`, String.raw`$a^2\lt b^2$`], a:3,
+   ex:[String.raw`Multiplique $a\lt b$ por $a\gt 0$ y luego por $b\gt 0$: $a^2\lt ab\lt b^2$.`, String.raw`$\frac1a\gt\frac1b$ y $a-b\lt 0$, así que las otras opciones fallan.`]},
+  {n:2, q:String.raw`Con $a=-3$ y $b=2$, ¿cuál afirmación es falsa?`,
+   o:[String.raw`$a^2\lt b^2$`, String.raw`$a\lt b$`, String.raw`$a+b\lt 0$`, String.raw`$ab\lt 0$`], a:0,
+   ex:[String.raw`$a\lt b$ es verdadera: $-3\lt 2$.`, String.raw`$a^2=9$ y $b^2=4$, así que $a^2\gt b^2$. La falsa es $a^2\lt b^2$. Cuidado: un negativo al cuadrado se vuelve positivo.`]},
+  {n:2, q:String.raw`Si $x\gt 0$ y $\frac1x\lt 2$, ¿cuál es la solución?`,
+   o:[String.raw`$x\lt\frac12$`, String.raw`$x\gt 2$`, String.raw`$x\gt\frac12$`, String.raw`$x\lt 2$`], a:2,
+   ex:[String.raw`Como $x\gt 0$, multiplique por $x$ sin cambiar el sentido: $1\lt 2x$.`, String.raw`Divida entre $2$: $x\gt\frac12$.`]},
+  {n:3, q:String.raw`Resuelva $3x-5\leq 2x+1$.`,
+   o:[String.raw`$x\geq 6$`, String.raw`$x\leq 6$`, String.raw`$x\leq -6$`, String.raw`$x\lt 6$`], a:1,
+   ex:[String.raw`Reste $2x$ y sume $5$: $x\leq 6$.`, String.raw`Verifique con $x=6$: $13\leq 13$.`]},
+  {n:3, q:String.raw`Resuelva $-2x+3\gt 7$.`,
+   o:[String.raw`$x\gt -2$`, String.raw`$x\lt 2$`, String.raw`$x\gt 5$`, String.raw`$x\lt -2$`], a:3,
+   ex:[String.raw`Reste $3$: $-2x\gt 4$.`, String.raw`Divida entre $-2$ e invierta el sentido: $x\lt -2$.`]},
+  {n:3, q:String.raw`Resuelva $-3\lt 2x-1\leq 5$.`,
+   o:[String.raw`$(-1,3]$`, String.raw`$[-1,3)$`, String.raw`$(-2,3]$`, String.raw`$(-1,2]$`], a:0,
+   ex:[String.raw`Sume $1$ a los tres miembros: $-2\lt 2x\leq 6$.`, String.raw`Divida entre $2$: $-1\lt x\leq 3$.`]},
+  {n:3, q:String.raw`Resuelva $\frac{x+2}{3}-\frac{x-1}{2}\geq 1$.`,
+   o:[String.raw`$x\geq 1$`, String.raw`$x\leq -1$`, String.raw`$x\leq 1$`, String.raw`$x\leq 13$`], a:2,
+   ex:[String.raw`Multiplique por $6$: $2(x+2)-3(x-1)\geq 6$.`, String.raw`Desarrolle: $-x+7\geq 6$, así que $x\leq 1$.`]},
+  {n:3, q:String.raw`Resuelva $5-2x\lt 3x+10$.`,
+   o:[String.raw`$x\lt -1$`, String.raw`$x\gt -1$`, String.raw`$x\gt 3$`, String.raw`$x\lt 3$`], a:1,
+   ex:[String.raw`Agrupe las $x$: $-5\lt 5x$.`, String.raw`Divida entre $5$: $x\gt -1$.`]},
+  {n:3, q:String.raw`Un plan A cobra $200+15h$ pesos y un plan B cobra $50+25h$ pesos por $h$ horas. ¿Para qué horas es más barato A?`,
+   o:[String.raw`$h\lt 15$`, String.raw`$h\gt 25$`, String.raw`$h\lt 10$`, String.raw`$h\gt 15$`], a:3,
+   ex:[String.raw`Plantee $200+15h\lt 50+25h$.`, String.raw`Reste $15h$ y $50$: $150\lt 10h$, así que $h\gt 15$.`]},
+  {n:4, q:String.raw`Resuelva $x^2-5x+6\lt 0$.`,
+   o:[String.raw`$(2,3)$`, String.raw`$(-\infty,2)\cup(3,\infty)$`, String.raw`$[2,3]$`, String.raw`$(-3,-2)$`], a:0,
+   ex:[String.raw`Factorice: $(x-2)(x-3)\lt 0$.`, String.raw`El producto es negativo entre las raíces: $(2,3)$.`]},
+  {n:4, q:String.raw`Resuelva $x^2-x-6\geq 0$.`,
+   o:[String.raw`$[-2,3]$`, String.raw`$(-2,3)$`, String.raw`$(-\infty,-2]\cup[3,\infty)$`, String.raw`$(-\infty,-3]\cup[2,\infty)$`], a:2,
+   ex:[String.raw`Factorice: $(x-3)(x+2)\geq 0$.`, String.raw`El producto es positivo fuera de las raíces y cero en ellas. Como la desigualdad no es estricta, las raíces se incluyen.`]},
+  {n:4, q:String.raw`Resuelva $x^2+2x+5\gt 0$.`,
+   o:[String.raw`$\emptyset$`, String.raw`$\mathbb{R}$`, String.raw`$(-\infty,-5)$`, String.raw`$(0,\infty)$`], a:1,
+   ex:[String.raw`$\Delta=4-20=-16\lt 0$ y $a=1\gt 0$: la parábola nunca toca el eje.`, String.raw`Como siempre es positiva, la solución es todo $\mathbb{R}$.`]},
+  {n:4, q:String.raw`Resuelva $x^2-4x+4\leq 0$.`,
+   o:[String.raw`$\emptyset$`, String.raw`$(-\infty,2]$`, String.raw`$\mathbb{R}$`, String.raw`$\{2\}$`], a:3,
+   ex:[String.raw`$x^2-4x+4=(x-2)^2$.`, String.raw`Un cuadrado no es negativo; solo es $\leq 0$ cuando $x=2$.`]},
+  {n:4, q:String.raw`Resuelva $2x^2+3x-2\lt 0$.`,
+   o:[String.raw`$(-2,\frac12)$`, String.raw`$(-\frac12,2)$`, String.raw`$(-\infty,-2)\cup(\frac12,\infty)$`, String.raw`$(\frac12,2)$`], a:0,
+   ex:[String.raw`Factorice: $(2x-1)(x+2)\lt 0$.`, String.raw`Las raíces son $\frac12$ y $-2$; el producto es negativo entre ellas.`]},
+  {n:4, q:String.raw`Resuelva $x^2\gt 9$.`,
+   o:[String.raw`$(-3,3)$`, String.raw`$(-\infty,3)$`, String.raw`$(-\infty,-3)\cup(3,\infty)$`, String.raw`$[3,\infty)$`], a:2,
+   ex:[String.raw`Escriba $(x-3)(x+3)\gt 0$.`, String.raw`Es positivo fuera de las raíces $-3$ y $3$.`]},
+  {n:5, q:String.raw`Resuelva $\frac{x-2}{x+1}\geq 0$.`,
+   o:[String.raw`$(-1,2]$`, String.raw`$(-\infty,-1)\cup[2,\infty)$`, String.raw`$[-1,2]$`, String.raw`$(-\infty,-1]\cup(2,\infty)$`], a:1,
+   ex:[String.raw`Críticos: $-1$ (denominador, se excluye) y $2$ (numerador, se incluye).`, String.raw`Pruebas: $x=-2$: $4\gt 0$ ✓; $x=0$: $-2\lt 0$ ✗; $x=3$: $\frac14\gt 0$ ✓.`]},
+  {n:5, q:String.raw`Resuelva $\frac{x^2-x-6}{x-1}\lt 0$.`,
+   o:[String.raw`$(-2,1)\cup(3,\infty)$`, String.raw`$(-\infty,-2]\cup(1,3]$`, String.raw`$(-\infty,1)\cup(3,\infty)$`, String.raw`$(-\infty,-2)\cup(1,3)$`], a:3,
+   ex:[String.raw`$\frac{(x-3)(x+2)}{x-1}\lt 0$; críticos $-2$, $1$ y $3$.`, String.raw`El cociente es negativo en $(-\infty,-2)$ y en $(1,3)$. Los tres críticos se excluyen.`]},
+  {n:5, q:String.raw`Resuelva $\frac{x-1}{x^2-x}\gt 0$.`,
+   o:[String.raw`$(0,1)\cup(1,\infty)$`, String.raw`$(1,\infty)$`, String.raw`$(0,\infty)$`, String.raw`$(-\infty,0)\cup(1,\infty)$`], a:0,
+   ex:[String.raw`$x^2-x=x(x-1)$. Si $x\distinto 1$, la expresión es $\frac1x$.`, String.raw`Entonces $\frac1x\gt 0$ exige $x\gt 0$. Se excluyen $x=0$ y $x=1$.`]},
+  {n:5, q:String.raw`Resuelva $\frac{3}{x-2}\leq 1$.`,
+   o:[String.raw`$(2,5]$`, String.raw`$(-\infty,2]\cup[5,\infty)$`, String.raw`$(-\infty,2)\cup[5,\infty)$`, String.raw`$[2,5]$`], a:2,
+   ex:[String.raw`Pase $1$ al lado izquierdo: $\frac{5-x}{x-2}\leq 0$, o bien $\frac{x-5}{x-2}\geq 0$.`, String.raw`Críticos: $2$ (excluido) y $5$ (incluido). Pruebe $x=0$: $-1.5\leq 1$ ✓; $x=3$: $3\leq 1$ ✗.`]},
+  {n:5, q:String.raw`Costo promedio $C(x)=\frac{500+20x}{x}$, con $x\gt 0$. ¿Para qué $x$ es $C(x)\leq 30$?`,
+   o:[String.raw`$x\leq 50$`, String.raw`$x\geq 50$`, String.raw`$x\geq 25$`, String.raw`$x\geq 500$`], a:1,
+   ex:[String.raw`Multiplique por $x\gt 0$: $500+20x\leq 30x$.`, String.raw`$500\leq 10x$, así que $x\geq 50$. Compruebe: $C(50)=30$.`]},
+  {n:5, q:String.raw`Un rectángulo tiene perímetro $20$ m. ¿Para qué valores de un lado $x$ el área es al menos $21$ m²?`,
+   o:[String.raw`$[0,10]$`, String.raw`$(3,7)$`, String.raw`$[1,9]$`, String.raw`$[3,7]$`], a:3,
+   ex:[String.raw`Área: $x(10-x)\geq 21$, es decir $x^2-10x+21\leq 0$.`, String.raw`$(x-3)(x-7)\leq 0$: solución $[3,7]$. En los extremos el área vale exactamente $21$.`]}
+];
+
+const NIVELES = {1:'Nivel 1 · Intervalos', 2:'Nivel 2 · Propiedades de orden', 3:'Nivel 3 · Desigualdades lineales', 4:'Nivel 4 · Desigualdades cuadráticas', 5:'Nivel 5 · Funciones racionales y aplicaciones'};
+const SLIDE_RETO = 9;
+let NOMBRE = '';
+
+function explicacion(p){
+  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+}
+
+// Convierte LaTeX a texto legible para el selector (un <select> no renderiza fórmulas)
+function aTexto(t){
+  return t.replace(/\$/g,'')
+    .replace(/\\not=/g,'≠').replace(/\\distinto/g,'≠').replace(/\\notin/g,'∉').replace(/\\in\b/g,'∈')
+    .replace(/\\geq?/g,'≥').replace(/\\leq?/g,'≤').replace(/\\subset/g,'⊂').replace(/\\cup/g,'∪').replace(/\\cap/g,'∩').replace(/\\emptyset/g,'∅')
+    .replace(/\\mathbb\{(\w)\}/g,'$1').replace(/\\sqrt\{(\w+)\}/g,'√$1').replace(/\\sqrt(\w)/g,'√$1')
+    .replace(/\\d?frac\{(\w+)\}\{(\w+)\}/g,'$1/$2').replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,'($1)/($2)').replace(/\\lt\b/g,'<').replace(/\\gt\b/g,'>').replace(/\\setminus/g,'∖')
+    .replace(/\\varepsilon/g,'ε').replace(/\\infty/g,'∞').replace(/\\mid/g,'|').replace(/\\cdot/g,'·')
+    .replace(/\\(l?dots)/g,'…').replace(/\\left|\\right/g,'').replace(/\\/g,'')
+    .replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+}
+// Selector de retos: se llena al final, cuando BANCO ya existe
+if (!esAlumno){
+  // Selector de preguntas del reto (todas las del banco)
+  BANCO.forEach((p, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${i + 1}. Nivel ${p.n}: ` + aTexto(p.q).slice(0, 70) + '…';
+    $('sel-reto').appendChild(o);
+  });
+
+}
+
+// Arranque
+if (!esAlumno && !CONTROL){ ir(0); }
+mates(document.body);
+</script>
+</body>
+</html>
