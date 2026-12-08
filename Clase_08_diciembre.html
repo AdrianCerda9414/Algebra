@@ -110,7 +110,7 @@
 
   <div id="slides">
 
-    <article class="slide on">
+<article class="slide on">
       <div class="centro">
         <img class="logo-portada" src="logo-up.png" alt="Universidad Panamericana">
         <p>Álgebra · Bloque básico · MAT 0010</p>
@@ -120,7 +120,7 @@
       </div>
     </article>
 
-    <article class="slide">
+<article class="slide">
       <h2>🎯 Objetivos de la sesión</h2>
       <ol>
         <li>Resolver ecuaciones lineales con una y dos incógnitas.</li>
@@ -130,22 +130,21 @@
       </ol>
     </article>
 
-    <article class="slide">
+<article class="slide">
       <h2>📱 Escaneen para participar</h2>
       <div class="centro">
         <div class="qr-box"><div id="qr"></div></div>
-        <p>o entren a: <span id="enlace" style="word-break:break-all"></span></p>
       </div>
     </article>
 
-    <article class="slide">
+<article class="slide">
       <h2>📊 Encuesta rápida</h2>
       <p id="enc-pregunta"></p>
       <div id="enc-barras" style="margin-top:.6rem"></div>
-      <p style="opacity:.8;margin-top:.8rem">Respondan desde su celular.</p>
+      <p style="opacity:.8;margin-top:.8rem">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>
     </article>
 
-    <article class="slide">
+<article class="slide">
       <h2>1.4 Ecuaciones lineales con una incógnita</h2>
       <div class="caja" style="text-align:center;font-size:1.3rem">$ax+b=0$, con $a\distinto 0$ &nbsp;&nbsp; $\Rightarrow$ &nbsp;&nbsp; $x=-\frac{b}{a}$</div>
       <ul>
@@ -155,14 +154,14 @@
       <div class="caja"><p><b>Ejemplo:</b> $\frac{x}{2}+1=\frac{x}{3}$. Multiplicando por $6$: $3x+6=2x$, así $x=-6$.</p></div>
     </article>
 
-    <article class="slide">
+<article class="slide">
       <h2>1.4 Ecuaciones lineales con dos incógnitas</h2>
       <p>La forma general es $ax+by=c$. Su gráfica en el plano es una <b>recta</b>, y cada punto de la recta es una solución.</p>
       <div class="caja"><p><b>Ejemplo:</b> en $2x+3y=6$, el par $(0,2)$ es solución porque $0+6=6$. El par $(1,1)$ no lo es, porque $5\distinto 6$.</p></div>
       <div class="caja"><p>Si $b\distinto 0$, despejando: $y=-\frac{a}{b}x+\frac{c}{b}$. En $3x-4y=12$, la pendiente es $\frac{3}{4}$.</p></div>
     </article>
 
-    <article class="slide">
+<article class="slide">
       <h2>1.5 Sistemas y matriz aumentada</h2>
       <div class="caja" style="text-align:center;font-size:1.2rem">$\left[\begin{array}{cc|c}1&1&5\\1&-1&1\end{array}\right]$ &nbsp; representa &nbsp; $\begin{cases}x+y=5\\x-y=1\end{cases}$</div>
       <p>Operaciones elementales de fila, que no cambian las soluciones:</p>
@@ -173,7 +172,7 @@
       </ul>
     </article>
 
-    <article class="slide">
+<article class="slide">
       <h2>1.5 Gauss-Jordan: pasos</h2>
       <ol>
         <li>Haga $1$ el pivote de la primera columna.</li>
@@ -188,11 +187,54 @@
     </article>
 
     <article class="slide">
-      <h2>🧠 Práctica en vivo</h2>
-      <div id="reto-vista"></div>
+      <h2>1.5 Gauss-Jordan con 3 incógnitas (1/3)</h2>
+      <p>Sistema:</p>
+      <div class="caja" style="overflow-x:auto">$\begin{cases}x+y+z=6\\2x-y+z=3\\x+2y+z=8\end{cases}$</div>
+      <p>Matriz aumentada: cada fila es una ecuación y la última columna son los términos independientes.</p>
+      <div class="caja" style="overflow-x:auto">$\left[\begin{array}{ccc|c}1&1&1&6\\2&-1&1&3\\1&2&1&8\end{array}\right]$</div>
+      <p>Meta: obtener la identidad a la izquierda de la barra. La última columna dará la solución.</p>
     </article>
 
     <article class="slide">
+      <h2>1.5 Gauss-Jordan con 3 incógnitas (2/3)</h2>
+      <p><b>Paso 1:</b> anular la columna 1 debajo del pivote $1$.</p>
+      <div class="caja" style="overflow-x:auto">
+        <p>$F_2 \leftarrow F_2-2F_1$: $\left[\begin{array}{ccc|c}1&1&1&6\\0&-3&-1&-9\\1&2&1&8\end{array}\right]$</p>
+        <p>$F_3 \leftarrow F_3-F_1$: $\left[\begin{array}{ccc|c}1&1&1&6\\0&-3&-1&-9\\0&1&0&2\end{array}\right]$</p>
+      </div>
+      <p><b>Paso 2:</b> para la columna 2 conviene un pivote $1$. Intercambie $F_2$ y $F_3$:</p>
+      <div class="caja" style="overflow-x:auto">$\left[\begin{array}{ccc|c}1&1&1&6\\0&1&0&2\\0&-3&-1&-9\end{array}\right]$</div>
+    </article>
+
+    <article class="slide">
+      <h2>1.5 Gauss-Jordan con 3 incógnitas (3/3)</h2>
+      <div class="caja" style="overflow-x:auto">
+        <p>Anule la columna 2: $F_1 \leftarrow F_1-F_2$ y $F_3 \leftarrow F_3+3F_2$.</p>
+        $\left[\begin{array}{ccc|c}1&0&1&4\\0&1&0&2\\0&0&-1&-3\end{array}\right]$
+        <p>Anule la columna 3: $F_3 \leftarrow -F_3$ y luego $F_1 \leftarrow F_1-F_3$.</p>
+        $\left[\begin{array}{ccc|c}1&0&0&1\\0&1&0&2\\0&0&1&3\end{array}\right]$
+      </div>
+      <p><b>Solución:</b> $x=1$, $y=2$, $z=3$.</p>
+      <p>Verificación: $1+2+3=6$; $2(1)-2+3=3$; $1+2(2)+3=8$. ✓</p>
+    </article>
+
+    <article class="slide">
+      <h2>1.5 Casos al reducir un sistema</h2>
+      <ul>
+        <li><b>Solución única:</b> la identidad aparece a la izquierda de la barra.</li>
+        <li><b>Sin solución:</b> aparece una fila $[0\ \ 0\ \ 0\ |\ c]$ con $c\distinto 0$.</li>
+        <li><b>Infinitas soluciones:</b> faltan pivotes; las variables sin pivote son <i>libres</i>.</li>
+      </ul>
+      <div class="caja"><p><b>Sin solución:</b> $x+y-z=2$ y $2x+2y-2z=5$. Con $F_2 \leftarrow F_2-2F_1$ obtenemos $0=1$. No hay solución.</p></div>
+      <div class="caja"><p><b>Infinitas:</b> $x+y+z=3$ y $x-y+z=1$. Al reducir: $\left[\begin{array}{ccc|c}1&0&1&2\\0&1&0&1\end{array}\right]$. Entonces $y=1$, $x=2-z$, y $z$ es libre. Soluciones: $(2-t,\,1,\,t)$ con $t\in\mathbb{R}$.</p></div>
+    </article>
+
+<article class="slide">
+      <h2>🧠 Ejercicio para la clase</h2>
+      <div id="reto-vista"></div>
+    </article>
+
+<article class="slide">
       <h2>1.6 Ecuaciones cuadráticas</h2>
       <div class="caja" style="text-align:center;font-size:1.25rem">$ax^2+bx+c=0$, con $a\distinto 0$ &nbsp;&nbsp; $\Rightarrow$ &nbsp;&nbsp; $x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}$</div>
       <p>El discriminante $\Delta=b^2-4ac$ decide el tipo de raíces:</p>
@@ -203,7 +245,7 @@
       </ul>
     </article>
 
-    <article class="slide">
+<article class="slide">
       <h2>1.6 Completar el cuadrado</h2>
       <div class="caja">
         <p>Resuelva $x^2+6x=7$:</p>
@@ -214,18 +256,91 @@
     </article>
 
     <article class="slide">
-      <h2>1.6 Cuadráticas con dos incógnitas</h2>
+      <h2>1.6 Ecuaciones cuadráticas con dos incógnitas</h2>
+      <p>Una ecuación $ax^2+by^2+cx+dy+e=0$, con $a$ o $b$ distintos de cero, describe una <b>curva</b> en el plano. Los casos básicos:</p>
       <ul>
-        <li>Circunferencia de centro $(0,0)$ y radio $r$: $x^2+y^2=r^2$.</li>
-        <li>Sistema recta-cuadrática: despeje una variable y sustituya en la otra ecuación.</li>
+        <li><b>Circunferencia:</b> $x^2+y^2=r^2$, con centro $(0,0)$ y radio $r$.</li>
+        <li><b>Parábola vertical:</b> $y=ax^2+bx+c$.</li>
+        <li><b>Elipse e hipérbola:</b> $\frac{x^2}{a^2}\pm\frac{y^2}{b^2}=1$ (con $+$ es elipse; con $-$, hipérbola).</li>
       </ul>
-      <div class="caja">
-        <p>Resuelva $x+y=3$, $xy=2$. Con $y=3-x$: $x(3-x)=2$, luego $x^2-3x+2=0$, es decir $(x-1)(x-2)=0$.</p>
-        <p>Soluciones: $(1,2)$ y $(2,1)$.</p>
+      <div class="caja"><p><b>Nota:</b> preguntar por "la solución" de $x^2+y^2=25$ no tiene sentido. Lo correcto es hablar de su gráfica o de pares particulares que la cumplen, como $(3,4)$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.6 Sistema recta-cuadrática: método</h2>
+      <div class="caja centro" style="overflow-x:auto">$\begin{cases}y=mx+q\\y=ax^2+bx+c\end{cases}$</div>
+      <ol>
+        <li>Iguale ambas expresiones de $y$: $mx+q=ax^2+bx+c$.</li>
+        <li>Reúna todo en un lado: $ax^2+(b-m)x+(c-q)=0$.</li>
+        <li>Calcule $\Delta=(b-m)^2-4a(c-q)$.</li>
+        <li>Obtenga cada $x$ con la fórmula general.</li>
+        <li>Calcule $y$ sustituyendo cada $x$ en la <b>recta</b>, que es lo más simple.</li>
+      </ol>
+      <ul>
+        <li>$\Delta \gt 0$: dos puntos; la recta es <b>secante</b>.</li>
+        <li>$\Delta = 0$: un punto; la recta es <b>tangente</b>.</li>
+        <li>$\Delta \lt 0$: ningún punto real.</li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>1.6 Ejemplos recta-cuadrática</h2>
+      <div class="caja"><p><b>(a) Secante:</b> $y=x^2+1$ y $y=2x+4$.</p>
+        <p>$x^2+1=2x+4 \Rightarrow x^2-2x-3=0$. Como $\Delta=16\gt 0$: $(x-3)(x+1)=0$, así $x=3$ o $x=-1$.</p>
+        <p>Con la recta: $y=2(3)+4=10$ y $y=2(-1)+4=2$. Puntos: $(3,10)$ y $(-1,2)$.</p>
+      </div>
+      <div class="caja"><p><b>(b) Tangente:</b> $y=2x$ y $y=x^2+1$.</p>
+        <p>$x^2+1=2x \Rightarrow x^2-2x+1=0 \Rightarrow (x-1)^2=0$. Como $\Delta=0$, $x=1$ y $y=2$. Punto: $(1,2)$.</p>
+      </div>
+      <div class="caja"><p><b>(c) Sin intersección:</b> $y=x^2+1$ y $y=-1$.</p>
+        <p>$x^2+1=-1 \Rightarrow x^2+2=0$, y $\Delta=-8\lt 0$. No hay puntos reales.</p>
       </div>
     </article>
 
     <article class="slide">
+      <h2>1.6 Sistema cuadrático-cuadrático</h2>
+      <p>Dos curvas de segundo grado. Los métodos principales son:</p>
+      <ul>
+        <li><b>Sustitución:</b> si una ecuación permite despejar una variable fácilmente, por ejemplo $x^2-y=4 \Rightarrow x^2=y+4$.</li>
+        <li><b>Eliminación:</b> si los términos cuadráticos se cancelan al sumar o restar las ecuaciones.</li>
+      </ul>
+      <div class="caja"><p><b>Cuántas soluciones:</b> por el Teorema de Bézout, dos cónicas se cortan en a lo más $4$ puntos, contando puntos complejos y multiplicidades. En el plano real pueden tener entre $0$ y $4$ puntos.</p></div>
+      <p>Verifique siempre cada par en <b>las dos</b> ecuaciones originales.</p>
+    </article>
+
+    <article class="slide">
+      <h2>1.6 Ejemplo: circunferencia y parábola</h2>
+      <div class="caja" style="overflow-x:auto">
+        <p>$x^2+y^2=10$ y $x^2-y=4$.</p>
+        <p>Despeje de la parábola: $x^2=y+4$. Sustituya en la circunferencia: $(y+4)+y^2=10 \Rightarrow y^2+y-6=0 \Rightarrow (y+3)(y-2)=0$.</p>
+        <p>$y=2$: $x^2=6$, así $x=\pm\sqrt{6}$. Puntos $(\sqrt{6},2)$ y $(-\sqrt{6},2)$.</p>
+        <p>$y=-3$: $x^2=1$, así $x=\pm 1$. Puntos $(1,-3)$ y $(-1,-3)$.</p>
+        <p>Verificación: $6+4=10$ y $6-2=4$; $1+9=10$ y $1+3=4$. ✓ Total: 4 puntos.</p>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>1.6 Ejemplo: eliminación</h2>
+      <div class="caja" style="overflow-x:auto">
+        <p>$x^2+y^2=25$ y $x^2-y^2=7$.</p>
+        <p>Sume las ecuaciones: $2x^2=32 \Rightarrow x^2=16 \Rightarrow x=\pm 4$.</p>
+        <p>Reste la segunda a la primera: $2y^2=18 \Rightarrow y^2=9 \Rightarrow y=\pm 3$.</p>
+        <p>Combinando signos hay 4 puntos: $(4,3)$, $(4,-3)$, $(-4,3)$ y $(-4,-3)$.</p>
+        <p>Verificación: $16+9=25$ y $16-9=7$. ✓</p>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>📊 Resumen comparativo</h2>
+      <table style="width:100%;font-size:.95rem;border-collapse:collapse">
+        <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Característica</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Una ecuación</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Recta y curva</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Dos curvas</th></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Objetivo</td><td style="padding:.3rem;border-bottom:1px solid #8884">Describir una gráfica</td><td style="padding:.3rem;border-bottom:1px solid #8884">Intersección recta-curva</td><td style="padding:.3rem;border-bottom:1px solid #8884">Intersección curva-curva</td></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Soluciones</td><td style="padding:.3rem;border-bottom:1px solid #8884">Infinitas (una curva)</td><td style="padding:.3rem;border-bottom:1px solid #8884">0, 1 o 2 puntos</td><td style="padding:.3rem;border-bottom:1px solid #8884">Entre 0 y 4 puntos reales</td></tr>
+        <tr><td style="padding:.3rem">Método clave</td><td style="padding:.3rem">Identificar la forma</td><td style="padding:.3rem">Sustitución y $\Delta$</td><td style="padding:.3rem">Sustitución o eliminación</td></tr>
+      </table>
+    </article>
+
+<article class="slide">
       <h2>Aplicación en ingeniería</h2>
       <p>La altura de un proyectil es $h(t)=-5t^2+20t$, con $h$ en metros y $t$ en segundos. ¿En qué instantes alcanza los $15$ m?</p>
       <div class="caja">
@@ -234,19 +349,19 @@
       </div>
     </article>
 
-    <article class="slide">
+<article class="slide">
       <h2>☁️ ¿Qué te llevas de la clase de hoy?</h2>
       <p>Una palabra o una frase corta. Aparecerá en vivo.</p>
       <div class="nube" id="nube"></div>
     </article>
 
-    <article class="slide">
+<article class="slide">
       <h2>🏅 Podio de aciertos en retos</h2>
       <div class="podio" id="podio"></div>
       <p class="centro" id="podio-aviso" style="opacity:.8"></p>
     </article>
 
-    <article class="slide">
+<article class="slide">
       <h2>📖 Bibliografía sugerida</h2>
       <ul>
         <li><b>Álgebra lineal:</b> Lay, D. C., <i>Álgebra lineal y sus aplicaciones</i>, cap. 1 (sistemas lineales y Gauss-Jordan).</li>
@@ -321,7 +436,7 @@ const $ = id => document.getElementById(id);
 const linkAlumno = location.href.split('?')[0] + '?p=1';
 
 // Diapositivas que son actividades en vivo (índice → tipo)
-const TIPO = {2:'qr', 3:'encuesta', 8:'reto', 13:'palabras', 14:'podio'};
+const TIPO = {2:'qr', 3:'encuesta', 12:'reto', 23:'palabras', 24:'podio'};
 
 const ENCUESTA = {
   q: String.raw`¿Cuál es el valor de $x$ en $2x-4=10$?`,
@@ -409,12 +524,31 @@ document.addEventListener('keydown', e => {
   if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
 });
 
+/* Borra registros uno por uno. Así no depende de permisos sobre el nodo padre
+   (en las reglas suele permitirse escribir solo en votos/$id, nube/$id, respuestas/$reto/$nombre). */
+function vaciarColeccion(ruta){
+  return db.ref(R + '/' + ruta).once('value').then(s => {
+    const v = s.val() || {};
+    return Promise.all(Object.keys(v).map(c => db.ref(R + '/' + ruta + '/' + c).remove()));
+  });
+}
+function vaciarRespuestas(){
+  return db.ref(R + '/respuestas').once('value').then(s => {
+    const v = s.val() || {};
+    const tareas = [];
+    Object.keys(v).forEach(t => Object.keys(v[t] || {}).forEach(n =>
+      tareas.push(db.ref(R + '/respuestas/' + t + '/' + n).remove())));
+    return Promise.all(tareas);
+  });
+}
+function avisarError(e){ alert('No se pudo completar. Revise la conexión o las reglas de Firebase.\n' + (e && e.message ? e.message : e)); }
+
 $('reset').onclick = () => {
   if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
-  db.ref(R).update({
-    votos: null, respuestas: null, nube: null, estado: {slide: k, reto: null, encuestaRevelada: false},
-    ver: String(Date.now())
-  });
+  Promise.all([vaciarColeccion('votos'), vaciarColeccion('nube'), vaciarRespuestas()])
+    .then(() => db.ref(R + '/estado').update({slide: k, reto: null, encuestaRevelada: false}))
+    .then(() => db.ref(R + '/ver').set(String(Date.now())))
+    .catch(avisarError);
 };
 
 $('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
@@ -432,7 +566,6 @@ if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
 /* ==================== DOCENTE: QR, retos y resultados ==================== */
 if (!esAlumno){
   if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
-  $('enlace').textContent = linkAlumno;
   $('enc-pregunta').innerHTML = ENCUESTA.q;
 
   $('abrir').onclick = () => {
@@ -447,8 +580,9 @@ if (!esAlumno){
   $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
   $('borrar-votos').onclick = () => {
     if (!confirm('¿Borrar los votos de la encuesta rápida?')) return;
-    db.ref(R + '/votos').remove();
-    db.ref(R + '/estado').update({encuestaRevelada: false});
+    vaciarColeccion('votos')
+      .then(() => db.ref(R + '/estado').update({encuestaRevelada: false}))
+      .catch(avisarError);
   };
   $('revelar-enc').onclick = () => db.ref(R + '/estado').update({encuestaRevelada: true});
 }
@@ -508,7 +642,7 @@ function renderDocenteVivo(){
     $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
       `<div id="reto-bar"></div>` +
       `<p class="centro" style="margin-top:.6rem">Respuestas: ${lista.length}${revelada ? ' · Correctas: ' + aciertos : ''}</p>` +
-      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Respondan desde su celular.</p>');
+      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>');
     barras($('reto-bar'), ops, contar(entradas, ops.length), revelada ? correcta : -1);
     mates($('reto-vista'));
     $('ctrl-estado').textContent = `Ejercicio ${i + 1} abierto · Respuestas: ${lista.length} · ${revelada ? 'Respuesta revelada' : 'Sin revelar'}`;
@@ -582,7 +716,7 @@ function renderAlumno(){
   }
 
   if (tipo === 'reto'){
-    t.textContent = '🧠 Práctica en vivo';
+    t.textContent = '🧠 Ejercicio para la clase';
     if (!ESTADO.reto){
       c.innerHTML = '<p>Esperando que el docente abra un ejercicio…</p>';
       return;
@@ -740,7 +874,7 @@ const BANCO=[
 ];
 
 const NIVELES = {1:'Nivel 1 · Ecuaciones lineales', 2:'Nivel 2 · Aplicaciones lineales', 3:'Nivel 3 · Gauss-Jordan', 4:'Nivel 4 · Cuadráticas', 5:'Nivel 5 · Retos'};
-const SLIDE_RETO = 8;
+const SLIDE_RETO = 12;
 let NOMBRE = '';
 
 function explicacion(p){
