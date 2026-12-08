@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra · Unidad 5 · Producto vectorial, rectas y planos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+  .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
+  .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+  .tabs button.on{background:var(--verde)}
+  .vista{display:none;padding:1rem;max-width:980px;margin:0 auto}
+  .vista.on{display:block}
+  body.alumno .docente-only{display:none!important}
+  body:not(.alumno) .alumno-only{display:none!important}
+  body.alumno #slides{display:none}
+
+  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+         background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
+  .slide.on{display:flex}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
+  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
+  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide ul,.slide ol{margin-left:1.4rem}
+  .centro{text-align:center}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .qr-box canvas,.qr-box img{display:block;margin:auto}
+
+  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  button.b:hover{filter:brightness(1.15)}
+  .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
+  .btn:hover:not(:disabled){filter:brightness(1.12)}
+  .btn:disabled{opacity:.4;cursor:default}
+  select{padding:.6rem;border-radius:12px;font-size:1rem;max-width:100%;width:min(640px,100%)}
+  input{width:100%;padding:.8rem 1rem;border-radius:12px;border:none;font-size:1.05rem;margin:.3rem 0}
+
+  .barra-fila{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr 60px;gap:.8rem;align-items:center;margin:.5rem 0;font-size:1.05rem}
+  .pista{background:rgba(255,255,255,.1);border-radius:999px;height:30px;overflow:hidden;border:1px solid var(--borde)}
+  .relleno{height:100%;width:0;transition:width .5s ease;border-radius:999px;background:var(--verde-claro)}
+  .conteo{font-weight:800;color:var(--amarillo);text-align:right}
+  .ok-fila .relleno{background:var(--ok)}
+  .ok-fila{color:var(--verde-claro)}
+
+  .ops{display:grid;gap:.6rem;margin-top:.6rem}
+  .op{text-align:left;padding:.75rem 1rem;border-radius:14px;border:2px solid var(--borde);background:rgba(255,255,255,.06);color:#fff;font-size:1.05rem;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--verde-claro)}
+  .op:disabled{cursor:default;opacity:.8}
+  .op.sel{border-color:var(--amarillo)}
+  .msg{min-height:1.4em;font-weight:700;color:var(--amarillo);margin-top:.5rem}
+
+  .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:700;margin-bottom:1rem;font-size:1.05rem}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:1.3rem 1.5rem}
+  .tag{display:inline-block;background:var(--azul-claro);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;font-weight:700;margin-bottom:.6rem}
+  .enun{font-size:1.15rem;line-height:1.5;margin-bottom:1rem}
+  .op.ok{background:var(--ok);border-color:var(--ok)}
+  .op.ko{background:var(--ko);border-color:var(--ko)}
+  .fb{margin-top:1rem}
+  .msg-ok{color:var(--verde-claro);font-weight:800;font-size:1.1rem}
+  .msg-ko{color:#fecaca;font-weight:800;font-size:1.1rem}
+  .exp{background:rgba(0,0,0,.25);border-radius:14px;padding:.9rem 1.1rem;margin-top:.7rem}
+  .exp li{margin:.35rem 0 .35rem 1.2rem;line-height:1.5}
+  .final{text-align:center;padding:2rem 1rem}
+  .final h2{font-size:1.9rem;margin-bottom:.8rem}
+  .final p{font-size:1.15rem;margin:.4rem 0}
+
+  .podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0;min-height:200px}
+  .puesto{border-radius:16px 16px 0 0;width:180px;padding:.8rem;display:flex;flex-direction:column;justify-content:flex-end;color:var(--azul);text-align:center}
+  .puesto b{font-size:2rem}
+  .p1{height:220px;background:#B9975B}.p2{height:170px;background:#cbd5e1}.p3{height:130px;background:#fdba74}
+  .nube{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.4rem;min-height:200px;align-items:center;margin-top:1rem}
+  .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
+
+  body.alumno .tabs{display:none}
+  body.control #clase{display:none!important}
+  body.control .tabs{display:none}
+  body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
+  .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
+  .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
+  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
+</nav>
+
+<section id="clase" class="vista on">
+
+  <img id="logo-up" class="logo-up docente-only" src="logo-up.png" alt="Universidad Panamericana">
+
+  <div id="slides">
+
+    <!-- 0 Portada -->
+    <article class="slide on">
+      <div class="centro">
+        <img class="logo-portada" src="logo-up.png" alt="Universidad Panamericana">
+        <p>Universidad Panamericana · MAT 0010 · Álgebra</p>
+        <h1>Unidad 5: Producto vectorial, rectas y planos</h1>
+        <p><b>Temas 5.8 a 5.11</b></p>
+        <p style="opacity:.8;margin-top:1rem">Dr. Jesús Adrián Cerda Rodríguez</p>
+      </div>
+    </article>
+
+    <!-- 1 Objetivos -->
+    <article class="slide">
+      <h2>🎯 Objetivos de la sesión</h2>
+      <ol>
+        <li>Definir el <b>producto vectorial</b> de dos vectores en $\mathbb{R}^3$ y aplicar sus propiedades.</li>
+        <li>Calcular el <b>triple producto escalar</b> e interpretarlo como volumen de un paralelepípedo.</li>
+        <li>Escribir la ecuación de una <b>recta en el espacio</b> en sus formas vectorial, paramétrica y simétrica.</li>
+        <li>Determinar la ecuación de un <b>plano</b> a partir de un punto y un vector normal.</li>
+      </ol>
+    </article>
+
+    <!-- 2 QR -->
+    <article class="slide">
+      <h2>📱 Escaneen para participar</h2>
+      <div class="centro">
+        <div class="qr-box"><div id="qr"></div></div>
+      </div>
+    </article>
+
+    <!-- 3 Encuesta -->
+    <article class="slide">
+      <h2>📊 Encuesta rápida</h2>
+      <p id="enc-pregunta"></p>
+      <div id="enc-barras" style="margin-top:.6rem"></div>
+      <p style="opacity:.8;margin-top:.8rem">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>
+    </article>
+
+    <!-- 4 · 5.8 Definición -->
+    <article class="slide">
+      <h2>5.8 Producto vectorial: definición</h2>
+      <p>Dados $\vec{u}=(u_1,u_2,u_3)$ y $\vec{v}=(v_1,v_2,v_3)$ en $\mathbb{R}^3$, su <b>producto vectorial</b> es el vector</p>
+      <div class="caja centro">
+        $$\vec{u}\times\vec{v}=\bigl(u_2v_3-u_3v_2,\ \ u_3v_1-u_1v_3,\ \ u_1v_2-u_2v_1\bigr)$$
+      </div>
+      <p>También se calcula con el <b>determinante simbólico</b>:</p>
+      <div class="caja centro">
+        $$\vec{u}\times\vec{v}=\begin{vmatrix}\hat{\imath}&\hat{\jmath}&\hat{k}\\u_1&u_2&u_3\\v_1&v_2&v_3\end{vmatrix}$$
+      </div>
+      <ul>
+        <li>El resultado es un <b>vector</b> (a diferencia del producto punto, que es un escalar).</li>
+        <li>Está bien definido solo en $\mathbb{R}^3$ (o en $\mathbb{R}^2$ con la tercera componente nula).</li>
+        <li>$\vec{u}\times\vec{v}$ es <b>perpendicular</b> a $\vec{u}$ y a $\vec{v}$.</li>
+      </ul>
+    </article>
+
+    <!-- 5 · 5.8 Propiedades -->
+    <article class="slide">
+      <h2>5.8 Propiedades del producto vectorial</h2>
+      <div class="caja">
+        <table style="width:100%;font-size:1rem;border-collapse:collapse">
+          <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Propiedad</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Expresión</th></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Anticonmutativa</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\vec{u}\times\vec{v}=-\vec{v}\times\vec{u}$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Distributiva</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\vec{u}\times(\vec{v}+\vec{w})=\vec{u}\times\vec{v}+\vec{u}\times\vec{w}$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Homogénea</td><td style="padding:.3rem;border-bottom:1px solid #8884">$(\alpha\vec{u})\times\vec{v}=\alpha(\vec{u}\times\vec{v})$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Paralelos</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\vec{u}\parallel\vec{v}\iff\vec{u}\times\vec{v}=\vec{0}$</td></tr>
+          <tr><td style="padding:.3rem">Auto-producto</td><td style="padding:.3rem">$\vec{u}\times\vec{u}=\vec{0}$</td></tr>
+        </table>
+      </div>
+      <div class="caja"><p><b>Magnitud geométrica:</b> $\|\vec{u}\times\vec{v}\|=\|\vec{u}\|\,\|\vec{v}\|\sin\theta$ es el <b>área del paralelogramo</b> formado por $\vec{u}$ y $\vec{v}$. La dirección sigue la <b>regla de la mano derecha</b>.</p></div>
+    </article>
+
+    <!-- 6 · 5.8 Ejemplo -->
+    <article class="slide">
+      <h2>5.8 Ejemplo resuelto</h2>
+      <p>Calcule $\vec{u}\times\vec{v}$ con $\vec{u}=(1,2,3)$ y $\vec{v}=(4,5,6)$, y verifique la ortogonalidad.</p>
+      <div class="caja">
+        <ol>
+          <li>Primera componente: $u_2v_3-u_3v_2=2(6)-3(5)=12-15=-3$.</li>
+          <li>Segunda componente: $u_3v_1-u_1v_3=3(4)-1(6)=12-6=6$.</li>
+          <li>Tercera componente: $u_1v_2-u_2v_1=1(5)-2(4)=5-8=-3$.</li>
+          <li>Así, $\vec{u}\times\vec{v}=(-3,6,-3)$.</li>
+          <li>Verificación: $(-3,6,-3)\cdot(1,2,3)=-3+12-9=0$ $\checkmark$ y $(-3,6,-3)\cdot(4,5,6)=-12+30-18=0$ $\checkmark$</li>
+        </ol>
+      </div>
+      <div class="caja"><p><b>Área del paralelogramo:</b> $\|\vec{u}\times\vec{v}\|=\sqrt{9+36+9}=\sqrt{54}=3\sqrt{6}\approx 7.35$.</p></div>
+    </article>
+
+    <!-- 7 · 5.9 Triple producto escalar -->
+    <article class="slide">
+      <h2>5.9 Triple producto escalar: definición</h2>
+      <p>Dados tres vectores $\vec{u},\vec{v},\vec{w}\in\mathbb{R}^3$, su <b>triple producto escalar</b> es el número</p>
+      <div class="caja centro">
+        $$[\vec{u},\vec{v},\vec{w}]=\vec{u}\cdot(\vec{v}\times\vec{w})$$
+      </div>
+      <p>También se calcula mediante el <b>determinante</b> de las componentes:</p>
+      <div class="caja centro">
+        $$\vec{u}\cdot(\vec{v}\times\vec{w})=\begin{vmatrix}u_1&u_2&u_3\\v_1&v_2&v_3\\w_1&w_2&w_3\end{vmatrix}$$
+      </div>
+      <ul>
+        <li>El resultado es un <b>escalar</b> (número real).</li>
+        <li>Se necesitan <b>tres</b> vectores, a diferencia del producto punto y del producto vectorial.</li>
+        <li>Se cumple $\vec{u}\cdot(\vec{v}\times\vec{w})=(\vec{u}\times\vec{v})\cdot\vec{w}$.</li>
+      </ul>
+    </article>
+
+    <!-- 8 · 5.9 Propiedades y aplicación -->
+    <article class="slide">
+      <h2>5.9 Propiedades y significado geométrico</h2>
+      <div class="caja">
+        <ul>
+          <li><b>Volumen del paralelepípedo:</b> $V=|[\vec{u},\vec{v},\vec{w}]|$ es el volumen del paralelepípedo determinado por los tres vectores.</li>
+          <li><b>Coplanaridad:</b> $\vec{u},\vec{v},\vec{w}$ son coplanares $\iff [\vec{u},\vec{v},\vec{w}]=0$.</li>
+          <li><b>Permutación cíclica:</b> $\vec{u}\cdot(\vec{v}\times\vec{w})=\vec{v}\cdot(\vec{w}\times\vec{u})=\vec{w}\cdot(\vec{u}\times\vec{v})$.</li>
+          <li><b>Antisimetría:</b> intercambiar dos vectores cambia el signo del triple producto.</li>
+        </ul>
+      </div>
+      <div class="caja"><p><b>Ejemplo.</b> Con $\vec{u}=(1,0,0)$, $\vec{v}=(0,1,0)$, $\vec{w}=(0,0,1)$:</p>
+        <p>$\vec{v}\times\vec{w}=(1,0,0)$, entonces $\vec{u}\cdot(\vec{v}\times\vec{w})=1$. El paralelepípedo es el cubo unitario, volumen $1$. $\checkmark$</p>
+      </div>
+    </article>
+
+    <!-- 9 · RETO -->
+    <article class="slide">
+      <h2>🧠 Ejercicio para la clase</h2>
+      <div id="reto-vista"></div>
+    </article>
+
+    <!-- 10 · 5.10 Recta: ecuación vectorial -->
+    <article class="slide">
+      <h2>5.10 Ecuación de una recta en tres dimensiones</h2>
+      <p>Una recta en $\mathbb{R}^3$ queda determinada por un <b>punto</b> $P_0(x_0,y_0,z_0)$ y un <b>vector director</b> $\vec{d}=(a,b,c)\distinto\vec{0}$.</p>
+      <div class="caja centro">
+        <p><b>Ecuación vectorial</b></p>
+        $$\vec{r}(t)=\vec{r}_0+t\vec{d},\qquad t\in\mathbb{R}$$
+        <p>es decir,</p>
+        $$(x,y,z)=(x_0,y_0,z_0)+t(a,b,c)$$
+      </div>
+      <ul>
+        <li>$t$ es un <b>parámetro</b> real.</li>
+        <li>A cada valor de $t$ le corresponde un punto de la recta.</li>
+        <li>El vector director puede ser cualquier múltiplo no nulo del original: ambos describen la misma recta.</li>
+      </ul>
+    </article>
+
+    <!-- 11 · 5.10 Paramétricas y simétricas -->
+    <article class="slide">
+      <h2>5.10 Ecuaciones paramétricas y simétricas</h2>
+      <div class="caja">
+        <p><b>Ecuaciones paramétricas</b> (componente a componente):</p>
+        $$x=x_0+at,\qquad y=y_0+bt,\qquad z=z_0+ct$$
+      </div>
+      <div class="caja">
+        <p><b>Ecuaciones simétricas</b> (despejando $t$ e igualando, válido si $a,b,c\distinto 0$):</p>
+        $$\frac{x-x_0}{a}=\frac{y-y_0}{b}=\frac{z-z_0}{c}$$
+        <p>Si alguna componente del director es $0$, se escribe esa coordenada como constante: por ejemplo, si $a=0$, entonces $x=x_0$.</p>
+      </div>
+      <p class="tenue">Ambas formas describen la misma recta; la elección depende de lo que se quiera calcular.</p>
+    </article>
+
+    <!-- 12 · 5.10 Ejemplo -->
+    <article class="slide">
+      <h2>5.10 Ejemplo resuelto</h2>
+      <p>Halle la ecuación (en las tres formas) de la recta que pasa por $P_0(1,-2,3)$ con dirección $\vec{d}=(2,1,-1)$.</p>
+      <div class="caja">
+        <ol>
+          <li><b>Vectorial:</b> $\vec{r}(t)=(1,-2,3)+t(2,1,-1)$.</li>
+          <li><b>Paramétricas:</b>
+            $$x=1+2t,\quad y=-2+t,\quad z=3-t$$
+          </li>
+          <li><b>Simétricas:</b>
+            $$\frac{x-1}{2}=\frac{y+2}{1}=\frac{z-3}{-1}$$
+          </li>
+          <li><b>Verificación:</b> con $t=1$ se obtiene $(3,-1,2)$; comprobamos en simétricas: $\frac{2}{2}=\frac{1}{1}=\frac{-1}{-1}=1$ $\checkmark$</li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 13 · 5.11 Plano: ecuación general -->
+    <article class="slide">
+      <h2>5.11 Ecuación de un plano</h2>
+      <p>Un plano en $\mathbb{R}^3$ queda determinado por un <b>punto</b> $P_0(x_0,y_0,z_0)$ y un <b>vector normal</b> $\vec{n}=(A,B,C)\distinto\vec{0}$ perpendicular al plano.</p>
+      <div class="caja centro">
+        <p><b>Ecuación punto-normal:</b></p>
+        $$A(x-x_0)+B(y-y_0)+C(z-z_0)=0$$
+      </div>
+      <p>Desarrollando se obtiene la <b>ecuación general</b> del plano:</p>
+      <div class="caja centro">
+        $$Ax+By+Cz+D=0$$
+        <p>donde $D=-(Ax_0+By_0+Cz_0)$.</p>
+      </div>
+      <ul>
+        <li>$(A,B,C)$ es un <b>vector normal</b> al plano.</li>
+        <li>Recíprocamente, toda ecuación lineal en $x,y,z$ con $(A,B,C)\distinto(0,0,0)$ representa un plano.</li>
+        <li>Si $D=0$ el plano pasa por el origen.</li>
+      </ul>
+    </article>
+
+    <!-- 14 · 5.11 Ejemplo -->
+    <article class="slide">
+      <h2>5.11 Ejemplo resuelto</h2>
+      <p>Halle la ecuación del plano que pasa por $P_0(1,2,3)$ con vector normal $\vec{n}=(2,-1,4)$.</p>
+      <div class="caja">
+        <ol>
+          <li>Aplicamos la forma punto-normal:
+            $$2(x-1)-1(y-2)+4(z-3)=0$$
+          </li>
+          <li>Desarrollamos: $2x-2-y+2+4z-12=0$.</li>
+          <li>Simplificamos: $2x-y+4z-12=0$.</li>
+          <li><b>Verificación:</b> evaluando en $P_0$: $2(1)-2+4(3)-12=2-2+12-12=0$ $\checkmark$</li>
+        </ol>
+        <p><b>Resultado:</b> $2x-y+4z=12$.</p>
+      </div>
+      <div class="caja"><p><b>Plano por tres puntos.</b> Si se conocen $P_1,P_2,P_3$, se toma $\vec{n}=\overrightarrow{P_1P_2}\times\overrightarrow{P_1P_3}$ y luego se aplica la forma punto-normal.</p></div>
+    </article>
+
+    <!-- 15 · 5.11 Relaciones y ángulos -->
+    <article class="slide">
+      <h2>5.11 Relaciones entre planos y ángulos</h2>
+      <div class="caja">
+        <table style="width:100%;font-size:1rem;border-collapse:collapse">
+          <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Situación</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Condición</th></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Planos paralelos</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\vec{n}_1\parallel\vec{n}_2$ (proporcionales)</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Planos perpendiculares</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\vec{n}_1\cdot\vec{n}_2=0$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Ángulo entre planos</td><td style="padding:.3rem;border-bottom:1px solid #8884">Ángulo entre sus normales</td></tr>
+          <tr><td style="padding:.3rem">Recta ⊥ plano</td><td style="padding:.3rem">$\vec{d}\parallel\vec{n}$</td></tr>
+        </table>
+      </div>
+      <div class="caja"><p><b>Ángulo entre dos planos:</b> $\cos\theta=\dfrac{|\vec{n}_1\cdot\vec{n}_2|}{\|\vec{n}_1\|\,\|\vec{n}_2\|}$.</p></div>
+      <div class="caja"><p><b>Distancia de un punto $P$ a un plano $Ax+By+Cz+D=0$:</b> $\ d=\dfrac{|Ax_P+By_P+Cz_P+D|}{\sqrt{A^2+B^2+C^2}}$.</p></div>
+    </article>
+
+    <!-- 16 · Palabras -->
+    <article class="slide">
+      <h2>☁️ ¿Qué te llevas de la clase de hoy?</h2>
+      <p>Una palabra o una frase corta. Aparecerá en vivo.</p>
+      <div class="nube" id="nube"></div>
+    </article>
+
+    <!-- 17 · Podio -->
+    <article class="slide">
+      <h2>🏅 Podio de aciertos en retos</h2>
+      <div class="podio" id="podio"></div>
+      <p class="centro" id="podio-aviso" style="opacity:.8"></p>
+    </article>
+
+    <!-- 18 · Bibliografía -->
+    <article class="slide">
+      <h2>📖 Bibliografía sugerida</h2>
+      <ul>
+        <li><b>Álgebra lineal:</b> Grossman, S. I., <i>Álgebra lineal</i> (producto vectorial, triple producto escalar, rectas y planos).</li>
+        <li><b>Geometría analítica:</b> Lehmann, C. H., <i>Geometría analítica</i> (rectas y planos en el espacio).</li>
+        <li><b>Cálculo vectorial:</b> Stewart, J., <i>Cálculo de varias variables</i> (producto vectorial y ecuaciones de rectas y planos).</li>
+        <li><b>Álgebra lineal:</b> Lay, D. C., <i>Álgebra lineal y sus aplicaciones</i>.</li>
+      </ul>
+      <p style="opacity:.75;font-size:1rem;margin-top:.8rem">Verifique edición y numeración de capítulos antes de citarlos en material formal.</p>
+    </article>
+
+  </div>
+
+  <div class="ctrl docente-only">
+    <button class="b" id="prev">◀</button>
+    <span id="cnt"></span>
+    <button class="b" id="next">▶</button>
+    <button class="b" id="ctrl-abrir" title="Abrir el control de práctica en una ventana aparte">🎛 Control</button>
+    <button class="b" id="reset" title="Borrar participaciones y empezar de nuevo">⟲ Reiniciar</button>
+  </div>
+
+  <div class="card alumno-only" id="vivo">
+    <h2 id="v-titulo" style="color:var(--verde-claro);margin-bottom:.6rem">Conectando…</h2>
+    <div id="v-cuerpo"></div>
+  </div>
+</section>
+
+<section id="practica" class="vista">
+  <div class="card">
+    <h2 style="color:var(--verde-claro);margin-bottom:.6rem">Control de práctica en vivo</h2>
+    <p>Los alumnos ven el mismo ejercicio en su celular. La respuesta correcta no aparece en la pantalla hasta que usted la revele.</p>
+    <p style="margin-top:.8rem"><b>1.</b> Elija un ejercicio y pulse <b>Abrir</b>. La pantalla pasa a la diapositiva de práctica.</p>
+    <p><b>2.</b> Cuando los alumnos hayan respondido, pulse <b>Revelar respuesta</b>.</p>
+    <p><b>3.</b> Pulse <b>Cerrar</b> para volver a la espera.</p>
+    <select id="sel-reto" style="margin-top:.8rem"></select>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn" id="abrir">▶ Abrir ejercicio</button>
+      <button class="btn" id="revelar">👁 Revelar respuesta</button>
+      <button class="btn" id="cerrar" style="background:#b91c1c">■ Cerrar</button>
+    </div>
+    <p id="ctrl-estado" class="msg"></p>
+    <div style="margin-top:1.2rem;border-top:1px solid var(--borde);padding-top:.9rem">
+      <p><b>Encuesta rápida</b> (diapositiva 3)</p>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn" id="revelar-enc">👁 Revelar respuesta</button>
+        <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos y reiniciar encuesta</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ==================== CONFIGURACIÓN ==================== */
+const SALA = 'algebra-u5b-producto-rectas-planos';
+const CONFIG = {
+  firebase: {
+    apiKey: "",
+    authDomain: "clases-algebra-slides.firebaseapp.com",
+    databaseURL: "https://clases-algebra-slides-default-rtdb.firebaseio.com",
+    projectId: "clases-algebra-slides",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  }
+};
+const R = 'sala/' + SALA;
+const esAlumno = new URLSearchParams(location.search).has('p');
+if (esAlumno) document.body.classList.add('alumno');
+const CONTROL = new URLSearchParams(location.search).has('control');
+if (CONTROL) document.body.classList.add('control');
+const $ = id => document.getElementById(id);
+const linkAlumno = location.href.split('?')[0] + '?p=1';
+
+/* Diapositivas con actividad en vivo (índice → tipo) */
+const TIPO = {2:'qr', 3:'encuesta', 9:'reto', 16:'palabras', 17:'podio'};
+
+const ENCUESTA = {
+  q: String.raw`¿Cuál es el resultado de $\hat{\imath}\times\hat{\jmath}$?`,
+  o: [String.raw`$\hat{\imath}$`, String.raw`$\hat{\jmath}$`, String.raw`$\hat{k}$`, String.raw`$-\hat{k}$`],
+  a: 2
+};
+
+/* ==================== UTILIDADES ==================== */
+function mates(el){
+  if(typeof renderMathInElement!=='function') return;
+  renderMathInElement(el,{
+    macros:{'\\distinto':'\\mathrel{\\mathrlap{\\,/}{=}}'},
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  });
+}
+function barajar(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function aArray(v){ return Array.isArray(v) ? v : Object.values(v || {}); }
+const VERSION_KEY = () => `${SALA}-${VER}-`;
+let VER = '0';
+const flag = k => localStorage.getItem(VERSION_KEY() + k) === '1';
+const setFlag = k => localStorage.setItem(VERSION_KEY() + k, '1');
+const lsGet = k => { try { return localStorage.getItem(VERSION_KEY() + k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(VERSION_KEY() + k, v); } catch(e){} };
+
+let ESTADO = {slide:0, reto:null};
+let DATOS = {votos:{}, respuestas:{}, nube:{}};
+
+/* ==================== FIREBASE ==================== */
+const FB_OK = typeof firebase !== 'undefined';
+const STUB_REF = {on(){}, once(){ return Promise.resolve({val: () => null}); }, push(){ return {}; }, set(){ return Promise.resolve(); },
+                  update(){ return Promise.resolve(); }, remove(){ return Promise.resolve(); }};
+let db = {ref(){ return STUB_REF; }};
+if (FB_OK){
+  try { firebase.initializeApp(CONFIG.firebase); db = firebase.database(); }
+  catch(e){ console.error('Firebase: ', e); }
+} else {
+  console.warn('Firebase no cargó: la clase funciona, sin conexión en vivo.');
+}
+
+db.ref(R + '/ver').on('value', s => { VER = s.val() || '0'; renderAlumno(); });
+db.ref(R + '/estado').on('value', s => {
+  ESTADO = s.val() || {slide:0, reto:null};
+  if (esAlumno){ renderAlumno(); return; }
+  if (!CONTROL && typeof ESTADO.slide === 'number' && ESTADO.slide !== k) mostrar(ESTADO.slide);
+  renderDocenteVivo();
+});
+db.ref(R + '/votos').on('value', s => { DATOS.votos = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/respuestas').on('value', s => { DATOS.respuestas = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/nube').on('value', s => { DATOS.nube = s.val() || {}; renderDocenteVivo(); });
+
+/* ==================== CLASE: DIAPOSITIVAS (docente) ==================== */
+const slides = [...document.querySelectorAll('#slides .slide')];
+let k = 0;
+
+function mostrar(n){
+  k = Math.max(0, Math.min(n, slides.length - 1));
+  slides.forEach((s, i) => s.classList.toggle('on', i === k));
+  $('cnt').textContent = (k + 1) + ' / ' + slides.length;
+  $('logo-up').style.display = k === 0 ? 'none' : 'block';
+  mates($('clase'));
+}
+function ir(n){
+  mostrar(n);
+  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
+  renderDocenteVivo();
+}
+$('next').onclick = () => ir(k + 1);
+$('prev').onclick = () => ir(k - 1);
+document.addEventListener('keydown', e => {
+  if (esAlumno || CONTROL || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!$('clase').classList.contains('on')) return;
+  if (['ArrowRight',' ','PageDown'].includes(e.key)){ e.preventDefault(); ir(k + 1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
+});
+
+function vaciarColeccion(ruta){
+  return db.ref(R + '/' + ruta).once('value').then(s => {
+    const v = s.val() || {};
+    return Promise.all(Object.keys(v).map(c => db.ref(R + '/' + ruta + '/' + c).remove()));
+  });
+}
+function vaciarRespuestas(){
+  return db.ref(R + '/respuestas').once('value').then(s => {
+    const v = s.val() || {};
+    const tareas = [];
+    Object.keys(v).forEach(t => Object.keys(v[t] || {}).forEach(n =>
+      tareas.push(db.ref(R + '/respuestas/' + t + '/' + n).remove())));
+    return Promise.all(tareas);
+  });
+}
+function avisarError(e){ alert('No se pudo completar. Revise la conexión o las reglas de Firebase.\n' + (e && e.message ? e.message : e)); }
+
+$('reset').onclick = () => {
+  if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
+  Promise.all([vaciarColeccion('votos'), vaciarColeccion('nube'), vaciarRespuestas()])
+    .then(() => db.ref(R + '/estado').update({slide: k, reto: null, encuestaRevelada: false}))
+    .then(() => db.ref(R + '/ver').set(String(Date.now())))
+    .catch(avisarError);
+};
+
+$('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
+    mates($(b.dataset.v));
+  };
+});
+if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
+
+if (!esAlumno){
+  if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
+  $('enc-pregunta').innerHTML = ENCUESTA.q;
+
+  $('abrir').onclick = () => {
+    const i = +$('sel-reto').value;
+    const perm = barajar([...Array(BANCO[i].o.length).keys()]);
+    ir(SLIDE_RETO);
+    db.ref(R + '/estado/reto').set({i, perm, t: Date.now(), revelada: false});
+  };
+  $('revelar').onclick = () => {
+    if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
+  };
+  $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
+  $('borrar-votos').onclick = () => {
+    if (!confirm('¿Borrar los votos de la encuesta rápida?')) return;
+    vaciarColeccion('votos')
+      .then(() => db.ref(R + '/estado').update({encuestaRevelada: false}))
+      .catch(avisarError);
+  };
+  $('revelar-enc').onclick = () => db.ref(R + '/estado').update({encuestaRevelada: true});
+}
+
+function barras(cont, etiquetas, cuentas, correcta){
+  cont.innerHTML = '';
+  const total = cuentas.reduce((a, b) => a + b, 0) || 1;
+  etiquetas.forEach((t, j) => {
+    const f = document.createElement('div');
+    f.className = 'barra-fila' + (j === correcta ? ' ok-fila' : '');
+    f.innerHTML = `<div class="etq">${t}</div>
+      <div class="pista"><div class="relleno" style="width:${cuentas[j] / total * 100}%"></div></div>
+      <div class="conteo">${cuentas[j]}</div>`;
+    cont.appendChild(f);
+  });
+  mates(cont);
+}
+
+function contar(obj, n){
+  const c = Array(n).fill(0);
+  Object.values(obj || {}).forEach(v => { if (c[v.op] !== undefined) c[v.op]++; });
+  return c;
+}
+
+function ranking(){
+  const agg = {};
+  Object.values(DATOS.respuestas || {}).forEach(reto => {
+    Object.values(reto || {}).forEach(v => {
+      agg[v.n] = agg[v.n] || {n: v.n, ok: 0, tot: 0};
+      agg[v.n].tot++;
+      if (v.ok) agg[v.n].ok++;
+    });
+  });
+  return Object.values(agg).sort((a, b) => b.ok - a.ok || a.tot - b.tot || a.n.localeCompare(b.n)).slice(0, 3);
+}
+
+function renderDocenteVivo(){
+  if (esAlumno) return;
+
+  const c = contar(DATOS.votos, ENCUESTA.o.length);
+  barras($('enc-barras'), ENCUESTA.o, c, ESTADO.encuestaRevelada ? ENCUESTA.a : -1);
+
+  if (ESTADO.reto){
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const correcta = perm.indexOf(p.a);
+    const ops = aArray(perm).map(orig => p.o[orig]);
+    const entradas = DATOS.respuestas[abierto] || {};
+    const lista = Object.values(entradas);
+    const aciertos = lista.filter(v => v.ok).length;
+    $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
+      `<div id="reto-bar"></div>` +
+      `<p class="centro" style="margin-top:.6rem">Respuestas: ${lista.length}${revelada ? ' · Correctas: ' + aciertos : ''}</p>` +
+      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>');
+    barras($('reto-bar'), ops, contar(entradas, ops.length), revelada ? correcta : -1);
+    mates($('reto-vista'));
+    $('ctrl-estado').textContent = `Ejercicio ${i + 1} abierto · Respuestas: ${lista.length} · ${revelada ? 'Respuesta revelada' : 'Sin revelar'}`;
+    $('revelar').disabled = revelada;
+  } else {
+    $('reto-vista').innerHTML = '<p class="centro" style="opacity:.8">Abra un ejercicio desde la pestaña Práctica.</p>';
+    $('ctrl-estado').textContent = 'No hay ejercicio abierto.';
+    $('revelar').disabled = true;
+  }
+
+  const colores = ['#e7c99a','#B9975B','#ffffff','#ffffff','#c9a0ad'];
+  $('nube').innerHTML = '';
+  Object.values(DATOS.nube).forEach((v, n) => {
+    const s = document.createElement('span');
+    s.className = 'palabra';
+    s.style.color = colores[n % colores.length];
+    s.textContent = v.t;
+    $('nube').appendChild(s);
+  });
+
+  const top = ranking();
+  $('podio').innerHTML = '';
+  if (!top.length){
+    $('podio-aviso').textContent = 'Aún no hay respuestas con nombre en los retos.';
+  } else {
+    $('podio-aviso').textContent = '';
+    [1, 0, 2].forEach(j => {
+      const r = top[j];
+      if (!r) return;
+      const d = document.createElement('div');
+      d.className = 'puesto p' + (j + 1);
+      d.innerHTML = `<b>${['🥇','🥈','🥉'][j]}</b><h3>${r.n}</h3><small>${r.ok} de ${r.tot} correctas</small>`;
+      $('podio').appendChild(d);
+    });
+  }
+}
+
+/* ==================== ALUMNO ==================== */
+function renderAlumno(){
+  if (!esAlumno) return;
+  const s = ESTADO.slide ?? 0;
+  const tipo = TIPO[s];
+  const t = $('v-titulo'), c = $('v-cuerpo');
+  c.innerHTML = '';
+
+  if (tipo === 'encuesta'){
+    t.textContent = '📊 Encuesta rápida';
+    c.innerHTML = `<p>${ENCUESTA.q}</p>`;
+    if (flag('enc')){
+      c.insertAdjacentHTML('beforeend', '<p class="msg">Ya respondiste ✅</p>');
+    } else {
+      const ops = document.createElement('div');
+      ops.className = 'ops';
+      ENCUESTA.o.forEach((txt, j) => {
+        const b = document.createElement('button');
+        b.className = 'op';
+        b.innerHTML = txt;
+        b.onclick = () => {
+          db.ref(R + '/votos').push({op: j, t: Date.now()});
+          setFlag('enc');
+          renderAlumno();
+        };
+        ops.appendChild(b);
+      });
+      c.appendChild(ops);
+    }
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'reto'){
+    t.textContent = '🧠 Ejercicio para la clase';
+    if (!ESTADO.reto){
+      c.innerHTML = '<p>Esperando que el docente abra un ejercicio…</p>';
+      return;
+    }
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const clave = 'reto-' + abierto;
+    const previa = lsGet(clave);
+    const elegida = lsGet(clave + '-op');
+    c.innerHTML = `<div class="enun">${p.q}</div>
+      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${NOMBRE.replace(/"/g,'')}">
+      <div class="ops"></div><div class="msg" id="msg-reto"></div><div id="res-reto"></div>`;
+    const cont = c.querySelector('.ops');
+    const bloqueado = previa !== null || revelada;
+    aArray(perm).forEach((orig, j) => {
+      const b = document.createElement('button');
+      b.className = 'op';
+      b.innerHTML = p.o[orig];
+      b.disabled = bloqueado;
+      if (revelada && orig === p.a) b.classList.add('ok');
+      if (elegida === String(j) && previa === '0') b.classList.add('ko');
+      b.onclick = () => {
+        const n = NOMBRE.trim();
+        if (!n){ $('msg-reto').textContent = 'Escribe tu nombre antes de responder.'; return; }
+        const key = n.replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
+        const ok = orig === p.a;
+        db.ref(`${R}/respuestas/${abierto}/${key}`).set({n, op: j, ok, t: Date.now()});
+        lsSet(clave, ok ? '1' : '0');
+        lsSet(clave + '-op', String(j));
+        renderAlumno();
+      };
+      cont.appendChild(b);
+    });
+    $('nombre-alumno').oninput = e => { NOMBRE = e.target.value; };
+    let msg = '';
+    if (previa === '1') msg = '¡Correcta! ✅';
+    else if (previa === '0') msg = 'Incorrecta ❌';
+    else if (revelada) msg = 'La respuesta ya fue revelada.';
+    $('msg-reto').textContent = msg;
+    if (revelada) $('res-reto').innerHTML = explicacion(p);
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'palabras'){
+    t.textContent = '☁️ ¿Qué te llevas de hoy?';
+    c.innerHTML = `<input id="palabra" placeholder="Una palabra o una frase corta" maxlength="120">
+      <button class="btn" id="btn-palabra">Enviar</button><div class="msg" id="msg-palabra"></div>`;
+    if (flag('palabra')){
+      $('msg-palabra').textContent = 'Ya enviaste tu respuesta ✅';
+      $('btn-palabra').disabled = true;
+    }
+    $('btn-palabra').onclick = () => {
+      const txt = $('palabra').value.trim().slice(0, 120);
+      if (!txt) return;
+      db.ref(R + '/nube').push({t: txt});
+      setFlag('palabra');
+      renderAlumno();
+    };
+    return;
+  }
+
+  if (tipo === 'podio'){
+    t.textContent = '🏅 Podio';
+    c.innerHTML = '<p>Mira el podio en la pantalla del docente 👀</p>';
+    return;
+  }
+
+  t.textContent = s === 0 ? 'Bienvenidos' : 'Mira la pantalla 👀';
+  c.innerHTML = `<p>Sigue la clase en la pantalla. La actividad aparecerá aquí cuando el docente la abra.</p>`;
+}
+
+/* ==================== PRÁCTICA: banco de ejercicios ==================== */
+/* n = nivel, a = índice de la opción correcta antes de barajar
+   Niveles: 1) cálculo del producto vectorial
+            2) propiedades y magnitud del producto vectorial
+            3) triple producto escalar
+            4) ecuaciones de rectas en el espacio
+            5) ecuaciones de planos y aplicaciones. */
+const BANCO=[
+  /* ─────────── NIVEL 1 ─────────── */
+  {n:1, q:String.raw`¿Cuál es el resultado de $\hat{\imath}\times\hat{\jmath}$?`,
+   o:[String.raw`$-\hat{k}$`, String.raw`$\hat{k}$`, String.raw`$\hat{\imath}$`, String.raw`$\vec{0}$`], a:1,
+   ex:[String.raw`Por definición de los vectores canónicos, $\hat{\imath}\times\hat{\jmath}=\hat{k}$.`,
+       String.raw`Geométricamente es el vector unitario perpendicular al plano $xy$ con orientación positiva.`]},
+  {n:1, q:String.raw`¿Cuál es el resultado de $\hat{\jmath}\times\hat{\imath}$?`,
+   o:[String.raw`$\hat{k}$`, String.raw`$\hat{\jmath}$`, String.raw`$-\hat{k}$`, String.raw`$\vec{0}$`], a:2,
+   ex:[String.raw`El producto vectorial es anticonmutativo: $\hat{\jmath}\times\hat{\imath}=-(\hat{\imath}\times\hat{\jmath})$.`,
+       String.raw`Por tanto, $\hat{\jmath}\times\hat{\imath}=-\hat{k}$.`]},
+  {n:1, q:String.raw`Calcule $(1,2,3)\times(0,0,1)$.`,
+   o:[String.raw`$(2,-1,0)$`, String.raw`$(2,1,0)$`, String.raw`$(-2,-1,0)$`, String.raw`$(0,0,1)$`], a:0,
+   ex:[String.raw`Componente 1: $2(1)-3(0)=2$.`,
+       String.raw`Componente 2: $3(0)-1(1)=-1$.`,
+       String.raw`Componente 3: $1(0)-2(0)=0$.`,
+       String.raw`Resultado: $(2,-1,0)$.`]},
+  {n:1, q:String.raw`Calcule $(1,0,2)\times(0,1,3)$.`,
+   o:[String.raw`$(2,3,1)$`, String.raw`$(-2,3,-1)$`, String.raw`$(1,2,3)$`, String.raw`$(-2,-3,1)$`], a:3,
+   ex:[String.raw`Componente 1: $0(3)-2(1)=-2$.`,
+       String.raw`Componente 2: $2(0)-1(3)=-3$.`,
+       String.raw`Componente 3: $1(1)-0(0)=1$.`,
+       String.raw`Resultado: $(-2,-3,1)$.`]},
+  {n:1, q:String.raw`Calcule $(1,0,0)\times(0,1,0)$.`,
+   o:[String.raw`$(0,0,-1)$`, String.raw`$(0,0,1)$`, String.raw`$(1,1,0)$`, String.raw`$(0,0,0)$`], a:1,
+   ex:[String.raw`Este es $\hat{\imath}\times\hat{\jmath}$.`,
+       String.raw`Por definición, $\hat{\imath}\times\hat{\jmath}=\hat{k}=(0,0,1)$.`]},
+  {n:1, q:String.raw`Calcule $(2,1,0)\times(1,0,1)$.`,
+   o:[String.raw`$(-1,2,1)$`, String.raw`$(1,2,1)$`, String.raw`$(1,-2,-1)$`, String.raw`$(3,1,1)$`], a:2,
+   ex:[String.raw`Componente 1: $1(1)-0(0)=1$.`,
+       String.raw`Componente 2: $0(1)-2(1)=-2$.`,
+       String.raw`Componente 3: $2(0)-1(1)=-1$.`,
+       String.raw`Resultado: $(1,-2,-1)$.`]},
+
+  /* ─────────── NIVEL 2 ─────────── */
+  {n:2, q:String.raw`La propiedad $\vec{u}\times\vec{v}=-\vec{v}\times\vec{u}$ se llama:`,
+   o:[String.raw`Conmutativa`, String.raw`Asociativa`, String.raw`Anticonmutativa`, String.raw`Distributiva`], a:2,
+   ex:[String.raw`Al intercambiar los factores, el resultado cambia de signo.`,
+       String.raw`Esa es la definición de anticonmutatividad.`]},
+  {n:2, q:String.raw`Si $\vec{u}$ y $\vec{v}$ son paralelos, entonces $\vec{u}\times\vec{v}=$`,
+   o:[String.raw`$\vec{0}$`, String.raw`$\|\vec{u}\|\,\|\vec{v}\|$`, String.raw`$\vec{u}\cdot\vec{v}$`, String.raw`$\hat{k}$`], a:0,
+   ex:[String.raw`El ángulo entre vectores paralelos es $0$ o $180^\circ$, por lo que $\sin\theta=0$.`,
+       String.raw`Así, $\|\vec{u}\times\vec{v}\|=\|\vec{u}\|\|\vec{v}\|\sin\theta=0$, es decir, $\vec{u}\times\vec{v}=\vec{0}$.`]},
+  {n:2, q:String.raw`¿Qué representa geométricamente $\|\vec{u}\times\vec{v}\|$?`,
+   o:[String.raw`El volumen del paralelepípedo`,
+      String.raw`El producto punto`,
+      String.raw`La distancia entre los vectores`,
+      String.raw`El área del paralelogramo formado por $\vec{u}$ y $\vec{v}$`], a:3,
+   ex:[String.raw`La norma del producto vectorial es $\|\vec{u}\|\,\|\vec{v}\|\sin\theta$.`,
+       String.raw`Esa es exactamente el área del paralelogramo determinado por los dos vectores.`]},
+  {n:2, q:String.raw`Calcule $\|(3,0,0)\times(0,4,0)\|$.`,
+   o:[String.raw`$7$`, String.raw`$12$`, String.raw`$25$`, String.raw`$0$`], a:1,
+   ex:[String.raw`El producto es $(0,0,12)$.`,
+       String.raw`Su norma es $\sqrt{0+0+144}=12$. Coincide con $3\cdot 4$, el área del rectángulo.`]},
+  {n:2, q:String.raw`¿Cuánto vale $\vec{u}\times\vec{u}$?`,
+   o:[String.raw`$\|\vec{u}\|^2$`, String.raw`$\vec{u}$`, String.raw`$\vec{0}$`, String.raw`No está definido`], a:2,
+   ex:[String.raw`Un vector es paralelo a sí mismo, así que su producto vectorial consigo mismo es $\vec{0}$.`,
+       String.raw`También se ve en la fórmula: cada componente es $u_iu_j-u_ju_i=0$.`]},
+  {n:2, q:String.raw`Calcule $(1,0,0)\times(0,0,1)$.`,
+   o:[String.raw`$(0,-1,0)$`, String.raw`$(0,1,0)$`, String.raw`$(1,0,0)$`, String.raw`$(0,0,1)$`], a:0,
+   ex:[String.raw`Es $\hat{\imath}\times\hat{k}$.`,
+       String.raw`Por anticonmutatividad, $\hat{\imath}\times\hat{k}=-(\hat{k}\times\hat{\imath})=-\hat{\jmath}=(0,-1,0)$.`]},
+
+  /* ─────────── NIVEL 3 ─────────── */
+  {n:3, q:String.raw`El triple producto escalar de $\vec{u},\vec{v},\vec{w}$ se define como:`,
+   o:[String.raw`$\vec{u}\times(\vec{v}\cdot\vec{w})$`,
+      String.raw`$\vec{u}\cdot(\vec{v}\times\vec{w})$`,
+      String.raw`$(\vec{u}\cdot\vec{v})\times\vec{w}$`,
+      String.raw`$\vec{u}\times\vec{v}\times\vec{w}$`], a:1,
+   ex:[String.raw`El triple producto escalar es $\vec{u}\cdot(\vec{v}\times\vec{w})$, un escalar.`,
+       String.raw`Las otras expresiones son incorrectas: no se puede hacer producto punto con un escalar ni el producto vectorial no es asociativo.`]},
+  {n:3, q:String.raw`¿Qué representa geométricamente $|\vec{u}\cdot(\vec{v}\times\vec{w})|$?`,
+   o:[String.raw`El área del triángulo`, String.raw`El producto punto`, String.raw`La distancia`, String.raw`El volumen del paralelepípedo`], a:3,
+   ex:[String.raw`El valor absoluto del triple producto escalar es el volumen del paralelepípedo determinado por los tres vectores.`,
+       String.raw`Si los vectores son coplanares, el volumen es $0$.`]},
+  {n:3, q:String.raw`Con $\vec{u}=(1,0,0)$, $\vec{v}=(0,1,0)$, $\vec{w}=(0,0,1)$, calcule $\vec{u}\cdot(\vec{v}\times\vec{w})$.`,
+   o:[String.raw`$1$`, String.raw`$0$`, String.raw`$-1$`, String.raw`$2$`], a:0,
+   ex:[String.raw`$\vec{v}\times\vec{w}=\hat{\imath}=(1,0,0)$.`,
+       String.raw`$\vec{u}\cdot(1,0,0)=1$.`,
+       String.raw`Es el volumen del cubo unitario.`]},
+  {n:3, q:String.raw`Si $\vec{u},\vec{v},\vec{w}$ son coplanares, entonces $\vec{u}\cdot(\vec{v}\times\vec{w})=$`,
+   o:[String.raw`$1$`, String.raw`$\|\vec{u}\|\,\|\vec{v}\|\,\|\vec{w}\|$`, String.raw`$0$`, String.raw`No se puede calcular`], a:2,
+   ex:[String.raw`Si los tres vectores están en un mismo plano, el paralelepípedo es "plano" y su volumen es $0$.`,
+       String.raw`Por lo tanto, el triple producto escalar es $0$.`]},
+  {n:3, q:String.raw`¿Qué propiedad cumple el triple producto escalar respecto a permutaciones cíclicas?`,
+   o:[String.raw`Cambia de signo`,
+      String.raw`Es invariante bajo permutación cíclica`,
+      String.raw`Siempre es positivo`,
+      String.raw`No tiene propiedades especiales`], a:1,
+   ex:[String.raw`$\vec{u}\cdot(\vec{v}\times\vec{w})=\vec{v}\cdot(\vec{w}\times\vec{u})=\vec{w}\cdot(\vec{u}\times\vec{v})$.`,
+       String.raw`Cada permutación cíclica deja el triple producto escalar igual.`]},
+  {n:3, q:String.raw`Con $\vec{u}=(1,2,3)$, $\vec{v}=(1,0,0)$, $\vec{w}=(0,1,0)$, calcule $\vec{u}\cdot(\vec{v}\times\vec{w})$.`,
+   o:[String.raw`$1$`, String.raw`$2$`, String.raw`$3$`, String.raw`$6$`], a:2,
+   ex:[String.raw`$\vec{v}\times\vec{w}=(0,0,1)=\hat{k}$.`,
+       String.raw`$\vec{u}\cdot\hat{k}=3$.`,
+       String.raw`Resultado: $3$.`]},
+
+  /* ─────────── NIVEL 4 ─────────── */
+  {n:4, q:String.raw`¿Cuál es la ecuación vectorial de la recta que pasa por $P_0(1,2,3)$ con dirección $\vec{d}=(2,-1,4)$?`,
+   o:[String.raw`$\vec{r}=(2,-1,4)+t(1,2,3)$`,
+      String.raw`$\vec{r}=(1,2,3)\cdot(2,-1,4)$`,
+      String.raw`$\vec{r}=(1,2,3)+t(2,-1,4)$`,
+      String.raw`$\vec{r}=(1,2,3)\times(2,-1,4)$`], a:2,
+   ex:[String.raw`La ecuación vectorial de la recta es $\vec{r}(t)=\vec{r}_0+t\vec{d}$.`,
+       String.raw`Con $\vec{r}_0=(1,2,3)$ y $\vec{d}=(2,-1,4)$: $\vec{r}(t)=(1,2,3)+t(2,-1,4)$.`]},
+  {n:4, q:String.raw`Dada la recta $\vec{r}(t)=(1,0,2)+t(3,1,-1)$, ¿cuál es su vector director?`,
+   o:[String.raw`$(1,0,2)$`, String.raw`$(4,1,1)$`, String.raw`$(3,1,1)$`, String.raw`$(3,1,-1)$`], a:3,
+   ex:[String.raw`En la ecuación $\vec{r}=\vec{r}_0+t\vec{d}$, el vector que multiplica a $t$ es el director.`,
+       String.raw`Aquí es $\vec{d}=(3,1,-1)$.`]},
+  {n:4, q:String.raw`En la recta $\vec{r}(t)=(1,0,2)+t(3,1,-1)$, ¿qué punto se obtiene con $t=1$?`,
+   o:[String.raw`$(1,0,2)$`, String.raw`$(4,1,1)$`, String.raw`$(3,1,-1)$`, String.raw`$(4,0,1)$`], a:1,
+   ex:[String.raw`Sustituimos $t=1$: $(1+3,\,0+1,\,2-1)$.`,
+       String.raw`Resultado: $(4,1,1)$.`]},
+  {n:4, q:String.raw`¿Cómo se escriben las ecuaciones simétricas de una recta con punto $P_0(x_0,y_0,z_0)$ y dirección $\vec{d}=(a,b,c)$?`,
+   o:[String.raw`$\dfrac{x-x_0}{a}=\dfrac{y-y_0}{b}=\dfrac{z-z_0}{c}$`,
+      String.raw`$\dfrac{x+x_0}{a}=\dfrac{y+y_0}{b}=\dfrac{z+z_0}{c}$`,
+      String.raw`$ax+by+cz=0$`,
+      String.raw`$\dfrac{x}{a}+\dfrac{y}{b}+\dfrac{z}{c}=0$`], a:0,
+   ex:[String.raw`Se despeja $t$ de cada ecuación paramétrica e se igualan.`,
+       String.raw`Resultado: $\dfrac{x-x_0}{a}=\dfrac{y-y_0}{b}=\dfrac{z-z_0}{c}$.`]},
+  {n:4, q:String.raw`¿El punto $(4,1,1)$ pertenece a la recta $\vec{r}(t)=(1,0,2)+t(3,1,-1)$?`,
+   o:[String.raw`No`, String.raw`Sí, con $t=0$`, String.raw`Sí, con $t=1$`, String.raw`No se puede determinar`], a:2,
+   ex:[String.raw`Resolvemos $(1+3t,\,t,\,2-t)=(4,1,1)$.`,
+       String.raw`De $1+3t=4$: $t=1$. Verificamos: $t=1$ y $2-t=1$. Coincide.`,
+       String.raw`Sí pertenece, con $t=1$.`]},
+  {n:4, q:String.raw`Dada la recta con punto $P(2,-1,3)$ y dirección $\vec{d}=(1,2,-1)$, ¿cuál es la ecuación paramétrica de $x$?`,
+   o:[String.raw`$x=1+2t$`, String.raw`$x=2+t$`, String.raw`$x=2t$`, String.raw`$x=2+2t$`], a:1,
+   ex:[String.raw`La coordenada $x$ empieza en $x_0=2$ y avanza con la componente $a=1$.`,
+       String.raw`Por lo tanto $x=2+t$.`]},
+
+  /* ─────────── NIVEL 5 ─────────── */
+  {n:5, q:String.raw`¿Cuál es la ecuación del plano que pasa por $P_0(1,2,3)$ con normal $\vec{n}=(2,-1,4)$?`,
+   o:[String.raw`$2x-y+4z=0$`,
+      String.raw`$(x-1)+2(y-2)+3(z-3)=0$`,
+      String.raw`$2(x-1)-(y-2)+4(z-3)=0$`,
+      String.raw`(x-1)(y-2)(z-3)=0$`], a:2,
+   ex:[String.raw`Se usa la forma punto-normal: $A(x-x_0)+B(y-y_0)+C(z-z_0)=0$.`,
+       String.raw`Con $\vec{n}=(2,-1,4)$: $2(x-1)-(y-2)+4(z-3)=0$.`,
+       String.raw`Desarrollando: $2x-y+4z-12=0$, es decir, $2x-y+4z=12$.`]},
+  {n:5, q:String.raw`En el plano $3x+2y-z=6$, ¿cuál es el vector normal?`,
+   o:[String.raw`$(3,2,-1)$`, String.raw`$(3,2,1)$`, String.raw`$(1,2,3)$`, String.raw`$(6,0,0)$`], a:0,
+   ex:[String.raw`En la ecuación $Ax+By+Cz+D=0$, el vector $(A,B,C)$ es normal al plano.`,
+       String.raw`Aquí $A=3$, $B=2$, $C=-1$, así que $\vec{n}=(3,2,-1)$.`]},
+  {n:5, q:String.raw`¿Qué información se necesita como mínimo para determinar un plano?`,
+   o:[String.raw`Un vector director`,
+      String.raw`Dos puntos`,
+      String.raw`Tres puntos cualesquiera`,
+      String.raw`Un punto y un vector normal`], a:3,
+   ex:[String.raw`Un punto fija la posición; un vector normal fija la orientación.`,
+       String.raw`Con esos dos datos se obtiene la ecuación $A(x-x_0)+B(y-y_0)+C(z-z_0)=0$.`]},
+  {n:5, q:String.raw`¿Cuál es la ecuación del plano con normal $\vec{n}=(1,1,1)$ que pasa por el origen?`,
+   o:[String.raw`$x+y+z=1$`, String.raw`$x+y+z=0$`, String.raw`$x+y+z=3$`, String.raw`$3x+3y+3z=0$`], a:1,
+   ex:[String.raw`Como pasa por el origen, $D=0$.`,
+       String.raw`La ecuación es $x+y+z=0$.`]},
+  {n:5, q:String.raw`¿Cuántas dimensiones tiene un plano en $\mathbb{R}^3$?`,
+   o:[String.raw`$1$`, String.raw`$3$`, String.raw`$2$`, String.raw`$0$`], a:2,
+   ex:[String.raw`Un plano en $\mathbb{R}^3$ es un objeto bidimensional: se describe con dos parámetros libres.`,
+       String.raw`Una recta sería unidimensional; el espacio completo, tridimensional.`]},
+  {n:5, q:String.raw`¿El punto $(1,1,1)$ está en el plano $x+y+z=3$?`,
+   o:[String.raw`No, porque la suma es $6$`,
+      String.raw`Solo si el plano pasa por el origen`,
+      String.raw`No se puede determinar`,
+      String.raw`Sí, porque $1+1+1=3$`], a:3,
+   ex:[String.raw`Sustituimos las coordenadas del punto: $1+1+1=3$.`,
+       String.raw`Se cumple la ecuación, así que el punto está en el plano.`]}
+];
+
+const NIVELES = {1:'Nivel 1 · Producto vectorial (cálculo)', 2:'Nivel 2 · Propiedades del producto vectorial', 3:'Nivel 3 · Triple producto escalar', 4:'Nivel 4 · Rectas en el espacio', 5:'Nivel 5 · Planos y aplicaciones'};
+const SLIDE_RETO = 9;
+let NOMBRE = '';
+
+function explicacion(p){
+  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+}
+
+function aTexto(t){
+  return t.replace(/\$/g,'')
+    .replace(/\\not=/g,'≠').replace(/\\distinto/g,'≠').replace(/\\notin/g,'∉').replace(/\\in\b/g,'∈')
+    .replace(/\\geq?/g,'≥').replace(/\\leq?/g,'≤').replace(/\\subset/g,'⊂').replace(/\\cup/g,'∪').replace(/\\cap/g,'∩').replace(/\\emptyset/g,'∅')
+    .replace(/\\mathbb\{(\w)\}/g,'$1').replace(/\\sqrt\{(\w+)\}/g,'√$1').replace(/\\sqrt(\w)/g,'√$1')
+    .replace(/\\d?frac\{(\w+)\}\{(\w+)\}/g,'$1/$2').replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,'($1)/($2)')
+    .replace(/\\lt\b/g,'<').replace(/\\gt\b/g,'>').replace(/\\setminus/g,'∖')
+    .replace(/\\varepsilon/g,'ε').replace(/\\infty/g,'∞').replace(/\\mid/g,'|').replace(/\\cdot/g,'·')
+    .replace(/\\times/g,'×').replace(/\\vec\{(\w)\}/g,'$1').replace(/\\hat\{(\w)\}/g,'$1')
+    .replace(/\\imath/g,'i').replace(/\\jmath/g,'j')
+    .replace(/\\theta/g,'θ').replace(/\\pi/g,'π').replace(/\\angle/g,'∠')
+    .replace(/\\(l?dots)/g,'…').replace(/\\left|\\right/g,'').replace(/\\/g,'')
+    .replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+}
+
+if (!esAlumno){
+  BANCO.forEach((p, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${i + 1}. Nivel ${p.n}: ` + aTexto(p.q).slice(0, 70) + '…';
+    $('sel-reto').appendChild(o);
+  });
+}
+
+if (!esAlumno && !CONTROL){ ir(0); }
+mates(document.body);
+
+/* ==========================================================================
+   LISTA DE COMPROBACIÓN PARA EL DOCENTE
+   --------------------------------------------------------------------------
+   [ ] Navegar entre diapositivas con botones y teclas (← →, Av Pág,
+       Re Pág, Espacio) incluso sin conexión.
+   [ ] El QR aparece en la diapositiva 2 sin texto de enlace debajo.
+   [ ] La encuesta empieza en cero votos y sin opción marcada; al revelar
+       se marca en verde la correcta (î × ĵ = k̂).
+   [ ] Al abrir un ejercicio, el alumno ve las mismas opciones y en el
+       mismo orden que el proyector.
+   [ ] Al revelar, el proyector marca la opción correcta y muestra la
+       explicación paso a paso; el alumno también la ve.
+   [ ] "Reiniciar" borra respuestas, votos y nube, cierra el ejercicio y
+       regresa a la portada.
+   [ ] La ventana de control se abre con el botón y controla la
+       diapositiva de práctica.
+   [ ] Ningún $...$ muestra código crudo; \distinto se ve correcto.
+   [ ] En pantallas ≤ 640 px el logotipo mide 32 px y no hay scroll
+       horizontal.
+   ========================================================================== */
+</script>
+</body>
+</html>
