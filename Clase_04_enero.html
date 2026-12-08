@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra · Unidad 4 · Trigonometría</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+  .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
+  .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+  .tabs button.on{background:var(--verde)}
+  .vista{display:none;padding:1rem;max-width:980px;margin:0 auto}
+  .vista.on{display:block}
+  body.alumno .docente-only{display:none!important}
+  body:not(.alumno) .alumno-only{display:none!important}
+  body.alumno #slides{display:none}
+
+  /* Diapositivas */
+  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+         background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
+  .slide.on{display:flex}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
+  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
+  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide ul,.slide ol{margin-left:1.4rem}
+  .centro{text-align:center}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .qr-box canvas,.qr-box img{display:block;margin:auto}
+
+  /* Controles */
+  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  button.b:hover{filter:brightness(1.15)}
+  .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
+  .btn:hover:not(:disabled){filter:brightness(1.12)}
+  .btn:disabled{opacity:.4;cursor:default}
+  select{padding:.6rem;border-radius:12px;font-size:1rem;max-width:100%;width:min(640px,100%)}
+  input{width:100%;padding:.8rem 1rem;border-radius:12px;border:none;font-size:1.05rem;margin:.3rem 0}
+
+  /* Barras de resultados */
+  .barra-fila{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr 60px;gap:.8rem;align-items:center;margin:.5rem 0;font-size:1.05rem}
+  .pista{background:rgba(255,255,255,.1);border-radius:999px;height:30px;overflow:hidden;border:1px solid var(--borde)}
+  .relleno{height:100%;width:0;transition:width .5s ease;border-radius:999px;background:var(--verde-claro)}
+  .conteo{font-weight:800;color:var(--amarillo);text-align:right}
+  .ok-fila .relleno{background:var(--ok)}
+  .ok-fila{color:var(--verde-claro)}
+
+  /* Alumno: opciones */
+  .ops{display:grid;gap:.6rem;margin-top:.6rem}
+  .op{text-align:left;padding:.75rem 1rem;border-radius:14px;border:2px solid var(--borde);background:rgba(255,255,255,.06);color:#fff;font-size:1.05rem;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--verde-claro)}
+  .op:disabled{cursor:default;opacity:.8}
+  .op.sel{border-color:var(--amarillo)}
+  .msg{min-height:1.4em;font-weight:700;color:var(--amarillo);margin-top:.5rem}
+
+  /* Práctica */
+  .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:700;margin-bottom:1rem;font-size:1.05rem}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:1.3rem 1.5rem}
+  .tag{display:inline-block;background:var(--azul-claro);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;font-weight:700;margin-bottom:.6rem}
+  .enun{font-size:1.15rem;line-height:1.5;margin-bottom:1rem}
+  .op.ok{background:var(--ok);border-color:var(--ok)}
+  .op.ko{background:var(--ko);border-color:var(--ko)}
+  .fb{margin-top:1rem}
+  .msg-ok{color:var(--verde-claro);font-weight:800;font-size:1.1rem}
+  .msg-ko{color:#fecaca;font-weight:800;font-size:1.1rem}
+  .exp{background:rgba(0,0,0,.25);border-radius:14px;padding:.9rem 1.1rem;margin-top:.7rem}
+  .exp li{margin:.35rem 0 .35rem 1.2rem;line-height:1.5}
+  .final{text-align:center;padding:2rem 1rem}
+  .final h2{font-size:1.9rem;margin-bottom:.8rem}
+  .final p{font-size:1.15rem;margin:.4rem 0}
+
+  /* Podio y nube */
+  .podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0;min-height:200px}
+  .puesto{border-radius:16px 16px 0 0;width:180px;padding:.8rem;display:flex;flex-direction:column;justify-content:flex-end;color:var(--azul);text-align:center}
+  .puesto b{font-size:2rem}
+  .p1{height:220px;background:#B9975B}.p2{height:170px;background:#cbd5e1}.p3{height:130px;background:#fdba74}
+  .nube{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.4rem;min-height:200px;align-items:center;margin-top:1rem}
+  .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
+
+  body.alumno .tabs{display:none}
+  body.control #clase{display:none!important}
+  body.control .tabs{display:none}
+  body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
+  .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
+  .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
+  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
+</nav>
+
+<!-- ================= CLASE (docente) ================= -->
+<section id="clase" class="vista on">
+
+  <img id="logo-up" class="logo-up docente-only" src="logo-up.png" alt="Universidad Panamericana">
+
+  <div id="slides">
+
+    <!-- 0 Portada -->
+    <article class="slide on">
+      <div class="centro">
+        <img class="logo-portada" src="logo-up.png" alt="Universidad Panamericana">
+        <p>Universidad Panamericana · MAT 0010 · Álgebra</p>
+        <h1>Unidad 4: Trigonometría</h1>
+        <p><b>Temas 4.1 a 4.3</b></p>
+        <p style="opacity:.8;margin-top:1rem">Dr. Jesús Adrián Cerda Rodríguez</p>
+      </div>
+    </article>
+
+    <!-- 1 Objetivos -->
+    <article class="slide">
+      <h2>🎯 Objetivos de la sesión</h2>
+      <ol>
+        <li>Definir las seis funciones trigonométricas en el círculo trigonométrico y reconocer sus signos por cuadrante.</li>
+        <li>Expresar las seis funciones como razones entre los lados de un triángulo rectángulo.</li>
+        <li>Resolver triángulos rectángulos hallando lados y ángulos faltantes con las razones trigonométricas.</li>
+        <li>Aplicar la trigonometría en problemas de alturas, distancias y ángulos de elevación y depresión.</li>
+      </ol>
+    </article>
+
+    <!-- 2 QR -->
+    <article class="slide">
+      <h2>📱 Escaneen para participar</h2>
+      <div class="centro">
+        <div class="qr-box"><div id="qr"></div></div>
+      </div>
+    </article>
+
+    <!-- 3 Encuesta -->
+    <article class="slide">
+      <h2>📊 Encuesta rápida</h2>
+      <p id="enc-pregunta"></p>
+      <div id="enc-barras" style="margin-top:.6rem"></div>
+      <p style="opacity:.8;margin-top:.8rem">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>
+    </article>
+
+    <!-- 4 · 4.1 Círculo trigonométrico -->
+    <article class="slide">
+      <h2>4.1 Círculo trigonométrico</h2>
+      <p>El <b>círculo trigonométrico</b> (o unitario) tiene radio $1$ y centro en el origen. Un ángulo $\theta$ en posición estándar parte del eje $x$ positivo y gira en sentido antihorario.</p>
+      <div class="caja centro">El punto terminal del ángulo es $P(x,y)$ con $x^2+y^2=1$.</div>
+      <ul>
+        <li>El ángulo se mide en <b>grados</b> o en <b>radianes</b>: $360^\circ=2\pi$ rad.</li>
+        <li>Un giro completo equivale a $360^\circ$. Un cuarto de giro es $90^\circ$ o $\pi/2$ rad.</li>
+        <li>Los ángulos pueden ser mayores que $360^\circ$ (varias vueltas) o negativos (giro horario).</li>
+      </ul>
+    </article>
+
+    <!-- 5 · 4.1 Las seis funciones -->
+    <article class="slide">
+      <h2>4.1 Las seis funciones trigonométricas</h2>
+      <p>Si $P(x,y)$ es el punto terminal del ángulo $\theta$ en el círculo unitario:</p>
+      <div class="caja">
+        <table style="width:100%;font-size:1rem;border-collapse:collapse">
+          <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Función</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Definición</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Notación</th></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Seno</td><td style="padding:.3rem;border-bottom:1px solid #8884">ordenada del punto</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\sin\theta = y$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Coseno</td><td style="padding:.3rem;border-bottom:1px solid #8884">abscisa del punto</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\cos\theta = x$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Tangente</td><td style="padding:.3rem;border-bottom:1px solid #8884">ordenada entre abscisa</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\tan\theta = \frac{y}{x}$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Cosecante</td><td style="padding:.3rem;border-bottom:1px solid #8884">recíproco del seno</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\csc\theta = \frac{1}{y}$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Secante</td><td style="padding:.3rem;border-bottom:1px solid #8884">recíproco del coseno</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\sec\theta = \frac{1}{x}$</td></tr>
+          <tr><td style="padding:.3rem">Cotangente</td><td style="padding:.3rem">recíproco de la tangente</td><td style="padding:.3rem">$\cot\theta = \frac{x}{y}$</td></tr>
+        </table>
+      </div>
+    </article>
+
+    <!-- 6 · 4.1 Signos por cuadrante -->
+    <article class="slide">
+      <h2>4.1 Signos por cuadrante</h2>
+      <p>El signo de cada función depende del cuadrante en que se encuentra el ángulo:</p>
+      <div class="caja">
+        <table style="width:100%;font-size:1rem;border-collapse:collapse">
+          <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Cuadrante</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">$\sin\theta$</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">$\cos\theta$</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">$\tan\theta$</th></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">I  ($0^\circ$ a $90^\circ$)</td><td style="padding:.3rem;border-bottom:1px solid #8884">$+$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$+$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$+$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">II ($90^\circ$ a $180^\circ$)</td><td style="padding:.3rem;border-bottom:1px solid #8884">$+$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">III ($180^\circ$ a $270^\circ$)</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$-$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$+$</td></tr>
+          <tr><td style="padding:.3rem">IV ($270^\circ$ a $360^\circ$)</td><td style="padding:.3rem">$-$</td><td style="padding:.3rem">$+$</td><td style="padding:.3rem">$-$</td></tr>
+        </table>
+      </div>
+      <div class="caja"><p><b>Regla mnemotécnica:</b> "TODAS-SEN-COS-TAN". En el I cuadrante todas son positivas; en el II solo el seno; en el III solo la tangente; en el IV solo el coseno.</p></div>
+    </article>
+
+    <!-- 7 · 4.1 Valores en ángulos notables -->
+    <article class="slide">
+      <h2>4.1 Valores en ángulos notables</h2>
+      <div class="caja">
+        <table style="width:100%;font-size:1rem;border-collapse:collapse">
+          <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">$\theta$</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">$\sin\theta$</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">$\cos\theta$</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">$\tan\theta$</th></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$0^\circ$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$0$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$1$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$0$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$30^\circ$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$1/2$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\sqrt{3}/2$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\sqrt{3}/3$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$45^\circ$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\sqrt{2}/2$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\sqrt{2}/2$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$1$</td></tr>
+          <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$60^\circ$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\sqrt{3}/2$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$1/2$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$\sqrt{3}$</td></tr>
+          <tr><td style="padding:.3rem">$90^\circ$</td><td style="padding:.3rem">$1$</td><td style="padding:.3rem">$0$</td><td style="padding:.3rem">No definida</td></tr>
+        </table>
+      </div>
+      <div class="caja"><p>Estos valores se deducen del triángulo equilátero ($30^\circ$–$60^\circ$–$90^\circ$) y del triángulo isósceles rectángulo ($45^\circ$–$45^\circ$–$90^\circ$).</p></div>
+    </article>
+
+    <!-- 8 · 4.1 Identidades pitagóricas -->
+    <article class="slide">
+      <h2>4.1 Identidades pitagóricas</h2>
+      <p>Como $x^2+y^2=1$ en el círculo unitario, se obtienen las tres identidades fundamentales:</p>
+      <div class="caja centro">
+        $$\sin^2\theta+\cos^2\theta=1$$
+        $$1+\tan^2\theta=\sec^2\theta$$
+        $$1+\cot^2\theta=\csc^2\theta$$
+      </div>
+      <div class="caja">
+        <p><b>Ejemplo.</b> Si $\sin\theta=\frac{3}{5}$ y $\theta$ está en el cuadrante I, halle $\cos\theta$ y $\tan\theta$.</p>
+        <ol>
+          <li>De $\sin^2\theta+\cos^2\theta=1$: $\cos^2\theta=1-\frac{9}{25}=\frac{16}{25}$.</li>
+          <li>En el cuadrante I el coseno es positivo: $\cos\theta=\frac{4}{5}$.</li>
+          <li>$\tan\theta=\frac{\sin\theta}{\cos\theta}=\frac{3/5}{4/5}=\frac{3}{4}$.</li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 9 · RETO (práctica en vivo) -->
+    <article class="slide">
+      <h2>🧠 Ejercicio para la clase</h2>
+      <div id="reto-vista"></div>
+    </article>
+
+    <!-- 10 · 4.2 Razones en triángulo rectángulo -->
+    <article class="slide">
+      <h2>4.2 Razones trigonométricas en un triángulo rectángulo</h2>
+      <p>En un triángulo rectángulo, con un ángulo agudo $\theta$, se identifican tres lados:</p>
+      <ul>
+        <li><b>Hipotenusa</b> ($h$): el lado opuesto al ángulo recto, el más largo.</li>
+        <li><b>Cateto opuesto</b> ($o$): el lado frente al ángulo $\theta$.</li>
+        <li><b>Cateto adyacente</b> ($a$): el lado que forma el ángulo $\theta$ con la hipotenusa.</li>
+      </ul>
+      <div class="caja centro">
+        $$\sin\theta=\frac{\text{opuesto}}{\text{hipotenusa}},\quad
+          \cos\theta=\frac{\text{adyacente}}{\text{hipotenusa}},\quad
+          \tan\theta=\frac{\text{opuesto}}{\text{adyacente}}$$
+      </div>
+      <p>Las definiciones coinciden con las del círculo unitario cuando la hipotenusa mide $1$.</p>
+    </article>
+
+    <!-- 11 · 4.2 SOH-CAH-TOA -->
+    <article class="slide">
+      <h2>4.2 Regla mnemotécnica SOH-CAH-TOA</h2>
+      <div class="caja centro" style="font-size:1.15rem">
+        <p><b>S</b>en = <b>O</b>puesto / <b>H</b>ipotenusa</p>
+        <p><b>C</b>os = <b>A</b>dyacente / <b>H</b>ipotenusa</p>
+        <p><b>T</b>an = <b>O</b>puesto / <b>A</b>dyacente</p>
+      </div>
+      <ul>
+        <li>Funciona <b>solo</b> en triángulos rectángulos.</li>
+        <li>El ángulo $\theta$ debe ser agudo (entre $0^\circ$ y $90^\circ$).</li>
+        <li>El cociente se hace siempre respecto del ángulo $\theta$ que se esté usando.</li>
+      </ul>
+      <div class="caja"><p><b>Consejo.</b> Si el triángulo está dibujado, primero marque la hipotenusa y luego identifique, desde el ángulo $\theta$, cuál cateto es el opuesto y cuál el adyacente.</p></div>
+    </article>
+
+    <!-- 12 · 4.2 Funciones recíprocas -->
+    <article class="slide">
+      <h2>4.2 Las funciones recíprocas</h2>
+      <p>Las otras tres funciones son los recíprocos de las anteriores:</p>
+      <div class="caja centro">
+        $$\csc\theta=\frac{\text{hipotenusa}}{\text{opuesto}},\quad
+          \sec\theta=\frac{\text{hipotenusa}}{\text{adyacente}},\quad
+          \cot\theta=\frac{\text{adyacente}}{\text{opuesto}}$$
+      </div>
+      <div class="caja">
+        <p><b>Ejemplo.</b> En un triángulo rectángulo con cateto opuesto $3$, cateto adyacente $4$ e hipotenusa $5$:</p>
+        <ul>
+          <li>$\sin\theta=\frac{3}{5}$, $\cos\theta=\frac{4}{5}$, $\tan\theta=\frac{3}{4}$.</li>
+          <li>$\csc\theta=\frac{5}{3}$, $\sec\theta=\frac{5}{4}$, $\cot\theta=\frac{4}{3}$.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 13 · 4.2 Ejemplo resuelto -->
+    <article class="slide">
+      <h2>4.2 Ejemplo resuelto paso a paso</h2>
+      <p>En un triángulo rectángulo, $\cos\theta=\frac{5}{13}$ y el ángulo $\theta$ es agudo. Halle las otras cinco razones trigonométricas.</p>
+      <div class="caja">
+        <ol>
+          <li>Interpretación: $\cos\theta=\frac{\text{adyacente}}{\text{hipotenusa}}=\frac{5}{13}$. Tomamos $a=5$ y $h=13$.</li>
+          <li>Por Pitágoras: $a^2+o^2=h^2 \Rightarrow 25+o^2=169 \Rightarrow o^2=144 \Rightarrow o=12$.</li>
+          <li>Ahora se calculan las demás razones:
+            <ul>
+              <li>$\sin\theta=\frac{o}{h}=\frac{12}{13}$</li>
+              <li>$\tan\theta=\frac{o}{a}=\frac{12}{5}$</li>
+              <li>$\csc\theta=\frac{13}{12}$, $\sec\theta=\frac{13}{5}$, $\cot\theta=\frac{5}{12}$</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 14 · 4.2 Ángulos complementarios -->
+    <article class="slide">
+      <h2>4.2 Ángulos complementarios y cofunciones</h2>
+      <p>En un triángulo rectángulo, los dos ángulos agudos suman $90^\circ$. Eso da las identidades de cofunción:</p>
+      <div class="caja centro">
+        $$\sin(90^\circ-\theta)=\cos\theta,\quad \cos(90^\circ-\theta)=\sin\theta$$
+        $$\tan(90^\circ-\theta)=\cot\theta,\quad \cot(90^\circ-\theta)=\tan\theta$$
+        $$\sec(90^\circ-\theta)=\csc\theta,\quad \csc(90^\circ-\theta)=\sec\theta$$
+      </div>
+      <div class="caja"><p><b>Ejemplo.</b> $\sin 30^\circ=\cos 60^\circ=\frac{1}{2}$ y $\tan 45^\circ=\cot 45^\circ=1$.</p></div>
+    </article>
+
+    <!-- 15 · 4.3 Estrategia -->
+    <article class="slide">
+      <h2>4.3 Resolución de triángulos rectángulos</h2>
+      <p>Resolver un triángulo rectángulo es hallar todos sus lados y ángulos a partir de los datos conocidos. Estrategia general:</p>
+      <ol>
+        <li>Dibuje el triángulo y marque los datos: ángulo recto, ángulo(s) agudo(s) y lados conocidos.</li>
+        <li>Identifique respecto del ángulo conocido cuál lado es opuesto, adyacente e hipotenusa.</li>
+        <li>Elija la razón trigonométrica que relacione los datos con la incógnita (SOH-CAH-TOA).</li>
+        <li>Despeje la incógnita. Si busca un ángulo, use la función inversa ($\arcsin$, $\arccos$, $\arctan$).</li>
+        <li>Verifique: los tres ángulos suman $180^\circ$ y se cumple $a^2+b^2=c^2$.</li>
+      </ol>
+      <div class="caja"><p><b>Datos típicos:</b> un ángulo y un lado, o bien dos lados. Con ellos siempre se puede resolver el triángulo completo.</p></div>
+    </article>
+
+    <!-- 16 · 4.3 Lado faltante -->
+    <article class="slide">
+      <h2>4.3 Ejemplo: hallar un lado faltante</h2>
+      <p>En un triángulo rectángulo la hipotenusa mide $10$ cm y un ángulo agudo mide $30^\circ$. Halle el cateto opuesto y el cateto adyacente a ese ángulo.</p>
+      <div class="caja">
+        <ol>
+          <li>Datos: $h=10$, $\theta=30^\circ$. Incógnitas: $o$ y $a$.</li>
+          <li>Para el cateto opuesto: $\sin 30^\circ=\frac{o}{10} \Rightarrow o=10\cdot\frac{1}{2}=5$ cm.</li>
+          <li>Para el cateto adyacente: $\cos 30^\circ=\frac{a}{10} \Rightarrow a=10\cdot\frac{\sqrt{3}}{2}=5\sqrt{3}\approx 8.66$ cm.</li>
+          <li>Verificación: $5^2+(5\sqrt{3})^2=25+75=100=10^2$. ✓</li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 17 · 4.3 Ángulo faltante -->
+    <article class="slide">
+      <h2>4.3 Ejemplo: hallar un ángulo faltante</h2>
+      <p>En un triángulo rectángulo el cateto opuesto mide $5$ y la hipotenusa mide $13$. Halle el ángulo $\theta$ opuesto a ese cateto.</p>
+      <div class="caja">
+        <ol>
+          <li>La razón que relaciona opuesto e hipotenusa es el seno: $\sin\theta=\frac{5}{13}$.</li>
+          <li>Para despejar $\theta$ se usa la función inversa: $\theta=\arcsin\!\left(\frac{5}{13}\right)$.</li>
+          <li>Con calculadora en grados: $\theta\approx 22.62^\circ$.</li>
+          <li>El otro ángulo agudo es $90^\circ-22.62^\circ\approx 67.38^\circ$.</li>
+        </ol>
+      </div>
+      <div class="caja"><p><b>Observación.</b> $\arcsin$, $\arccos$ y $\arctan$ también se escriben $\sin^{-1}$, $\cos^{-1}$, $\tan^{-1}$. Devuelven el ángulo cuya razón trigonométrica es el valor dado.</p></div>
+    </article>
+
+    <!-- 18 · 4.3 Elevación y depresión -->
+    <article class="slide">
+      <h2>4.3 Ángulos de elevación y depresión</h2>
+      <div class="caja">
+        <p><b>Ángulo de elevación:</b> ángulo medido <em>hacia arriba</em> desde la horizontal del observador hasta la línea de visión del objeto.</p>
+        <p><b>Ángulo de depresión:</b> ángulo medido <em>hacia abajo</em> desde la horizontal del observador hasta la línea de visión del objeto.</p>
+      </div>
+      <ul>
+        <li>Ambos se miden respecto de la horizontal, nunca respecto de la vertical.</li>
+        <li>El ángulo de elevación desde $A$ hasta $B$ es igual al ángulo de depresión desde $B$ hasta $A$ (ángulos alternos internos).</li>
+        <li>En un problema, el "observador" suele estar en el suelo; la "altura" es el cateto opuesto.</li>
+      </ul>
+    </article>
+
+    <!-- 19 · 4.3 Aplicación: altura -->
+    <article class="slide">
+      <h2>4.3 Aplicación: altura de un edificio</h2>
+      <p>Desde un punto a $50$ m de la base de un edificio, el ángulo de elevación a la parte más alta es $60^\circ$. ¿Cuál es la altura del edificio?</p>
+      <div class="caja">
+        <ol>
+          <li>El cateto adyacente es la distancia horizontal: $a=50$ m.</li>
+          <li>El cateto opuesto es la altura del edificio: $o=h$.</li>
+          <li>La razón que los relaciona es la tangente: $\tan 60^\circ=\frac{h}{50}$.</li>
+          <li>$\tan 60^\circ=\sqrt{3}$, así que $h=50\sqrt{3}\approx 86.6$ m.</li>
+        </ol>
+        <p><b>Resultado:</b> el edificio mide aproximadamente $86.6$ m de altura.</p>
+      </div>
+    </article>
+
+    <!-- 20 · 4.3 Aplicación: distancia -->
+    <article class="slide">
+      <h2>4.3 Aplicación: distancia a un faro</h2>
+      <p>Un barco observa la parte más alta de un faro de $60$ m con un ángulo de elevación de $15^\circ$. ¿A qué distancia horizontal está el barco del faro?</p>
+      <div class="caja">
+        <ol>
+          <li>Cateto opuesto: altura del faro, $o=60$ m.</li>
+          <li>Cateto adyacente: distancia horizontal buscada, $a=d$.</li>
+          <li>$\tan 15^\circ=\frac{60}{d} \Rightarrow d=\frac{60}{\tan 15^\circ}$.</li>
+          <li>$\tan 15^\circ\approx 0.2679$, así que $d\approx\frac{60}{0.2679}\approx 223.9$ m.</li>
+        </ol>
+        <p><b>Resultado:</b> el barco está a unos $224$ m del faro.</p>
+      </div>
+    </article>
+
+    <!-- 21 · 4.3 Resumen y errores comunes -->
+    <article class="slide">
+      <h2>4.3 Resumen y errores comunes</h2>
+      <div class="caja">
+        <p><b>Errores frecuentes al resolver triángulos rectángulos:</b></p>
+        <ul>
+          <li>Confundir el cateto opuesto con el adyacente: hay que fijarse desde el ángulo $\theta$.</li>
+          <li>Usar la razón trigonométrica equivocada (SOH-CAH-TOA).</li>
+          <li>Olvidar cambiar la calculadora a grados cuando el problema está en grados.</li>
+          <li>Al despejar un ángulo, olvidar aplicar la función inversa.</li>
+          <li>No verificar la coherencia con el teorema de Pitágoras y la suma de ángulos.</li>
+        </ul>
+      </div>
+      <div class="caja"><p><b>Método general:</b> 1) dibujar y etiquetar; 2) identificar opuesto, adyacente, hipotenusa; 3) elegir la razón; 4) despejar; 5) verificar con Pitágoras y con la suma de ángulos.</p></div>
+    </article>
+
+    <!-- 22 · Palabras -->
+    <article class="slide">
+      <h2>☁️ ¿Qué te llevas de la clase de hoy?</h2>
+      <p>Una palabra o una frase corta. Aparecerá en vivo.</p>
+      <div class="nube" id="nube"></div>
+    </article>
+
+    <!-- 23 · Podio -->
+    <article class="slide">
+      <h2>🏅 Podio de aciertos en retos</h2>
+      <div class="podio" id="podio"></div>
+      <p class="centro" id="podio-aviso" style="opacity:.8"></p>
+    </article>
+
+    <!-- 24 · Bibliografía -->
+    <article class="slide">
+      <h2>📖 Bibliografía sugerida</h2>
+      <ul>
+        <li><b>Álgebra y trigonometría:</b> Swokowski, E. W. y Cole, J. A., <i>Álgebra y trigonometría con geometría analítica</i> (círculo trigonométrico, razones y triángulos rectángulos).</li>
+        <li><b>Álgebra:</b> Baldor, J. A., <i>Álgebra</i> (funciones trigonométricas y aplicaciones).</li>
+        <li><b>Trigonometría:</b> Larson, R., <i>Trigonometría</i> (resolución de triángulos rectángulos y aplicaciones).</li>
+      </ul>
+      <p style="opacity:.75;font-size:1rem;margin-top:.8rem">Verifique edición y numeración de capítulos antes de citarlos en material formal.</p>
+    </article>
+
+  </div>
+
+  <div class="ctrl docente-only">
+    <button class="b" id="prev">◀</button>
+    <span id="cnt"></span>
+    <button class="b" id="next">▶</button>
+    <button class="b" id="ctrl-abrir" title="Abrir el control de práctica en una ventana aparte">🎛 Control</button>
+    <button class="b" id="reset" title="Borrar participaciones y empezar de nuevo">⟲ Reiniciar</button>
+  </div>
+
+  <!-- Vista del alumno: lo que se muestra según la diapositiva actual -->
+  <div class="card alumno-only" id="vivo">
+    <h2 id="v-titulo" style="color:var(--verde-claro);margin-bottom:.6rem">Conectando…</h2>
+    <div id="v-cuerpo"></div>
+  </div>
+</section>
+
+<!-- ================= PRÁCTICA ================= -->
+<section id="practica" class="vista">
+  <div class="card">
+    <h2 style="color:var(--verde-claro);margin-bottom:.6rem">Control de práctica en vivo</h2>
+    <p>Los alumnos ven el mismo ejercicio en su celular. La respuesta correcta no aparece en la pantalla hasta que usted la revele.</p>
+    <p style="margin-top:.8rem"><b>1.</b> Elija un ejercicio y pulse <b>Abrir</b>. La pantalla pasa a la diapositiva de práctica.</p>
+    <p><b>2.</b> Cuando los alumnos hayan respondido, pulse <b>Revelar respuesta</b>.</p>
+    <p><b>3.</b> Pulse <b>Cerrar</b> para volver a la espera.</p>
+    <select id="sel-reto" style="margin-top:.8rem"></select>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn" id="abrir">▶ Abrir ejercicio</button>
+      <button class="btn" id="revelar">👁 Revelar respuesta</button>
+      <button class="btn" id="cerrar" style="background:#b91c1c">■ Cerrar</button>
+    </div>
+    <p id="ctrl-estado" class="msg"></p>
+    <div style="margin-top:1.2rem;border-top:1px solid var(--borde);padding-top:.9rem">
+      <p><b>Encuesta rápida</b> (diapositiva 3)</p>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn" id="revelar-enc">👁 Revelar respuesta</button>
+        <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos y reiniciar encuesta</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ==================== CONFIGURACIÓN ==================== */
+const SALA = 'algebra-u4-trigonometria';
+const CONFIG = {
+  firebase: {
+    apiKey: "",            // Opcional: copiar de Configuración del proyecto → Tus apps
+    authDomain: "clases-algebra-slides.firebaseapp.com",
+    databaseURL: "https://clases-algebra-slides-default-rtdb.firebaseio.com",
+    projectId: "clases-algebra-slides",
+    storageBucket: "",     // Opcional: solo lo usa Storage
+    messagingSenderId: "", // Opcional: solo lo usa Cloud Messaging
+    appId: ""              // Opcional: copiar de Configuración del proyecto → Tus apps
+  }
+};
+const R = 'sala/' + SALA;
+const esAlumno = new URLSearchParams(location.search).has('p');
+if (esAlumno) document.body.classList.add('alumno');
+const CONTROL = new URLSearchParams(location.search).has('control');
+if (CONTROL) document.body.classList.add('control');
+const $ = id => document.getElementById(id);
+const linkAlumno = location.href.split('?')[0] + '?p=1';
+
+// Diapositivas que son actividades en vivo (índice → tipo)
+const TIPO = {2:'qr', 3:'encuesta', 9:'reto', 22:'palabras', 23:'podio'};
+
+const ENCUESTA = {
+  q: String.raw`¿Cuál es el valor de $\sin 30^\circ$?`,
+  o: [String.raw`$\frac{1}{2}$`, String.raw`$\frac{\sqrt{2}}{2}$`, String.raw`$\frac{\sqrt{3}}{2}$`, String.raw`$1$`],
+  a: 0
+};
+
+/* ==================== UTILIDADES ==================== */
+function mates(el){
+  if(typeof renderMathInElement!=='function') return;
+  renderMathInElement(el,{
+    macros:{'\\distinto':'\\mathrel{\\mathrlap{\\,/}{=}}'},
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  });
+}
+function barajar(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function aArray(v){ return Array.isArray(v) ? v : Object.values(v || {}); }
+const VERSION_KEY = () => `${SALA}-${VER}-`;
+let VER = '0';
+const flag = k => localStorage.getItem(VERSION_KEY() + k) === '1';
+const setFlag = k => localStorage.setItem(VERSION_KEY() + k, '1');
+const lsGet = k => { try { return localStorage.getItem(VERSION_KEY() + k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(VERSION_KEY() + k, v); } catch(e){} };
+
+// Estado compartido y datos en vivo
+let ESTADO = {slide:0, reto:null};
+let DATOS = {votos:{}, respuestas:{}, nube:{}};
+
+/* ==================== FIREBASE ==================== */
+const FB_OK = typeof firebase !== 'undefined';
+const STUB_REF = {on(){}, once(){ return Promise.resolve({val: () => null}); }, push(){ return {}; }, set(){ return Promise.resolve(); },
+                  update(){ return Promise.resolve(); }, remove(){ return Promise.resolve(); }};
+let db = {ref(){ return STUB_REF; }};
+if (FB_OK){
+  try { firebase.initializeApp(CONFIG.firebase); db = firebase.database(); }
+  catch(e){ console.error('Firebase: ', e); }
+} else {
+  console.warn('Firebase no cargó: la clase funciona, sin conexión en vivo.');
+}
+
+db.ref(R + '/ver').on('value', s => {
+  VER = s.val() || '0';
+  renderAlumno();
+});
+db.ref(R + '/estado').on('value', s => {
+  ESTADO = s.val() || {slide:0, reto:null};
+  if (esAlumno){ renderAlumno(); return; }
+  if (!CONTROL && typeof ESTADO.slide === 'number' && ESTADO.slide !== k) mostrar(ESTADO.slide);
+  renderDocenteVivo();
+});
+db.ref(R + '/votos').on('value', s => { DATOS.votos = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/respuestas').on('value', s => { DATOS.respuestas = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/nube').on('value', s => { DATOS.nube = s.val() || {}; renderDocenteVivo(); });
+
+/* ==================== CLASE: DIAPOSITIVAS (docente) ==================== */
+const slides = [...document.querySelectorAll('#slides .slide')];
+let k = 0;
+
+function mostrar(n){
+  k = Math.max(0, Math.min(n, slides.length - 1));
+  slides.forEach((s, i) => s.classList.toggle('on', i === k));
+  $('cnt').textContent = (k + 1) + ' / ' + slides.length;
+  $('logo-up').style.display = k === 0 ? 'none' : 'block';
+  mates($('clase'));
+}
+function ir(n){
+  mostrar(n);
+  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
+  renderDocenteVivo();
+}
+$('next').onclick = () => ir(k + 1);
+$('prev').onclick = () => ir(k - 1);
+document.addEventListener('keydown', e => {
+  if (esAlumno || CONTROL || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!$('clase').classList.contains('on')) return;
+  if (['ArrowRight',' ','PageDown'].includes(e.key)){ e.preventDefault(); ir(k + 1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
+});
+
+/* Borra registros uno por uno. Así no depende de permisos sobre el nodo padre. */
+function vaciarColeccion(ruta){
+  return db.ref(R + '/' + ruta).once('value').then(s => {
+    const v = s.val() || {};
+    return Promise.all(Object.keys(v).map(c => db.ref(R + '/' + ruta + '/' + c).remove()));
+  });
+}
+function vaciarRespuestas(){
+  return db.ref(R + '/respuestas').once('value').then(s => {
+    const v = s.val() || {};
+    const tareas = [];
+    Object.keys(v).forEach(t => Object.keys(v[t] || {}).forEach(n =>
+      tareas.push(db.ref(R + '/respuestas/' + t + '/' + n).remove())));
+    return Promise.all(tareas);
+  });
+}
+function avisarError(e){ alert('No se pudo completar. Revise la conexión o las reglas de Firebase.\n' + (e && e.message ? e.message : e)); }
+
+$('reset').onclick = () => {
+  if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
+  Promise.all([vaciarColeccion('votos'), vaciarColeccion('nube'), vaciarRespuestas()])
+    .then(() => db.ref(R + '/estado').update({slide: k, reto: null, encuestaRevelada: false}))
+    .then(() => db.ref(R + '/ver').set(String(Date.now())))
+    .catch(avisarError);
+};
+
+$('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
+
+/* ==================== PESTAÑAS ==================== */
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
+    mates($(b.dataset.v));
+  };
+});
+if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
+
+/* ==================== DOCENTE: QR, retos y resultados ==================== */
+if (!esAlumno){
+  if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
+  $('enc-pregunta').innerHTML = ENCUESTA.q;
+
+  $('abrir').onclick = () => {
+    const i = +$('sel-reto').value;
+    const perm = barajar([...Array(BANCO[i].o.length).keys()]);
+    ir(SLIDE_RETO);
+    db.ref(R + '/estado/reto').set({i, perm, t: Date.now(), revelada: false});
+  };
+  $('revelar').onclick = () => {
+    if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
+  };
+  $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
+  $('borrar-votos').onclick = () => {
+    if (!confirm('¿Borrar los votos de la encuesta rápida?')) return;
+    vaciarColeccion('votos')
+      .then(() => db.ref(R + '/estado').update({encuestaRevelada: false}))
+      .catch(avisarError);
+  };
+  $('revelar-enc').onclick = () => db.ref(R + '/estado').update({encuestaRevelada: true});
+}
+
+// Barras: etiquetas (HTML/LaTeX), cuentas y marca opcional de correcta
+function barras(cont, etiquetas, cuentas, correcta){
+  cont.innerHTML = '';
+  const total = cuentas.reduce((a, b) => a + b, 0) || 1;
+  etiquetas.forEach((t, j) => {
+    const f = document.createElement('div');
+    f.className = 'barra-fila' + (j === correcta ? ' ok-fila' : '');
+    f.innerHTML = `<div class="etq">${t}</div>
+      <div class="pista"><div class="relleno" style="width:${cuentas[j] / total * 100}%"></div></div>
+      <div class="conteo">${cuentas[j]}</div>`;
+    cont.appendChild(f);
+  });
+  mates(cont);
+}
+
+function contar(obj, n){
+  const c = Array(n).fill(0);
+  Object.values(obj || {}).forEach(v => { if (c[v.op] !== undefined) c[v.op]++; });
+  return c;
+}
+
+// Podio: aciertos de cada alumno en todos los retos
+function ranking(){
+  const agg = {};
+  Object.values(DATOS.respuestas || {}).forEach(reto => {
+    Object.values(reto || {}).forEach(v => {
+      agg[v.n] = agg[v.n] || {n: v.n, ok: 0, tot: 0};
+      agg[v.n].tot++;
+      if (v.ok) agg[v.n].ok++;
+    });
+  });
+  return Object.values(agg).sort((a, b) => b.ok - a.ok || a.tot - b.tot || a.n.localeCompare(b.n)).slice(0, 3);
+}
+
+function renderDocenteVivo(){
+  if (esAlumno) return;
+
+  // Encuesta
+  const c = contar(DATOS.votos, ENCUESTA.o.length);
+  barras($('enc-barras'), ENCUESTA.o, c, ESTADO.encuestaRevelada ? ENCUESTA.a : -1);
+
+  // Práctica en vivo: la respuesta solo aparece al revelarla
+  if (ESTADO.reto){
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const correcta = perm.indexOf(p.a);
+    const ops = aArray(perm).map(orig => p.o[orig]);
+    const entradas = DATOS.respuestas[abierto] || {};
+    const lista = Object.values(entradas);
+    const aciertos = lista.filter(v => v.ok).length;
+    $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
+      `<div id="reto-bar"></div>` +
+      `<p class="centro" style="margin-top:.6rem">Respuestas: ${lista.length}${revelada ? ' · Correctas: ' + aciertos : ''}</p>` +
+      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>');
+    barras($('reto-bar'), ops, contar(entradas, ops.length), revelada ? correcta : -1);
+    mates($('reto-vista'));
+    $('ctrl-estado').textContent = `Ejercicio ${i + 1} abierto · Respuestas: ${lista.length} · ${revelada ? 'Respuesta revelada' : 'Sin revelar'}`;
+    $('revelar').disabled = revelada;
+  } else {
+    $('reto-vista').innerHTML = '<p class="centro" style="opacity:.8">Abra un ejercicio desde la pestaña Práctica.</p>';
+    $('ctrl-estado').textContent = 'No hay ejercicio abierto.';
+    $('revelar').disabled = true;
+  }
+
+  // Nube de palabras
+  const colores = ['#e7c99a','#B9975B','#ffffff','#ffffff','#c9a0ad'];
+  $('nube').innerHTML = '';
+  Object.values(DATOS.nube).forEach((v, n) => {
+    const s = document.createElement('span');
+    s.className = 'palabra';
+    s.style.color = colores[n % colores.length];
+    s.textContent = v.t;
+    $('nube').appendChild(s);
+  });
+
+  // Podio
+  const top = ranking();
+  $('podio').innerHTML = '';
+  if (!top.length){
+    $('podio-aviso').textContent = 'Aún no hay respuestas con nombre en los retos.';
+  } else {
+    $('podio-aviso').textContent = '';
+    [1, 0, 2].forEach(j => {
+      const r = top[j];
+      if (!r) return;
+      const d = document.createElement('div');
+      d.className = 'puesto p' + (j + 1);
+      d.innerHTML = `<b>${['🥇','🥈','🥉'][j]}</b><h3>${r.n}</h3><small>${r.ok} de ${r.tot} correctas</small>`;
+      $('podio').appendChild(d);
+    });
+  }
+}
+
+/* ==================== ALUMNO: vista en vivo ==================== */
+function renderAlumno(){
+  if (!esAlumno) return;
+  const s = ESTADO.slide ?? 0;
+  const tipo = TIPO[s];
+  const t = $('v-titulo'), c = $('v-cuerpo');
+  c.innerHTML = '';
+
+  if (tipo === 'encuesta'){
+    t.textContent = '📊 Encuesta rápida';
+    c.innerHTML = `<p>${ENCUESTA.q}</p>`;
+    if (flag('enc')){
+      c.insertAdjacentHTML('beforeend', '<p class="msg">Ya respondiste ✅</p>');
+    } else {
+      const ops = document.createElement('div');
+      ops.className = 'ops';
+      ENCUESTA.o.forEach((txt, j) => {
+        const b = document.createElement('button');
+        b.className = 'op';
+        b.innerHTML = txt;
+        b.onclick = () => {
+          db.ref(R + '/votos').push({op: j, t: Date.now()});
+          setFlag('enc');
+          renderAlumno();
+        };
+        ops.appendChild(b);
+      });
+      c.appendChild(ops);
+    }
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'reto'){
+    t.textContent = '🧠 Ejercicio para la clase';
+    if (!ESTADO.reto){
+      c.innerHTML = '<p>Esperando que el docente abra un ejercicio…</p>';
+      return;
+    }
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const clave = 'reto-' + abierto;
+    const previa = lsGet(clave);
+    const elegida = lsGet(clave + '-op');
+    c.innerHTML = `<div class="enun">${p.q}</div>
+      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${NOMBRE.replace(/"/g,'')}">
+      <div class="ops"></div><div class="msg" id="msg-reto"></div><div id="res-reto"></div>`;
+    const cont = c.querySelector('.ops');
+    const bloqueado = previa !== null || revelada;
+    aArray(perm).forEach((orig, j) => {
+      const b = document.createElement('button');
+      b.className = 'op';
+      b.innerHTML = p.o[orig];
+      b.disabled = bloqueado;
+      if (revelada && orig === p.a) b.classList.add('ok');
+      if (elegida === String(j) && previa === '0') b.classList.add('ko');
+      b.onclick = () => {
+        const n = NOMBRE.trim();
+        if (!n){ $('msg-reto').textContent = 'Escribe tu nombre antes de responder.'; return; }
+        const key = n.replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
+        const ok = orig === p.a;
+        db.ref(`${R}/respuestas/${abierto}/${key}`).set({n, op: j, ok, t: Date.now()});
+        lsSet(clave, ok ? '1' : '0');
+        lsSet(clave + '-op', String(j));
+        renderAlumno();
+      };
+      cont.appendChild(b);
+    });
+    $('nombre-alumno').oninput = e => { NOMBRE = e.target.value; };
+    let msg = '';
+    if (previa === '1') msg = '¡Correcta! ✅';
+    else if (previa === '0') msg = 'Incorrecta ❌';
+    else if (revelada) msg = 'La respuesta ya fue revelada.';
+    $('msg-reto').textContent = msg;
+    if (revelada) $('res-reto').innerHTML = explicacion(p);
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'palabras'){
+    t.textContent = '☁️ ¿Qué te llevas de hoy?';
+    c.innerHTML = `<input id="palabra" placeholder="Una palabra o una frase corta" maxlength="120">
+      <button class="btn" id="btn-palabra">Enviar</button><div class="msg" id="msg-palabra"></div>`;
+    if (flag('palabra')){
+      $('msg-palabra').textContent = 'Ya enviaste tu respuesta ✅';
+      $('btn-palabra').disabled = true;
+    }
+    $('btn-palabra').onclick = () => {
+      const txt = $('palabra').value.trim().slice(0, 120);
+      if (!txt) return;
+      db.ref(R + '/nube').push({t: txt});
+      setFlag('palabra');
+      renderAlumno();
+    };
+    return;
+  }
+
+  if (tipo === 'podio'){
+    t.textContent = '🏅 Podio';
+    c.innerHTML = '<p>Mira el podio en la pantalla del docente 👀</p>';
+    return;
+  }
+
+  t.textContent = s === 0 ? 'Bienvenidos' : 'Mira la pantalla 👀';
+  c.innerHTML = `<p>Sigue la clase en la pantalla. La actividad aparecerá aquí cuando el docente la abra.</p>`;
+}
+
+/* ==================== PRÁCTICA: banco de ejercicios ==================== */
+/* n = nivel, a = índice de la opción correcta antes de barajar
+   Niveles: 1) definición en el círculo, 2) razones en el triángulo,
+            3) recíprocas y complementarios, 4) resolución de triángulos,
+            5) aplicaciones (alturas, distancias, elevación/depresión). */
+const BANCO=[
+  /* ─────────── NIVEL 1 ─────────── */
+  {n:1, q:String.raw`¿Cuál es el valor de $\sin 0^\circ$?`,
+   o:[String.raw`$1$`, String.raw`$0$`, String.raw`$-1$`, String.raw`$\frac{1}{2}$`], a:1,
+   ex:[String.raw`En $0^\circ$ el punto terminal del círculo es $(1,0)$.`, String.raw`$\sin\theta$ es la ordenada, que aquí es $0$.`]},
+  {n:1, q:String.raw`¿Cuál es el valor de $\cos 90^\circ$?`,
+   o:[String.raw`$1$`, String.raw`$-1$`, String.raw`$0$`, String.raw`$\frac{1}{2}$`], a:2,
+   ex:[String.raw`En $90^\circ$ el punto terminal es $(0,1)$.`, String.raw`$\cos\theta$ es la abscisa, que aquí es $0$.`]},
+  {n:1, q:String.raw`¿Cuál es el valor de $\tan 45^\circ$?`,
+   o:[String.raw`$0$`, String.raw`$\sqrt{3}$`, String.raw`$\frac{\sqrt{2}}{2}$`, String.raw`$1$`], a:3,
+   ex:[String.raw`$\tan 45^\circ=\frac{\sin 45^\circ}{\cos 45^\circ}$.`, String.raw`$=\frac{\sqrt{2}/2}{\sqrt{2}/2}=1$.`]},
+  {n:1, q:String.raw`El punto terminal de un ángulo en el círculo unitario es $(0,1)$. ¿Qué ángulo es?`,
+   o:[String.raw`$0^\circ$`, String.raw`$90^\circ$`, String.raw`$180^\circ$`, String.raw`$270^\circ$`], a:1,
+   ex:[String.raw`En $90^\circ$ el punto terminal del círculo unitario es $(0,1)$.`, String.raw`En $0^\circ$ es $(1,0)$; en $180^\circ$ es $(-1,0)$; en $270^\circ$ es $(0,-1)$.`]},
+  {n:1, q:String.raw`¿En qué cuadrante se encuentra el ángulo $210^\circ$?`,
+   o:[String.raw`I`, String.raw`II`, String.raw`III`, String.raw`IV`], a:2,
+   ex:[String.raw`$0^\circ$–$90^\circ$: I; $90^\circ$–$180^\circ$: II; $180^\circ$–$270^\circ$: III; $270^\circ$–$360^\circ$: IV.`, String.raw`$210^\circ$ está entre $180^\circ$ y $270^\circ$, así que está en el III.`]},
+  {n:1, q:String.raw`¿Cuál es el valor de $\sin 180^\circ$?`,
+   o:[String.raw`$1$`, String.raw`$-1$`, String.raw`$0$`, String.raw`$\frac{1}{2}$`], a:2,
+   ex:[String.raw`En $180^\circ$ el punto terminal es $(-1,0)$.`, String.raw`$\sin 180^\circ$ es la ordenada, $0$.`]},
+
+  /* ─────────── NIVEL 2 ─────────── */
+  {n:2, q:String.raw`En un triángulo rectángulo, el cateto opuesto mide $3$ y la hipotenusa $5$. ¿Cuál es $\sin\theta$?`,
+   o:[String.raw`$\frac{3}{5}$`, String.raw`$\frac{4}{5}$`, String.raw`$\frac{5}{3}$`, String.raw`$\frac{5}{4}$`], a:0,
+   ex:[String.raw`$\sin\theta=\frac{\text{opuesto}}{\text{hipotenusa}}$.`, String.raw`$=\frac{3}{5}$.`]},
+  {n:2, q:String.raw`En un triángulo rectángulo, el cateto adyacente mide $4$ y la hipotenusa $5$. ¿Cuál es $\cos\theta$?`,
+   o:[String.raw`$\frac{4}{5}$`, String.raw`$\frac{5}{4}$`, String.raw`$\frac{3}{5}$`, String.raw`$\frac{5}{3}$`], a:0,
+   ex:[String.raw`$\cos\theta=\frac{\text{adyacente}}{\text{hipotenusa}}$.`, String.raw`$=\frac{4}{5}$.`]},
+  {n:2, q:String.raw`En un triángulo rectángulo, los catetos miden $3$ y $4$. ¿Cuál es $\tan\theta$ respecto del cateto opuesto $3$?`,
+   o:[String.raw`$\frac{4}{3}$`, String.raw`$\frac{3}{4}$`, String.raw`$\frac{3}{5}$`, String.raw`$\frac{4}{5}$`], a:1,
+   ex:[String.raw`$\tan\theta=\frac{\text{opuesto}}{\text{adyacente}}$.`, String.raw`$=\frac{3}{4}$.`]},
+  {n:2, q:String.raw`Si $\sin\theta=\frac{3}{5}$ y $\theta$ es agudo, ¿cuál es $\cos\theta$?`,
+   o:[String.raw`$\frac{5}{3}$`, String.raw`$\frac{4}{5}$`, String.raw`$\frac{3}{4}$`, String.raw`$\frac{5}{4}$`], a:1,
+   ex:[String.raw`$\sin^2\theta+\cos^2\theta=1$.`, String.raw`$\cos^2\theta=1-\frac{9}{25}=\frac{16}{25}$, así que $\cos\theta=\frac{4}{5}$ (positivo por ser agudo).`]},
+  {n:2, q:String.raw`Si $\cos\theta=\frac{5}{13}$ y $\theta$ es agudo, ¿cuál es $\sin\theta$?`,
+   o:[String.raw`$\frac{5}{12}$`, String.raw`$\frac{12}{13}$`, String.raw`$\frac{13}{12}$`, String.raw`$\frac{13}{5}$`], a:1,
+   ex:[String.raw`$\sin^2\theta=1-\frac{25}{169}=\frac{144}{169}$.`, String.raw`$\sin\theta=\frac{12}{13}$ (positivo por ser agudo).`]},
+  {n:2, q:String.raw`¿Cuál es el valor de $\tan 30^\circ$?`,
+   o:[String.raw`$\sqrt{3}$`, String.raw`$\frac{\sqrt{3}}{3}$`, String.raw`$1$`, String.raw`$\frac{1}{2}$`], a:1,
+   ex:[String.raw`$\tan 30^\circ=\frac{\sin 30^\circ}{\cos 30^\circ}=\frac{1/2}{\sqrt{3}/2}$.`, String.raw`$=\frac{1}{\sqrt{3}}=\frac{\sqrt{3}}{3}$.`]},
+
+  /* ─────────── NIVEL 3 ─────────── */
+  {n:3, q:String.raw`¿Cuál es el valor de $\csc 30^\circ$?`,
+   o:[String.raw`$\frac{1}{2}$`, String.raw`$1$`, String.raw`$2$`, String.raw`$\sqrt{2}$`], a:2,
+   ex:[String.raw`$\csc\theta=\frac{1}{\sin\theta}$.`, String.raw`$\sin 30^\circ=\frac{1}{2}$, entonces $\csc 30^\circ=2$.`]},
+  {n:3, q:String.raw`¿Cuál es el valor de $\sec 60^\circ$?`,
+   o:[String.raw`$2$`, String.raw`$\frac{1}{2}$`, String.raw`$\frac{2}{\sqrt{3}}$`, String.raw`$\sqrt{3}$`], a:0,
+   ex:[String.raw`$\sec\theta=\frac{1}{\cos\theta}$.`, String.raw`$\cos 60^\circ=\frac{1}{2}$, entonces $\sec 60^\circ=2$.`]},
+  {n:3, q:String.raw`¿Cuál es el valor de $\cot 45^\circ$?`,
+   o:[String.raw`$0$`, String.raw`$1$`, String.raw`$\sqrt{2}$`, String.raw`$\frac{\sqrt{2}}{2}$`], a:1,
+   ex:[String.raw`$\cot\theta=\frac{1}{\tan\theta}$.`, String.raw`$\tan 45^\circ=1$, entonces $\cot 45^\circ=1$.`]},
+  {n:3, q:String.raw`Si $\sin\theta=\frac{1}{2}$, ¿cuál es $\csc\theta$?`,
+   o:[String.raw`$\frac{1}{2}$`, String.raw`$2$`, String.raw`$\sqrt{2}$`, String.raw`$\frac{\sqrt{2}}{2}$`], a:1,
+   ex:[String.raw`$\csc\theta$ es el recíproco de $\sin\theta$.`, String.raw`$\csc\theta=\frac{1}{1/2}=2$.`]},
+  {n:3, q:String.raw`Si $\cos\theta=\frac{4}{5}$, ¿cuál es $\sec\theta$?`,
+   o:[String.raw`$\frac{5}{4}$`, String.raw`$\frac{4}{5}$`, String.raw`$\frac{3}{5}$`, String.raw`$\frac{5}{3}$`], a:0,
+   ex:[String.raw`$\sec\theta=\frac{1}{\cos\theta}$.`, String.raw`$=\frac{1}{4/5}=\frac{5}{4}$.`]},
+  {n:3, q:String.raw`Si $\tan\theta=\frac{3}{4}$, ¿cuál es $\cot\theta$?`,
+   o:[String.raw`$\frac{3}{4}$`, String.raw`$\frac{4}{3}$`, String.raw`$\frac{3}{5}$`, String.raw`$\frac{5}{4}$`], a:1,
+   ex:[String.raw`$\cot\theta$ es el recíproco de $\tan\theta$.`, String.raw`$\cot\theta=\frac{4}{3}$.`]},
+
+  /* ─────────── NIVEL 4 ─────────── */
+  {n:4, q:String.raw`En un triángulo rectángulo, la hipotenusa mide $10$ y un ángulo agudo mide $30^\circ$. ¿Cuál es el cateto opuesto?`,
+   o:[String.raw`$5$`, String.raw`$5\sqrt{3}$`, String.raw`$\frac{10}{\sqrt{3}}$`, String.raw`$10\sqrt{3}$`], a:0,
+   ex:[String.raw`$\sin 30^\circ=\frac{o}{10}$.`, String.raw`$o=10\cdot\frac{1}{2}=5$.`]},
+  {n:4, q:String.raw`En un triángulo rectángulo, la hipotenusa mide $8$ y un ángulo agudo mide $60^\circ$. ¿Cuál es el cateto adyacente a ese ángulo?`,
+   o:[String.raw`$4\sqrt{3}$`, String.raw`$8\sqrt{3}$`, String.raw`$4$`, String.raw`$\frac{8}{\sqrt{3}}$`], a:2,
+   ex:[String.raw`$\cos 60^\circ=\frac{a}{8}$.`, String.raw`$a=8\cdot\frac{1}{2}=4$.`]},
+  {n:4, q:String.raw`En un triángulo rectángulo los catetos miden $5$ y $12$. ¿Cuánto mide la hipotenusa?`,
+   o:[String.raw`$17$`, String.raw`$13$`, String.raw`$7$`, String.raw`$\sqrt{119}$`], a:1,
+   ex:[String.raw`Por Pitágoras, $h^2=5^2+12^2=25+144=169$.`, String.raw`$h=\sqrt{169}=13$.`]},
+  {n:4, q:String.raw`La hipotenusa mide $13$ y un cateto mide $5$. ¿Cuál es el ángulo agudo opuesto al cateto de longitud $5$?`,
+   o:[String.raw`$\arcsin\!\left(\frac{5}{13}\right)\approx 22.62^\circ$`, String.raw`$\arccos\!\left(\frac{5}{13}\right)\approx 67.38^\circ$`, String.raw`$\arctan\!\left(\frac{5}{13}\right)\approx 21.04^\circ$`, String.raw`$30^\circ$`], a:0,
+   ex:[String.raw`$\sin\theta=\frac{5}{13}$.`, String.raw`$\theta=\arcsin(5/13)\approx 22.62^\circ$.`]},
+  {n:4, q:String.raw`En un triángulo rectángulo los dos catetos miden $7$. ¿Cuál es el valor del ángulo agudo?`,
+   o:[String.raw`$30^\circ$`, String.raw`$60^\circ$`, String.raw`$45^\circ$`, String.raw`$90^\circ$`], a:2,
+   ex:[String.raw`Con catetos iguales, $\tan\theta=1$.`, String.raw`El ángulo agudo es $45^\circ$.`]},
+  {n:4, q:String.raw`Si $\tan\theta=1$ y $\theta$ es agudo, ¿cuánto vale $\theta$?`,
+   o:[String.raw`$45^\circ$`, String.raw`$30^\circ$`, String.raw`$60^\circ$`, String.raw`$90^\circ$`], a:0,
+   ex:[String.raw`$\tan 45^\circ=1$.`, String.raw`Por lo tanto $\theta=45^\circ$.`]},
+
+  /* ─────────── NIVEL 5 ─────────── */
+  {n:5, q:String.raw`Un árbol proyecta una sombra de $12$ m cuando el ángulo de elevación del Sol es $30^\circ$. ¿Cuál es la altura del árbol?`,
+   o:[String.raw`$12\sqrt{3}\approx 20.78$ m`, String.raw`$4\sqrt{3}\approx 6.93$ m`, String.raw`$6$ m`, String.raw`$12$ m`], a:1,
+   ex:[String.raw`El cateto opuesto es la altura $h$; el adyacente es la sombra $12$ m.`, String.raw`$\tan 30^\circ=\frac{h}{12}\Rightarrow h=12\cdot\frac{\sqrt{3}}{3}=4\sqrt{3}\approx 6.93$ m.`]},
+  {n:5, q:String.raw`Desde un punto a $50$ m de la base de un edificio, el ángulo de elevación a la parte más alta es $60^\circ$. ¿Cuál es la altura del edificio?`,
+   o:[String.raw`$50$ m`, String.raw`$50\sqrt{3}\approx 86.60$ m`, String.raw`$\frac{50}{\sqrt{3}}\approx 28.87$ m`, String.raw`$100$ m`], a:1,
+   ex:[String.raw`$\tan 60^\circ=\frac{h}{50}$.`, String.raw`$h=50\sqrt{3}\approx 86.60$ m.`]},
+  {n:5, q:String.raw`Un cable sostiene una torre de $20$ m de altura y forma un ángulo de $30^\circ$ con la horizontal. ¿Cuánto mide el cable?`,
+   o:[String.raw`$10$ m`, String.raw`$20\sqrt{3}\approx 34.64$ m`, String.raw`$40$ m`, String.raw`$\frac{20}{\sqrt{3}}\approx 11.55$ m`], a:2,
+   ex:[String.raw`El cable es la hipotenusa; el cateto opuesto mide $20$ m.`, String.raw`$\sin 30^\circ=\frac{20}{L}\Rightarrow L=\frac{20}{1/2}=40$ m.`]},
+  {n:5, q:String.raw`Un avión vuela a $1000$ m de altura. Observa una torre en tierra con un ángulo de depresión de $30^\circ$. ¿Cuál es la distancia horizontal al pie de la torre?`,
+   o:[String.raw`$500$ m`, String.raw`$1000\sqrt{3}\approx 1732$ m`, String.raw`$\frac{1000}{\sqrt{3}}\approx 577$ m`, String.raw`$2000$ m`], a:1,
+   ex:[String.raw`La altura es el cateto opuesto: $1000$ m; el adyacente es la distancia $d$.`, String.raw`$\tan 30^\circ=\frac{1000}{d}\Rightarrow d=\frac{1000}{\sqrt{3}/3}=1000\sqrt{3}\approx 1732$ m.`]},
+  {n:5, q:String.raw`Para medir la altura de un poste se mide un ángulo de elevación de $45^\circ$ desde un punto a $8$ m de su base. ¿Cuál es la altura del poste?`,
+   o:[String.raw`$4$ m`, String.raw`$8\sqrt{2}\approx 11.31$ m`, String.raw`$8$ m`, String.raw`$16$ m`], a:2,
+   ex:[String.raw`$\tan 45^\circ=\frac{h}{8}$.`, String.raw`Como $\tan 45^\circ=1$, $h=8$ m.`]},
+  {n:5, q:String.raw`Un barco observa la punta de un faro de $60$ m con un ángulo de elevación de $15^\circ$. ¿A qué distancia horizontal está el barco del faro? (Use $\tan 15^\circ\approx 0.268$.)`,
+   o:[String.raw`$60\cdot 0.268\approx 16.08$ m`, String.raw`$\frac{60}{0.268}\approx 223.88$ m`, String.raw`$60$ m`, String.raw`$60\cdot\tan 15^\circ\approx 16.08$ m`], a:1,
+   ex:[String.raw`$\tan 15^\circ=\frac{60}{d}\Rightarrow d=\frac{60}{\tan 15^\circ}$.`, String.raw`$d\approx\frac{60}{0.268}\approx 223.88$ m.`]}
+];
+
+const NIVELES = {1:'Nivel 1 · Círculo trigonométrico', 2:'Nivel 2 · Razones en el triángulo', 3:'Nivel 3 · Recíprocas y complementarios', 4:'Nivel 4 · Resolución de triángulos', 5:'Nivel 5 · Aplicaciones'};
+const SLIDE_RETO = 9;
+let NOMBRE = '';
+
+function explicacion(p){
+  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+}
+
+// Convierte LaTeX a texto legible para el selector (un <select> no renderiza fórmulas)
+function aTexto(t){
+  return t.replace(/\$/g,'')
+    .replace(/\\not=/g,'≠').replace(/\\distinto/g,'≠').replace(/\\notin/g,'∉').replace(/\\in\b/g,'∈')
+    .replace(/\\geq?/g,'≥').replace(/\\leq?/g,'≤').replace(/\\subset/g,'⊂').replace(/\\cup/g,'∪').replace(/\\cap/g,'∩').replace(/\\emptyset/g,'∅')
+    .replace(/\\mathbb\{(\w)\}/g,'$1').replace(/\\sqrt\{(\w+)\}/g,'√$1').replace(/\\sqrt(\w)/g,'√$1')
+    .replace(/\\d?frac\{(\w+)\}\{(\w+)\}/g,'$1/$2').replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,'($1)/($2)')
+    .replace(/\\lt\b/g,'<').replace(/\\gt\b/g,'>').replace(/\\setminus/g,'∖')
+    .replace(/\\varepsilon/g,'ε').replace(/\\infty/g,'∞').replace(/\\mid/g,'|').replace(/\\cdot/g,'·')
+    .replace(/\\sin/g,'sen').replace(/\\cos/g,'cos').replace(/\\tan/g,'tan')
+    .replace(/\\csc/g,'csc').replace(/\\sec/g,'sec').replace(/\\cot/g,'cot')
+    .replace(/\\theta/g,'θ').replace(/\\pi/g,'π')
+    .replace(/\\(l?dots)/g,'…').replace(/\\left|\\right/g,'').replace(/\\/g,'')
+    .replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+}
+
+// Selector de retos: se llena al final, cuando BANCO ya existe
+if (!esAlumno){
+  BANCO.forEach((p, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${i + 1}. Nivel ${p.n}: ` + aTexto(p.q).slice(0, 70) + '…';
+    $('sel-reto').appendChild(o);
+  });
+}
+
+// Arranque
+if (!esAlumno && !CONTROL){ ir(0); }
+mates(document.body);
+
+/* ==========================================================================
+   LISTA DE COMPROBACIÓN PARA EL DOCENTE
+   --------------------------------------------------------------------------
+   [ ] Navegar entre diapositivas con los botones y con las teclas
+       (← →, Av Pág, Re Pág, Espacio) incluso sin conexión a Internet.
+   [ ] El QR aparece en la diapositiva 2 SIN texto de enlace debajo.
+   [ ] La encuesta empieza en cero votos y sin opción marcada; al pulsar
+       "Revelar respuesta" se marca en verde la opción correcta.
+   [ ] Al abrir un ejercicio desde la ventana de control, el alumno ve
+       exactamente las mismas opciones y en el mismo orden.
+   [ ] Al pulsar "Revelar", el proyector marca la opción correcta en verde
+       y muestra la explicación paso a paso; el alumno también la ve.
+   [ ] "Reiniciar" borra respuestas, votos y nube, cierra el ejercicio
+       abierto y regresa a la portada.
+   [ ] La ventana de control se abre con el botón y controla la
+       diapositiva de práctica de la presentación principal.
+   [ ] Ningún $...$ muestra código crudo; el símbolo "distinto"
+       (\distinto) se ve correctamente donde se usa.
+   [ ] En un celular (≤ 640 px) el logotipo mide 32 px de alto, las
+       diapositivas tienen 1.2 rem de relleno y no hay scroll horizontal.
+   ========================================================================== */
+</script>
+</body>
+</html>
