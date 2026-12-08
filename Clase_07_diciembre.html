@@ -88,6 +88,7 @@
   .nube{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.4rem;min-height:200px;align-items:center;margin-top:1rem}
   .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
 
+  body.alumno .tabs{display:none}
   .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
   .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
   @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
@@ -189,11 +190,7 @@
     </article>
 
     <article class="slide">
-      <h2>🧠 Reto en vivo</h2>
-      <div class="centro" style="margin-bottom:.6rem">
-        <select id="sel-reto"></select><br>
-        <button class="btn" id="lanzar">▶ Lanzar pregunta</button>
-      </div>
+      <h2>🧠 Práctica en vivo</h2>
       <div id="reto-vista"></div>
     </article>
 
@@ -226,12 +223,12 @@
     </article>
 
     <article class="slide">
-      <h2>✍️ Práctica individual</h2>
-      <p>Pestaña <b>Práctica</b>: 24 ejercicios en 5 niveles, de menor a mayor dificultad.</p>
+      <h2>✍️ Práctica en vivo</h2>
+      <p>El docente abre cada ejercicio y todos lo responden desde su celular, al mismo tiempo.</p>
       <ul>
-        <li>Tienen <b>3 vidas</b> ❤️. Cada error cuesta una vida.</li>
-        <li>Después de cada respuesta aparece la <b>solución paso a paso</b>.</li>
-        <li>Las preguntas y opciones se barajan al iniciar.</li>
+        <li>Tienen <b>un intento</b> por ejercicio.</li>
+        <li>Al revelar la respuesta verán la <b>solución paso a paso</b>.</li>
+        <li>El podio suma los aciertos de todos los ejercicios.</li>
       </ul>
     </article>
 
@@ -268,12 +265,20 @@
 
 <!-- ================= PRÁCTICA ================= -->
 <section id="practica" class="vista">
-  <div class="hud">
-    <span id="vidas"></span>
-    <span id="nivel"></span>
-    <span id="puntos"></span>
+  <div class="card">
+    <h2 style="color:var(--verde-claro);margin-bottom:.6rem">Control de práctica en vivo</h2>
+    <p>Los alumnos ven el mismo ejercicio en su celular. La respuesta correcta no aparece en la pantalla hasta que usted la revele.</p>
+    <p style="margin-top:.8rem"><b>1.</b> Elija un ejercicio y pulse <b>Abrir</b>. La pantalla pasa a la diapositiva de práctica.</p>
+    <p><b>2.</b> Cuando los alumnos hayan respondido, pulse <b>Revelar respuesta</b>.</p>
+    <p><b>3.</b> Pulse <b>Cerrar</b> para volver a la espera.</p>
+    <select id="sel-reto" style="margin-top:.8rem"></select>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn" id="abrir">▶ Abrir ejercicio</button>
+      <button class="btn" id="revelar">👁 Revelar respuesta</button>
+      <button class="btn" id="cerrar" style="background:#b91c1c">■ Cerrar</button>
+    </div>
+    <p id="ctrl-estado" class="msg"></p>
   </div>
-  <div id="caja"></div>
 </section>
 
 <script>
@@ -326,6 +331,8 @@ const VERSION_KEY = () => `${SALA}-${VER}-`;
 let VER = '0';
 const flag = k => localStorage.getItem(VERSION_KEY() + k) === '1';
 const setFlag = k => localStorage.setItem(VERSION_KEY() + k, '1');
+const lsGet = k => { try { return localStorage.getItem(VERSION_KEY() + k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(VERSION_KEY() + k, v); } catch(e){} };
 
 // Estado compartido y datos en vivo
 let ESTADO = {slide:0, reto:null};
@@ -391,7 +398,6 @@ document.querySelectorAll('.tabs button').forEach(b => {
   b.onclick = () => {
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
     document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
-    if (b.dataset.v === 'practica'){ try { iniciar(); } catch(e){ $('caja').innerHTML = '<p>Error al cargar la práctica: ' + e.message + '</p>'; console.error(e); } }
     mates($(b.dataset.v));
   };
 });
@@ -403,13 +409,17 @@ if (!esAlumno){
   $('enlace').textContent = linkAlumno;
   $('enc-pregunta').innerHTML = ENCUESTA.q;
 
-  $('lanzar').onclick = () => {
+  $('abrir').onclick = () => {
     const i = +$('sel-reto').value;
-    const n = BANCO[i].o.length;
-    const perm = barajar([...Array(n).keys()]);
-    db.ref(R + '/respuestas/' + i).remove();
-    db.ref(R + '/estado').update({slide: k, reto: {i, perm}});
+    const perm = barajar([...Array(BANCO[i].o.length).keys()]);
+    ir(SLIDE_RETO);
+    db.ref(R + '/estado/reto').set({i, perm, t: Date.now(), revelada: false});
+    document.querySelector('.tabs button[data-v="clase"]').click();
   };
+  $('revelar').onclick = () => {
+    if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
+  };
+  $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
 }
 
 // Barras: etiquetas (HTML/LaTeX), cuentas y marca opcional de correcta
@@ -455,19 +465,27 @@ function renderDocenteVivo(){
     barras($('enc-barras'), ENCUESTA.o, c, ENCUESTA.a);
   }
 
-  // Reto en vivo (diapositiva 7)
+  // Práctica en vivo (diapositiva 9): la respuesta solo aparece al revelarla
   if (ESTADO.reto){
-    const {i, perm} = ESTADO.reto;
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
     const p = BANCO[i];
     const correcta = perm.indexOf(p.a);
     const ops = aArray(perm).map(orig => p.o[orig]);
-    const entradas = Object.values(DATOS.respuestas[i] || {});
-    const cuentas = contar(Object.fromEntries(entradas.map((v, j) => [j, v])), ops.length);
-    const aciertos = entradas.filter(v => v.ok).length;
+    const entradas = DATOS.respuestas[abierto] || {};
+    const lista = Object.values(entradas);
+    const aciertos = lista.filter(v => v.ok).length;
     $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
-      `<div id="reto-bar"></div><p class="centro" style="margin-top:.6rem">Respuestas: ${entradas.length} · Correctas: ${aciertos}</p>`;
-    barras($('reto-bar'), ops, cuentas, correcta);
+      `<div id="reto-bar"></div>` +
+      `<p class="centro" style="margin-top:.6rem">Respuestas: ${lista.length}${revelada ? ' · Correctas: ' + aciertos : ''}</p>` +
+      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Respondan desde su celular.</p>');
+    barras($('reto-bar'), ops, contar(entradas, ops.length), revelada ? correcta : -1);
     mates($('reto-vista'));
+    $('ctrl-estado').textContent = `Ejercicio ${i + 1} abierto · Respuestas: ${lista.length} · ${revelada ? 'Respuesta revelada' : 'Sin revelar'}`;
+    $('revelar').disabled = revelada;
+  } else {
+    $('reto-vista').innerHTML = '<p class="centro" style="opacity:.8">Abra un ejercicio desde la pestaña Práctica.</p>';
+    $('ctrl-estado').textContent = 'No hay ejercicio abierto.';
+    $('revelar').disabled = true;
   }
 
   // Nube de palabras (diapositiva 9)
@@ -533,37 +551,47 @@ function renderAlumno(){
   }
 
   if (tipo === 'reto'){
-    t.textContent = '🧠 Reto en vivo';
+    t.textContent = '🧠 Práctica en vivo';
     if (!ESTADO.reto){
-      c.innerHTML = '<p>Esperando la pregunta del docente…</p>';
+      c.innerHTML = '<p>Esperando que el docente abra un ejercicio…</p>';
       return;
     }
-    const {i, perm} = ESTADO.reto;
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
     const p = BANCO[i];
-    const nombre = ($('nombre-alumno')?.value || '').trim();
+    const clave = 'reto-' + abierto;
+    const previa = lsGet(clave);
+    const elegida = lsGet(clave + '-op');
     c.innerHTML = `<div class="enun">${p.q}</div>
-      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${nombre.replace(/"/g,'')}">
-      <div class="ops"></div><div class="msg" id="msg-reto"></div>`;
+      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${NOMBRE.replace(/"/g,'')}">
+      <div class="ops"></div><div class="msg" id="msg-reto"></div><div id="res-reto"></div>`;
     const cont = c.querySelector('.ops');
-    const yaRespondio = flag('reto' + i);
+    const bloqueado = previa !== null || revelada;
     aArray(perm).forEach((orig, j) => {
       const b = document.createElement('button');
       b.className = 'op';
       b.innerHTML = p.o[orig];
-      b.disabled = yaRespondio;
+      b.disabled = bloqueado;
+      if (revelada && orig === p.a) b.classList.add('ok');
+      if (elegida === String(j) && previa === '0') b.classList.add('ko');
       b.onclick = () => {
-        const n = $('nombre-alumno').value.trim();
+        const n = NOMBRE.trim();
         if (!n){ $('msg-reto').textContent = 'Escribe tu nombre antes de responder.'; return; }
         const key = n.replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
-        db.ref(`${R}/respuestas/${i}/${key}`).set({
-          n, op: j, ok: orig === p.a, t: Date.now()
-        });
-        setFlag('reto' + i);
+        const ok = orig === p.a;
+        db.ref(`${R}/respuestas/${abierto}/${key}`).set({n, op: j, ok, t: Date.now()});
+        lsSet(clave, ok ? '1' : '0');
+        lsSet(clave + '-op', String(j));
         renderAlumno();
       };
       cont.appendChild(b);
     });
-    $('msg-reto').textContent = yaRespondio ? 'Ya respondiste ✅' : '';
+    $('nombre-alumno').oninput = e => { NOMBRE = e.target.value; };
+    let msg = '';
+    if (previa === '1') msg = '¡Correcta! ✅';
+    else if (previa === '0') msg = 'Incorrecta ❌';
+    else if (revelada) msg = 'La respuesta ya fue revelada.';
+    $('msg-reto').textContent = msg;
+    if (revelada) $('res-reto').innerHTML = explicacion(p);
     mates(c);
     return;
   }
@@ -674,88 +702,11 @@ const BANCO=[
 ];
 
 const NIVELES = {1:'Nivel 1 · Clasificación', 2:'Nivel 2 · Propiedades', 3:'Nivel 3 · Completitud y demostraciones', 4:'Nivel 4 · Retos', 5:'Nivel 5 · Análisis (estilo Rudin, cap. 1)'};
-const VIDAS_MAX = 3;
-let vidas, cola, aciertos, total;
-
-function iniciar(){
-  vidas = VIDAS_MAX;
-  aciertos = 0;
-  total = BANCO.length;
-  cola = [];
-  for (let n = 1; n <= 5; n++){
-    const grupo = barajar(BANCO.filter(p => p.n === n).map(p => ({
-      ...p,
-      o: barajar(p.o.map((t, i) => ({t, c: i === p.a})))
-    })));
-    cola.push(...grupo);
-  }
-  mostrarPractica();
-}
-
-function marcador(){
-  $('vidas').textContent = 'Vidas: ' + '❤️'.repeat(vidas) + '🖤'.repeat(VIDAS_MAX - vidas);
-  $('nivel').textContent = cola.length ? NIVELES[cola[0].n] : 'Completado';
-  $('puntos').textContent = `Aciertos: ${aciertos} / ${total}`;
-}
+const SLIDE_RETO = 8;
+let NOMBRE = '';
 
 function explicacion(p){
-  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(s => `<li>${s}</li>`).join('')}</ol></div>`;
-}
-
-function mostrarPractica(){
-  marcador();
-  const caja = $('caja');
-  if (vidas <= 0){
-    caja.innerHTML = `<div class="card final"><h2>Se acabaron las vidas 💔</h2>
-      <p>Lograste ${aciertos} aciertos de ${total}.</p><p>Revisa las soluciones y reintenta.</p>
-      <button class="btn" id="reint">↻ Reintentar</button></div>`;
-    $('reint').onclick = iniciar;
-    mates(caja);
-    return;
-  }
-  if (!cola.length){
-    caja.innerHTML = `<div class="card final"><h2>¡Práctica completada! 🎉</h2>
-      <p>Aciertos: ${aciertos} de ${total}.</p><p>Vidas que te quedaron: ${vidas}.</p>
-      <button class="btn" id="reint">↻ Empezar de nuevo</button></div>`;
-    $('reint').onclick = iniciar;
-    mates(caja);
-    return;
-  }
-  const p = cola[0];
-  caja.innerHTML = `<div class="card">
-    <span class="tag">${NIVELES[p.n]}</span>
-    <div class="enun">${p.q}</div>
-    <div class="ops"></div>
-    <div class="fb"></div>
-  </div>`;
-  const ops = caja.querySelector('.ops');
-  p.o.forEach(op => {
-    const b = document.createElement('button');
-    b.className = 'op';
-    b.innerHTML = op.t;
-    b.onclick = () => responder(b, op, p, ops);
-    ops.appendChild(b);
-  });
-  mates(caja);
-}
-
-function responder(b, op, p, ops){
-  ops.querySelectorAll('button').forEach(x => x.disabled = true);
-  const fb = ops.parentElement.querySelector('.fb');
-  if (op.c){
-    b.classList.add('ok');
-    aciertos++;
-    fb.innerHTML = `<p class="msg-ok">¡Correcto!</p>${explicacion(p)}<button class="btn" id="sig">Siguiente ▶</button>`;
-    $('sig').onclick = () => { cola.shift(); mostrarPractica(); };
-  } else {
-    b.classList.add('ko');
-    vidas--;
-    [...ops.querySelectorAll('button')].forEach((x, i) => { if (p.o[i].c) x.classList.add('ok'); });
-    fb.innerHTML = `<p class="msg-ko">Incorrecto. Pierdes una vida.</p>${explicacion(p)}<button class="btn" id="sig">${vidas > 0 ? 'Siguiente ▶ (la pregunta regresa más tarde)' : 'Ver resultado'}</button>`;
-    $('sig').onclick = () => { cola.push(cola.shift()); mostrarPractica(); };
-  }
-  mates(fb);
-  marcador();
+  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
 }
 
 // Convierte LaTeX a texto legible para el selector (un <select> no renderiza fórmulas)
