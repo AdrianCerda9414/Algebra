@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra · Unidad 2 · Números complejos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+  .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
+  .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+  .tabs button.on{background:var(--verde)}
+  .vista{display:none;padding:1rem;max-width:980px;margin:0 auto}
+  .vista.on{display:block}
+  body.alumno .docente-only{display:none!important}
+  body:not(.alumno) .alumno-only{display:none!important}
+  body.alumno #slides{display:none}
+
+  /* Diapositivas */
+  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+         background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
+  .slide.on{display:flex}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
+  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
+  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide ul,.slide ol{margin-left:1.4rem}
+  .centro{text-align:center}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .qr-box canvas,.qr-box img{display:block;margin:auto}
+
+  /* Controles */
+  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  button.b:hover{filter:brightness(1.15)}
+  .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
+  .btn:hover:not(:disabled){filter:brightness(1.12)}
+  .btn:disabled{opacity:.4;cursor:default}
+  select{padding:.6rem;border-radius:12px;font-size:1rem;max-width:100%;width:min(640px,100%)}
+  input{width:100%;padding:.8rem 1rem;border-radius:12px;border:none;font-size:1.05rem;margin:.3rem 0}
+
+  /* Barras de resultados */
+  .barra-fila{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr 60px;gap:.8rem;align-items:center;margin:.5rem 0;font-size:1.05rem}
+  .pista{background:rgba(255,255,255,.1);border-radius:999px;height:30px;overflow:hidden;border:1px solid var(--borde)}
+  .relleno{height:100%;width:0;transition:width .5s ease;border-radius:999px;background:var(--verde-claro)}
+  .conteo{font-weight:800;color:var(--amarillo);text-align:right}
+  .ok-fila .relleno{background:var(--ok)}
+  .ok-fila{color:var(--verde-claro)}
+
+  /* Alumno: opciones */
+  .ops{display:grid;gap:.6rem;margin-top:.6rem}
+  .op{text-align:left;padding:.75rem 1rem;border-radius:14px;border:2px solid var(--borde);background:rgba(255,255,255,.06);color:#fff;font-size:1.05rem;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--verde-claro)}
+  .op:disabled{cursor:default;opacity:.8}
+  .op.sel{border-color:var(--amarillo)}
+  .msg{min-height:1.4em;font-weight:700;color:var(--amarillo);margin-top:.5rem}
+
+  /* Práctica */
+  .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:700;margin-bottom:1rem;font-size:1.05rem}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:1.3rem 1.5rem}
+  .tag{display:inline-block;background:var(--azul-claro);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;font-weight:700;margin-bottom:.6rem}
+  .enun{font-size:1.15rem;line-height:1.5;margin-bottom:1rem}
+  .op.ok{background:var(--ok);border-color:var(--ok)}
+  .op.ko{background:var(--ko);border-color:var(--ko)}
+  .fb{margin-top:1rem}
+  .msg-ok{color:var(--verde-claro);font-weight:800;font-size:1.1rem}
+  .msg-ko{color:#fecaca;font-weight:800;font-size:1.1rem}
+  .exp{background:rgba(0,0,0,.25);border-radius:14px;padding:.9rem 1.1rem;margin-top:.7rem}
+  .exp li{margin:.35rem 0 .35rem 1.2rem;line-height:1.5}
+  .final{text-align:center;padding:2rem 1rem}
+  .final h2{font-size:1.9rem;margin-bottom:.8rem}
+  .final p{font-size:1.15rem;margin:.4rem 0}
+
+  /* Podio y nube */
+  .podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0;min-height:200px}
+  .puesto{border-radius:16px 16px 0 0;width:180px;padding:.8rem;display:flex;flex-direction:column;justify-content:flex-end;color:var(--azul);text-align:center}
+  .puesto b{font-size:2rem}
+  .p1{height:220px;background:#B9975B}.p2{height:170px;background:#cbd5e1}.p3{height:130px;background:#fdba74}
+  .nube{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.4rem;min-height:200px;align-items:center;margin-top:1rem}
+  .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
+
+  body.alumno .tabs{display:none}
+  body.control #clase{display:none!important}
+  body.control .tabs{display:none}
+  body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
+  .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
+  .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
+  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
+</nav>
+
+<!-- ================= CLASE (docente) ================= -->
+<section id="clase" class="vista on">
+
+  <img id="logo-up" class="logo-up docente-only" src="logo-up.png" alt="Universidad Panamericana">
+
+  <div id="slides">
+
+<article class="slide on">
+      <div class="centro">
+        <img class="logo-portada" src="logo-up.png" alt="Universidad Panamericana">
+        <p>Álgebra · Bloque básico · MAT 0010</p>
+        <h1>Unidad 2: Números complejos</h1>
+        <p><b>Temas 2.5, 2.7, 2.8 y 2.9</b></p>
+        <p style="opacity:.8;margin-top:1rem">Dr. J. Adrián Cerda R.</p>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>🎯 Objetivos de la sesión</h2>
+      <ol>
+        <li>Expresar un complejo en forma polar y pasar de una forma a otra.</li>
+        <li>Interpretar geométricamente la suma, el producto, el cociente y la conjugación.</li>
+        <li>Calcular potencias con la fórmula de De Moivre.</li>
+        <li>Obtener todas las raíces $n$-ésimas de un complejo.</li>
+      </ol>
+    </article>
+
+<article class="slide">
+      <h2>📱 Escaneen para participar</h2>
+      <div class="centro">
+        <div class="qr-box"><div id="qr"></div></div>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>📊 Encuesta rápida</h2>
+      <p id="enc-pregunta"></p>
+      <div id="enc-barras" style="margin-top:.6rem"></div>
+      <p style="opacity:.8;margin-top:.8rem">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>
+    </article>
+
+    <article class="slide">
+      <h2>2.5 Forma polar</h2>
+      <p>Para $z=a+bi\neq 0$ sean $r=|z|=\sqrt{a^2+b^2}$ y $\theta$ el ángulo que $z$ forma con el eje real positivo. Entonces:</p>
+      <div class="caja centro">$z=r(\cos\theta+i\sin\theta)$</div>
+      <ul>
+        <li>$r\geq 0$ es el <b>módulo</b>.</li>
+        <li>$\theta$ es un <b>argumento</b>. Hay infinitos, que difieren en múltiplos de $2\pi$. El argumento principal se toma en $[0,2\pi)$.</li>
+      </ul>
+      <p>Abreviatura: $\operatorname{cis}\theta=\cos\theta+i\sin\theta$.</p>
+    </article>
+
+    <article class="slide">
+      <h2>2.5 De forma rectangular a polar</h2>
+      <ol>
+        <li>Calcule $r=\sqrt{a^2+b^2}$.</li>
+        <li>Obtenga $\theta$ con $\tan\theta=\frac{b}{a}$, cuidando el cuadrante.</li>
+      </ol>
+      <div class="caja"><p><b>(a)</b> $1+i$: $r=\sqrt2$, $\tan\theta=1$, primer cuadrante: $\theta=\frac{\pi}{4}$. Así $1+i=\sqrt2\left(\cos\frac{\pi}{4}+i\sin\frac{\pi}{4}\right)$.</p>
+        <p><b>(b)</b> $-1-i$: $r=\sqrt2$, $\tan\theta=1$, tercer cuadrante: $\theta=\pi+\frac{\pi}{4}=\frac{5\pi}{4}$.</p></div>
+      <p>Cuidado: la función arcotangente da un ángulo en $\left(-\frac\pi2,\frac\pi2\right)$. Si $a\lt 0$, hay que sumar $\pi$.</p>
+    </article>
+
+    <article class="slide">
+      <h2>2.5 De forma polar a rectangular y notación de Euler</h2>
+      <div class="caja"><p>$2\left(\cos\frac{\pi}{3}+i\sin\frac{\pi}{3}\right)=2\left(\frac12+\frac{\sqrt3}{2}i\right)=1+\sqrt3\,i$.</p></div>
+      <p>Fórmula de Euler: $e^{i\theta}=\cos\theta+i\sin\theta$. Así $z=re^{i\theta}$, notación compacta que facilita las operaciones.</p>
+      <div class="caja"><p>Ejemplo: $e^{i\pi}=-1$, es decir, $e^{i\pi}+1=0$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>2.5 Producto y cociente en forma polar</h2>
+      <div class="caja centro" style="font-size:.95rem">$r_1(\cos\theta_1+i\sin\theta_1)\cdot r_2(\cos\theta_2+i\sin\theta_2)=r_1r_2\left[\cos(\theta_1+\theta_2)+i\sin(\theta_1+\theta_2)\right]$</div>
+      <p>Se multiplican los módulos y se suman los argumentos. En el cociente se dividen los módulos y se restan los argumentos.</p>
+      <div class="caja"><p>Ejemplo: $2\left(\cos\frac\pi6+i\sin\frac\pi6\right)\cdot 3\left(\cos\frac\pi3+i\sin\frac\pi3\right)=6\left(\cos\frac\pi2+i\sin\frac\pi2\right)=6i$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>2.7 Interpretación geométrica: suma</h2>
+      <p>Los complejos se suman como vectores, con la <b>regla del paralelogramo</b>.</p>
+      <div class="caja"><p>$(1+2i)+(3-i)=4+i$: el vector $(1,2)$ más el vector $(3,-1)$ da $(4,1)$.</p></div>
+      <p>La diferencia $z-w$ es el vector que va de $w$ a $z$. Su longitud $|z-w|$ es la distancia entre $z$ y $w$.</p>
+    </article>
+
+    <article class="slide">
+      <h2>2.7 Interpretación geométrica: producto</h2>
+      <p>Multiplicar $z$ por $w$ hace dos cosas:</p>
+      <ul>
+        <li><b>Escala</b> por $|w|$: $|zw|=|z|\,|w|$.</li>
+        <li><b>Gira</b> un ángulo $\arg w$: $\arg(zw)=\arg z+\arg w$.</li>
+      </ul>
+      <div class="caja"><p>Multiplicar por $i$ gira $90^\circ$ en sentido antihorario, porque $|i|=1$ y $\arg i=\frac\pi2$. Ejemplo: $(1+i)\,i=i+i^2=-1+i$. El punto $(1,1)$ pasa a $(-1,1)$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>2.7 Interpretación geométrica: cociente</h2>
+      <p>Dividir entre $w$ escala por $\frac{1}{|w|}$ y gira $-\arg w$.</p>
+      <div class="caja"><p>Ejemplo: $\frac{2}{1+i}=1-i$.</p>
+        <p>Módulos: $\frac{|2|}{|1+i|}=\frac{2}{\sqrt2}=\sqrt2=|1-i|$.</p>
+        <p>Argumentos: $0-\frac\pi4=-\frac\pi4$, que es el argumento de $1-i$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>2.7 Resumen geométrico</h2>
+      <table style="width:100%;font-size:.95rem;border-collapse:collapse">
+        <tr><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Operación</th><th style="text-align:left;padding:.3rem;border-bottom:2px solid currentColor">Efecto en el plano</th></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Suma $z+w$</td><td style="padding:.3rem;border-bottom:1px solid #8884">Regla del paralelogramo</td></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Conjugado $\bar z$</td><td style="padding:.3rem;border-bottom:1px solid #8884">Reflexión respecto al eje real</td></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Producto $zw$</td><td style="padding:.3rem;border-bottom:1px solid #8884">Escala $|w|$ y giro $\arg w$</td></tr>
+        <tr><td style="padding:.3rem;border-bottom:1px solid #8884">Cociente $z/w$</td><td style="padding:.3rem;border-bottom:1px solid #8884">Escala $1/|w|$ y giro $-\arg w$</td></tr>
+        <tr><td style="padding:.3rem">Potencia $z^n$</td><td style="padding:.3rem">Escala $|z|^n$ y giro $n\arg z$</td></tr>
+      </table>
+    </article>
+
+    <article class="slide">
+      <h2>2.8 Fórmula de De Moivre</h2>
+      <div class="caja centro">$\left[r(\cos\theta+i\sin\theta)\right]^n=r^n(\cos n\theta+i\sin n\theta)$, para $n\in\mathbb{N}$</div>
+      <p><b>Idea de la demostración</b> (inducción sobre $n$). El caso $n=1$ es trivial. Si vale para $n$, la potencia $n+1$ es el producto de la potencia $n$ por $r(\cos\theta+i\sin\theta)$. Por la regla del producto en polar, el módulo es $r^{n+1}$ y el argumento es $n\theta+\theta=(n+1)\theta$.</p>
+      <div class="caja"><p>Para $n$ negativo, use $z^{-n}=\frac{1}{z^n}$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>🧠 Ejercicio para la clase</h2>
+      <div id="reto-vista"></div>
+    </article>
+
+    <article class="slide">
+      <h2>2.8 Ejemplos</h2>
+      <div class="caja"><p><b>(a)</b> $(1+i)^8$: $1+i=\sqrt2\left(\cos\frac\pi4+i\sin\frac\pi4\right)$. Entonces $(1+i)^8=(\sqrt2)^8\left(\cos 2\pi+i\sin 2\pi\right)=16$.</p></div>
+      <div class="caja"><p><b>(b)</b> $(\sqrt3+i)^6$: $\sqrt3+i=2\left(\cos\frac\pi6+i\sin\frac\pi6\right)$. Entonces $(\sqrt3+i)^6=64\left(\cos\pi+i\sin\pi\right)=-64$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>2.8 Aplicación: identidades trigonométricas</h2>
+      <p>Con $n=3$, desarrolle:</p>
+      <div class="caja"><p>$(\cos\theta+i\sin\theta)^3=\cos^3\theta+3i\cos^2\theta\sin\theta-3\cos\theta\sin^2\theta-i\sin^3\theta$.</p>
+        <p>Por De Moivre, también es $\cos3\theta+i\sin3\theta$. Igualando partes reales e imaginarias:</p>
+        <p>$\cos3\theta=\cos^3\theta-3\cos\theta\sin^2\theta$ &nbsp; y &nbsp; $\sin3\theta=3\cos^2\theta\sin\theta-\sin^3\theta$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>2.9 Raíces $n$-ésimas</h2>
+      <p>Si $z=r(\cos\theta+i\sin\theta)\neq 0$, sus raíces $n$-ésimas son:</p>
+      <div class="caja centro" style="font-size:.95rem">$w_k=\sqrt[n]{r}\left(\cos\frac{\theta+2\pi k}{n}+i\sin\frac{\theta+2\pi k}{n}\right)$, &nbsp; $k=0,1,\dots,n-1$</div>
+      <ul>
+        <li>Hay exactamente $n$ raíces distintas.</li>
+        <li>Están sobre una circunferencia de radio $\sqrt[n]{r}$, separadas por ángulos iguales de $\frac{2\pi}{n}$.</li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>2.9 Ejemplo: raíces cúbicas de $1$</h2>
+      <p>$1=\cos 0+i\sin 0$, con $r=1$ y $\theta=0$. Con $n=3$ los argumentos son $\frac{2\pi k}{3}$, para $k=0,1,2$.</p>
+      <div class="caja"><p>$w_0=1$, &nbsp; $w_1=-\frac12+\frac{\sqrt3}{2}i$, &nbsp; $w_2=-\frac12-\frac{\sqrt3}{2}i$.</p>
+        <p>Verificación: $w_1^3=\cos 2\pi+i\sin 2\pi=1$ ✓.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>2.9 Ejemplo: raíces cúbicas de $-8$</h2>
+      <p>$-8=8(\cos\pi+i\sin\pi)$. El módulo de cada raíz es $\sqrt[3]{8}=2$, y los argumentos son $\frac{\pi+2\pi k}{3}$.</p>
+      <div class="caja"><p>$k=0$: $2\left(\cos\frac\pi3+i\sin\frac\pi3\right)=1+\sqrt3\,i$.</p>
+        <p>$k=1$: $2(\cos\pi+i\sin\pi)=-2$.</p>
+        <p>$k=2$: $2\left(\cos\frac{5\pi}{3}+i\sin\frac{5\pi}{3}\right)=1-\sqrt3\,i$.</p>
+        <p>Verificación de $-2$: $(-2)^3=-8$ ✓.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>2.9 Ejemplos: raíces cuadradas</h2>
+      <div class="caja"><p><b>(a)</b> $z^2=i$. Como $i=\cos\frac\pi2+i\sin\frac\pi2$, las raíces tienen módulo $1$ y argumentos $\frac{\pi/2+2\pi k}{2}$: $\frac\pi4$ y $\frac{5\pi}{4}$.</p>
+        <p>Raíces: $\frac{\sqrt2}{2}(1+i)$ y $-\frac{\sqrt2}{2}(1+i)$.</p></div>
+      <div class="caja"><p><b>(b)</b> $z^2=-4$: $z=\pm 2i$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>Aplicación: sistema trifásico balanceado</h2>
+      <p>En un sistema trifásico equilibrado, las tres tensiones tienen el mismo módulo y están desfasadas $120^\circ$ entre sí. Se representan como las raíces cúbicas de $1$.</p>
+      <div class="caja"><p>$1,\ -\frac12+\frac{\sqrt3}{2}i,\ -\frac12-\frac{\sqrt3}{2}i$.</p>
+        <p>Su suma es $0$. Por eso, en un sistema balanceado, la suma de las tres tensiones es nula.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>Aplicación: factorizar $x^4+4$ en $\mathbb{R}$</h2>
+      <p>Las raíces de $x^4=-4$ tienen módulo $\sqrt[4]{4}=\sqrt2$. Sus argumentos son $\frac{\pi+2\pi k}{4}$, y las raíces son $\pm1\pm i$.</p>
+      <div class="caja"><p>Agrupando conjugados: $(x-1-i)(x-1+i)=x^2-2x+2$ y $(x+1-i)(x+1+i)=x^2+2x+2$.</p>
+        <p>Así $x^4+4=(x^2+2x+2)(x^2-2x+2)$. Verificación: $(x^2+2)^2-(2x)^2=x^4+4$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>2.9 Método general</h2>
+      <ol>
+        <li>Escriba $z$ en forma polar: obtenga $r$ y $\theta$.</li>
+        <li>Para potencias, use De Moivre: el módulo es $r^n$ y el argumento es $n\theta$.</li>
+        <li>Para raíces, use $\sqrt[n]{r}$ y $\frac{\theta+2\pi k}{n}$, con $k=0,\dots,n-1$.</li>
+        <li>Verifique: elevar cada raíz a la $n$ debe dar $z$.</li>
+        <li>Convierta a forma rectangular si el problema lo pide.</li>
+      </ol>
+    </article>
+
+    <article class="slide">
+      <h2>☁️ ¿Qué te llevas de la clase de hoy?</h2>
+      <p>Una palabra o una frase corta. Aparecerá en vivo.</p>
+      <div class="nube" id="nube"></div>
+    </article>
+
+    <article class="slide">
+      <h2>🏅 Podio de aciertos en retos</h2>
+      <div class="podio" id="podio"></div>
+      <p class="centro" id="podio-aviso" style="opacity:.8"></p>
+    </article>
+
+    <article class="slide">
+      <h2>📖 Bibliografía sugerida</h2>
+      <ul>
+        <li><b>Variable compleja:</b> Churchill, R. V. y Brown, J. W., <i>Variable compleja y aplicaciones</i> (forma polar, De Moivre, raíces).</li>
+        <li><b>Variable compleja:</b> Spiegel, M. R., <i>Variables complejas</i> (serie Schaum).</li>
+        <li><b>Álgebra:</b> Swokowski, E. W. y Cole, J. A., <i>Álgebra y trigonometría con geometría analítica</i> (números complejos en forma polar).</li>
+      </ul>
+      <p style="opacity:.75;font-size:1rem;margin-top:.8rem">Verifique edición y numeración de capítulos antes de citarlos en material formal.</p>
+    </article>
+
+  </div>
+
+  <div class="ctrl docente-only">
+    <button class="b" id="prev">◀</button>
+    <span id="cnt"></span>
+    <button class="b" id="next">▶</button>
+    <button class="b" id="ctrl-abrir" title="Abrir el control de práctica en una ventana aparte">🎛 Control</button>
+    <button class="b" id="reset" title="Borrar participaciones y empezar de nuevo">⟲ Reiniciar</button>
+  </div>
+
+  <!-- Vista del alumno: lo que se muestra según la diapositiva actual -->
+  <div class="card alumno-only" id="vivo">
+    <h2 id="v-titulo" style="color:var(--verde-claro);margin-bottom:.6rem">Conectando…</h2>
+    <div id="v-cuerpo"></div>
+  </div>
+</section>
+
+<!-- ================= PRÁCTICA ================= -->
+<section id="practica" class="vista">
+  <div class="card">
+    <h2 style="color:var(--verde-claro);margin-bottom:.6rem">Control de práctica en vivo</h2>
+    <p>Los alumnos ven el mismo ejercicio en su celular. La respuesta correcta no aparece en la pantalla hasta que usted la revele.</p>
+    <p style="margin-top:.8rem"><b>1.</b> Elija un ejercicio y pulse <b>Abrir</b>. La pantalla pasa a la diapositiva de práctica.</p>
+    <p><b>2.</b> Cuando los alumnos hayan respondido, pulse <b>Revelar respuesta</b>.</p>
+    <p><b>3.</b> Pulse <b>Cerrar</b> para volver a la espera.</p>
+    <select id="sel-reto" style="margin-top:.8rem"></select>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn" id="abrir">▶ Abrir ejercicio</button>
+      <button class="btn" id="revelar">👁 Revelar respuesta</button>
+      <button class="btn" id="cerrar" style="background:#b91c1c">■ Cerrar</button>
+    </div>
+    <p id="ctrl-estado" class="msg"></p>
+    <div style="margin-top:1.2rem;border-top:1px solid var(--borde);padding-top:.9rem">
+      <p><b>Encuesta rápida</b> (diapositiva 4)</p>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn" id="revelar-enc">👁 Revelar respuesta</button>
+        <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos y reiniciar encuesta</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ==================== CONFIGURACIÓN ==================== */
+const SALA = 'algebra-u1';
+const CONFIG = {
+  firebase: {
+    apiKey: "",            // Opcional: copiar de Configuración del proyecto → Tus apps (si la conexión falla)
+    authDomain: "clases-algebra-slides.firebaseapp.com",
+    databaseURL: "https://clases-algebra-slides-default-rtdb.firebaseio.com",
+    projectId: "clases-algebra-slides",
+    storageBucket: "",     // Opcional: solo lo usa Storage
+    messagingSenderId: "", // Opcional: solo lo usa Cloud Messaging
+    appId: ""              // Opcional: copiar de Configuración del proyecto → Tus apps
+  }
+};
+const R = 'sala/' + SALA;
+const esAlumno = new URLSearchParams(location.search).has('p');
+if (esAlumno) document.body.classList.add('alumno');
+const CONTROL = new URLSearchParams(location.search).has('control');
+if (CONTROL) document.body.classList.add('control');
+const $ = id => document.getElementById(id);
+const linkAlumno = location.href.split('?')[0] + '?p=1';
+
+// Diapositivas que son actividades en vivo (índice → tipo)
+const TIPO = {2:'qr', 3:'encuesta', 13:'reto', 23:'palabras', 24:'podio'};
+
+const ENCUESTA = {
+  q: String.raw`¿Cuál es el módulo de $1+i$?`,
+  o: [String.raw`$\sqrt2$`, String.raw`$2$`, String.raw`$1$`, String.raw`$0$`],
+  a: 0
+};
+
+/* ==================== UTILIDADES ==================== */
+function mates(el){
+  if(typeof renderMathInElement!=='function') return;
+  renderMathInElement(el,{
+
+    macros:{'\\distinto':'\\mathrel{\\mathrlap{\\,/}{=}}'},    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  });
+}
+function barajar(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function aArray(v){ return Array.isArray(v) ? v : Object.values(v || {}); }
+const VERSION_KEY = () => `${SALA}-${VER}-`;
+let VER = '0';
+const flag = k => localStorage.getItem(VERSION_KEY() + k) === '1';
+const setFlag = k => localStorage.setItem(VERSION_KEY() + k, '1');
+const lsGet = k => { try { return localStorage.getItem(VERSION_KEY() + k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(VERSION_KEY() + k, v); } catch(e){} };
+
+// Estado compartido y datos en vivo
+let ESTADO = {slide:0, reto:null};
+let DATOS = {votos:{}, respuestas:{}, nube:{}};
+
+/* ==================== FIREBASE ==================== */
+const FB_OK = typeof firebase !== 'undefined';
+const STUB_REF = {on(){}, once(){}, push(){ return {}; }, set(){ return Promise.resolve(); },
+                  update(){ return Promise.resolve(); }, remove(){ return Promise.resolve(); }};
+let db = {ref(){ return STUB_REF; }};
+if (FB_OK){
+  try { firebase.initializeApp(CONFIG.firebase); db = firebase.database(); }
+  catch(e){ console.error('Firebase: ', e); }
+} else {
+  console.warn('Firebase no cargó: la clase funciona, sin conexión en vivo.');
+}
+
+db.ref(R + '/ver').on('value', s => {
+  VER = s.val() || '0';
+  renderAlumno();
+});
+db.ref(R + '/estado').on('value', s => {
+  ESTADO = s.val() || {slide:0, reto:null};
+  if (esAlumno){ renderAlumno(); return; }
+  // La ventana principal sigue la diapositiva que marque el control de práctica
+  if (!CONTROL && typeof ESTADO.slide === 'number' && ESTADO.slide !== k) mostrar(ESTADO.slide);
+  renderDocenteVivo();
+});
+db.ref(R + '/votos').on('value', s => { DATOS.votos = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/respuestas').on('value', s => { DATOS.respuestas = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/nube').on('value', s => { DATOS.nube = s.val() || {}; renderDocenteVivo(); });
+
+/* ==================== CLASE: DIAPOSITIVAS (docente) ==================== */
+const slides = [...document.querySelectorAll('#slides .slide')];
+let k = 0;
+
+function mostrar(n){
+  k = Math.max(0, Math.min(n, slides.length - 1));
+  slides.forEach((s, i) => s.classList.toggle('on', i === k));
+  $('cnt').textContent = (k + 1) + ' / ' + slides.length;
+  $('logo-up').style.display = k === 0 ? 'none' : 'block';
+  mates($('clase'));
+}
+function ir(n){
+  mostrar(n);
+  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
+  renderDocenteVivo();
+}
+$('next').onclick = () => ir(k + 1);
+$('prev').onclick = () => ir(k - 1);
+document.addEventListener('keydown', e => {
+  if (esAlumno || CONTROL || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!$('clase').classList.contains('on')) return;
+  if (['ArrowRight',' ','PageDown'].includes(e.key)){ e.preventDefault(); ir(k + 1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
+});
+
+/* Borra registros uno por uno. Así no depende de permisos sobre el nodo padre
+   (en las reglas suele permitirse escribir solo en votos/$id, nube/$id, respuestas/$reto/$nombre). */
+function vaciarColeccion(ruta){
+  return db.ref(R + '/' + ruta).once('value').then(s => {
+    const v = s.val() || {};
+    return Promise.all(Object.keys(v).map(c => db.ref(R + '/' + ruta + '/' + c).remove()));
+  });
+}
+function vaciarRespuestas(){
+  return db.ref(R + '/respuestas').once('value').then(s => {
+    const v = s.val() || {};
+    const tareas = [];
+    Object.keys(v).forEach(t => Object.keys(v[t] || {}).forEach(n =>
+      tareas.push(db.ref(R + '/respuestas/' + t + '/' + n).remove())));
+    return Promise.all(tareas);
+  });
+}
+function avisarError(e){ alert('No se pudo completar. Revise la conexión o las reglas de Firebase.\n' + (e && e.message ? e.message : e)); }
+
+$('reset').onclick = () => {
+  if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
+  Promise.all([vaciarColeccion('votos'), vaciarColeccion('nube'), vaciarRespuestas()])
+    .then(() => db.ref(R + '/estado').update({slide: k, reto: null, encuestaRevelada: false}))
+    .then(() => db.ref(R + '/ver').set(String(Date.now())))
+    .catch(avisarError);
+};
+
+$('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
+
+/* ==================== PESTAÑAS ==================== */
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
+    mates($(b.dataset.v));
+  };
+});
+if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
+
+/* ==================== DOCENTE: QR, retos y resultados ==================== */
+if (!esAlumno){
+  if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
+  $('enc-pregunta').innerHTML = ENCUESTA.q;
+
+  $('abrir').onclick = () => {
+    const i = +$('sel-reto').value;
+    const perm = barajar([...Array(BANCO[i].o.length).keys()]);
+    ir(SLIDE_RETO);
+    db.ref(R + '/estado/reto').set({i, perm, t: Date.now(), revelada: false});
+  };
+  $('revelar').onclick = () => {
+    if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
+  };
+  $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
+  $('borrar-votos').onclick = () => {
+    if (!confirm('¿Borrar los votos de la encuesta rápida?')) return;
+    vaciarColeccion('votos')
+      .then(() => db.ref(R + '/estado').update({encuestaRevelada: false}))
+      .catch(avisarError);
+  };
+  $('revelar-enc').onclick = () => db.ref(R + '/estado').update({encuestaRevelada: true});
+}
+
+// Barras: etiquetas (HTML/LaTeX), cuentas y marca opcional de correcta
+function barras(cont, etiquetas, cuentas, correcta){
+  cont.innerHTML = '';
+  const total = cuentas.reduce((a, b) => a + b, 0) || 1;
+  etiquetas.forEach((t, j) => {
+    const f = document.createElement('div');
+    f.className = 'barra-fila' + (j === correcta ? ' ok-fila' : '');
+    f.innerHTML = `<div class="etq">${t}</div>
+      <div class="pista"><div class="relleno" style="width:${cuentas[j] / total * 100}%"></div></div>
+      <div class="conteo">${cuentas[j]}</div>`;
+    cont.appendChild(f);
+  });
+  mates(cont);
+}
+
+function contar(obj, n){
+  const c = Array(n).fill(0);
+  Object.values(obj || {}).forEach(v => { if (c[v.op] !== undefined) c[v.op]++; });
+  return c;
+}
+
+// Podio: aciertos de cada alumno en todos los retos
+function ranking(){
+  const agg = {};
+  Object.values(DATOS.respuestas || {}).forEach(reto => {
+    Object.values(reto || {}).forEach(v => {
+      agg[v.n] = agg[v.n] || {n: v.n, ok: 0, tot: 0};
+      agg[v.n].tot++;
+      if (v.ok) agg[v.n].ok++;
+    });
+  });
+  return Object.values(agg).sort((a, b) => b.ok - a.ok || a.tot - b.tot || a.n.localeCompare(b.n)).slice(0, 3);
+}
+
+function renderDocenteVivo(){
+  if (esAlumno) return;
+
+  // Encuesta
+  if (k === 2 || document.querySelectorAll('#slides .slide')[2]){
+    const c = contar(DATOS.votos, ENCUESTA.o.length);
+    barras($('enc-barras'), ENCUESTA.o, c, ESTADO.encuestaRevelada ? ENCUESTA.a : -1);
+  }
+
+  // Práctica en vivo (diapositiva 9): la respuesta solo aparece al revelarla
+  if (ESTADO.reto){
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const correcta = perm.indexOf(p.a);
+    const ops = aArray(perm).map(orig => p.o[orig]);
+    const entradas = DATOS.respuestas[abierto] || {};
+    const lista = Object.values(entradas);
+    const aciertos = lista.filter(v => v.ok).length;
+    $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
+      `<div id="reto-bar"></div>` +
+      `<p class="centro" style="margin-top:.6rem">Respuestas: ${lista.length}${revelada ? ' · Correctas: ' + aciertos : ''}</p>` +
+      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>');
+    barras($('reto-bar'), ops, contar(entradas, ops.length), revelada ? correcta : -1);
+    mates($('reto-vista'));
+    $('ctrl-estado').textContent = `Ejercicio ${i + 1} abierto · Respuestas: ${lista.length} · ${revelada ? 'Respuesta revelada' : 'Sin revelar'}`;
+    $('revelar').disabled = revelada;
+  } else {
+    $('reto-vista').innerHTML = '<p class="centro" style="opacity:.8">Abra un ejercicio desde la pestaña Práctica.</p>';
+    $('ctrl-estado').textContent = 'No hay ejercicio abierto.';
+    $('revelar').disabled = true;
+  }
+
+  // Nube de palabras (diapositiva 9)
+  const colores = ['#e7c99a','#B9975B','#ffffff','#ffffff','#c9a0ad'];
+  $('nube').innerHTML = '';
+  Object.values(DATOS.nube).forEach((v, n) => {
+    const s = document.createElement('span');
+    s.className = 'palabra';
+    s.style.color = colores[n % colores.length];
+    s.textContent = v.t;
+    $('nube').appendChild(s);
+  });
+
+  // Podio (diapositiva 11)
+  const top = ranking();
+  $('podio').innerHTML = '';
+  if (!top.length){
+    $('podio-aviso').textContent = 'Aún no hay respuestas con nombre en los retos.';
+  } else {
+    $('podio-aviso').textContent = '';
+    [1, 0, 2].forEach(j => {
+      const r = top[j];
+      if (!r) return;
+      const d = document.createElement('div');
+      d.className = 'puesto p' + (j + 1);
+      d.innerHTML = `<b>${['🥇','🥈','🥉'][j]}</b><h3>${r.n}</h3><small>${r.ok} de ${r.tot} correctas</small>`;
+      $('podio').appendChild(d);
+    });
+  }
+}
+
+/* ==================== ALUMNO: vista en vivo ==================== */
+function renderAlumno(){
+  if (!esAlumno) return;
+  const s = ESTADO.slide ?? 0;
+  const tipo = TIPO[s];
+  const t = $('v-titulo'), c = $('v-cuerpo');
+  c.innerHTML = '';
+
+  if (tipo === 'encuesta'){
+    t.textContent = '📊 Encuesta rápida';
+    c.innerHTML = `<p>${ENCUESTA.q}</p>`;
+    if (flag('enc')){
+      c.insertAdjacentHTML('beforeend', '<p class="msg">Ya respondiste ✅</p>');
+    } else {
+      const ops = document.createElement('div');
+      ops.className = 'ops';
+      ENCUESTA.o.forEach((txt, j) => {
+        const b = document.createElement('button');
+        b.className = 'op';
+        b.innerHTML = txt;
+        b.onclick = () => {
+          db.ref(R + '/votos').push({op: j, t: Date.now()});
+          setFlag('enc');
+          renderAlumno();
+        };
+        ops.appendChild(b);
+      });
+      c.appendChild(ops);
+    }
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'reto'){
+    t.textContent = '🧠 Ejercicio para la clase';
+    if (!ESTADO.reto){
+      c.innerHTML = '<p>Esperando que el docente abra un ejercicio…</p>';
+      return;
+    }
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const clave = 'reto-' + abierto;
+    const previa = lsGet(clave);
+    const elegida = lsGet(clave + '-op');
+    c.innerHTML = `<div class="enun">${p.q}</div>
+      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${NOMBRE.replace(/"/g,'')}">
+      <div class="ops"></div><div class="msg" id="msg-reto"></div><div id="res-reto"></div>`;
+    const cont = c.querySelector('.ops');
+    const bloqueado = previa !== null || revelada;
+    aArray(perm).forEach((orig, j) => {
+      const b = document.createElement('button');
+      b.className = 'op';
+      b.innerHTML = p.o[orig];
+      b.disabled = bloqueado;
+      if (revelada && orig === p.a) b.classList.add('ok');
+      if (elegida === String(j) && previa === '0') b.classList.add('ko');
+      b.onclick = () => {
+        const n = NOMBRE.trim();
+        if (!n){ $('msg-reto').textContent = 'Escribe tu nombre antes de responder.'; return; }
+        const key = n.replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
+        const ok = orig === p.a;
+        db.ref(`${R}/respuestas/${abierto}/${key}`).set({n, op: j, ok, t: Date.now()});
+        lsSet(clave, ok ? '1' : '0');
+        lsSet(clave + '-op', String(j));
+        renderAlumno();
+      };
+      cont.appendChild(b);
+    });
+    $('nombre-alumno').oninput = e => { NOMBRE = e.target.value; };
+    let msg = '';
+    if (previa === '1') msg = '¡Correcta! ✅';
+    else if (previa === '0') msg = 'Incorrecta ❌';
+    else if (revelada) msg = 'La respuesta ya fue revelada.';
+    $('msg-reto').textContent = msg;
+    if (revelada) $('res-reto').innerHTML = explicacion(p);
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'palabras'){
+    t.textContent = '☁️ ¿Qué te llevas de hoy?';
+    c.innerHTML = `<input id="palabra" placeholder="Una palabra o una frase corta" maxlength="120">
+      <button class="btn" id="btn-palabra">Enviar</button><div class="msg" id="msg-palabra"></div>`;
+    if (flag('palabra')){
+      $('msg-palabra').textContent = 'Ya enviaste tu respuesta ✅';
+      $('btn-palabra').disabled = true;
+    }
+    $('btn-palabra').onclick = () => {
+      const txt = $('palabra').value.trim().slice(0, 120);
+      if (!txt) return;
+      db.ref(R + '/nube').push({t: txt});
+      setFlag('palabra');
+      renderAlumno();
+    };
+    return;
+  }
+
+  if (tipo === 'podio'){
+    t.textContent = '🏅 Podio';
+    c.innerHTML = '<p>Mira el podio en la pantalla del docente 👀</p>';
+    return;
+  }
+
+  t.textContent = s === 0 ? 'Bienvenidos' : 'Mira la pantalla 👀';
+  c.innerHTML = `<p>Sigue la clase en la pantalla. La actividad aparecerá aquí cuando el docente la abra.</p>`;
+}
+
+/* ==================== PRÁCTICA: banco de ejercicios ==================== */
+/* n = nivel, a = índice de la opción correcta antes de barajar */
+const BANCO=[
+  {n:1, q:String.raw`¿Cuál es el módulo de $z=3+4i$?`,
+   o:[String.raw`$7$`, String.raw`$5$`, String.raw`$\sqrt7$`, String.raw`$25$`], a:1,
+   ex:[String.raw`$|z|=\sqrt{3^2+4^2}$.`, String.raw`$\sqrt{25}=5$.`]},
+  {n:1, q:String.raw`¿Cuál es el argumento principal de $z=1+i$, en $[0,2\pi)$?`,
+   o:[String.raw`$\frac{\pi}{2}$`, String.raw`$\frac{3\pi}{4}$`, String.raw`$\frac{5\pi}{4}$`, String.raw`$\frac{\pi}{4}$`], a:3,
+   ex:[String.raw`$1+i$ está en el primer cuadrante, con $\tan\theta=1$.`, String.raw`Por eso $\theta=\frac{\pi}{4}$.`]},
+  {n:1, q:String.raw`¿Cuál es la forma polar de $-1$?`,
+   o:[String.raw`$1\,(\cos\pi+i\sin\pi)$`, String.raw`$\cos 0+i\sin 0$`, String.raw`$\cos\frac{\pi}{2}+i\sin\frac{\pi}{2}$`, String.raw`$2(\cos\pi+i\sin\pi)$`], a:0,
+   ex:[String.raw`$r=|-1|=1$ y $\theta=\pi$, sobre el eje real negativo.`, String.raw`Así $-1=\cos\pi+i\sin\pi$.`]},
+  {n:1, q:String.raw`Exprese $\sqrt3+i$ en forma polar.`,
+   o:[String.raw`$2\left(\cos\frac{\pi}{3}+i\sin\frac{\pi}{3}\right)$`, String.raw`$\sqrt2\left(\cos\frac{\pi}{4}+i\sin\frac{\pi}{4}\right)$`, String.raw`$2\left(\cos\frac{\pi}{6}+i\sin\frac{\pi}{6}\right)$`, String.raw`$4\left(\cos\frac{\pi}{6}+i\sin\frac{\pi}{6}\right)$`], a:2,
+   ex:[String.raw`$r=\sqrt{3+1}=2$, con $\cos\theta=\frac{\sqrt3}{2}$ y $\sin\theta=\frac12$.`, String.raw`Así $\theta=\frac{\pi}{6}$.`]},
+  {n:1, q:String.raw`¿Cuál es el argumento principal de $-1-i$, en $[0,2\pi)$?`,
+   o:[String.raw`$\frac{\pi}{4}$`, String.raw`$\frac{5\pi}{4}$`, String.raw`$\frac{3\pi}{4}$`, String.raw`$\frac{7\pi}{4}$`], a:1,
+   ex:[String.raw`$-1-i$ está en el tercer cuadrante, con $\tan\theta=1$.`, String.raw`Por eso $\theta=\pi+\frac{\pi}{4}=\frac{5\pi}{4}$.`]},
+  {n:1, q:String.raw`¿Cuál es la forma rectangular de $2\left(\cos\frac{\pi}{3}+i\sin\frac{\pi}{3}\right)$?`,
+   o:[String.raw`$\sqrt3+i$`, String.raw`$2+\sqrt3\,i$`, String.raw`$\frac12+\frac{\sqrt3}{2}i$`, String.raw`$1+\sqrt3\,i$`], a:3,
+   ex:[String.raw`$\cos\frac{\pi}{3}=\frac12$ y $\sin\frac{\pi}{3}=\frac{\sqrt3}{2}$.`, String.raw`Multiplique por $2$: $1+\sqrt3\,i$.`]},
+  {n:2, q:String.raw`Si $z=2\left(\cos\frac{\pi}{6}+i\sin\frac{\pi}{6}\right)$ y $w=3\left(\cos\frac{\pi}{3}+i\sin\frac{\pi}{3}\right)$, ¿cuál es $zw$?`,
+   o:[String.raw`$6i$`, String.raw`$6$`, String.raw`$-6i$`, String.raw`$5i$`], a:0,
+   ex:[String.raw`Multiplique módulos y sume argumentos: $2\cdot 3=6$ y $\frac{\pi}{6}+\frac{\pi}{3}=\frac{\pi}{2}$.`, String.raw`$6\left(\cos\frac\pi2+i\sin\frac\pi2\right)=6i$.`]},
+  {n:2, q:String.raw`Si $|z|=2$ y $|w|=5$, ¿cuánto vale $|zw|$?`,
+   o:[String.raw`$7$`, String.raw`$3$`, String.raw`$10$`, String.raw`$25$`], a:2,
+   ex:[String.raw`$|zw|=|z|\,|w|$.`, String.raw`$2\cdot 5=10$.`]},
+  {n:2, q:String.raw`¿Qué efecto geométrico tiene multiplicar un complejo por $i$?`,
+   o:[String.raw`Lo refleja respecto al eje real`, String.raw`Lo gira $90^\circ$ en sentido antihorario`, String.raw`Lo duplica`, String.raw`Lo gira $180^\circ$`], a:1,
+   ex:[String.raw`$i$ tiene módulo $1$ y argumento $\frac\pi2$.`, String.raw`Así $z\cdot i$ conserva el módulo y suma $\frac\pi2$ al argumento.`]},
+  {n:2, q:String.raw`Calcule $\frac{2}{1+i}$.`,
+   o:[String.raw`$1+i$`, String.raw`$2+2i$`, String.raw`$\frac12-\frac12 i$`, String.raw`$1-i$`], a:3,
+   ex:[String.raw`Multiplique por $\frac{1-i}{1-i}$: $\frac{2(1-i)}{(1+i)(1-i)}$.`, String.raw`El denominador es $2$: el resultado es $1-i$.`]},
+  {n:2, q:String.raw`Si $z$ tiene argumento $\frac{\pi}{4}$ y $w$ tiene argumento $\frac{\pi}{3}$, ¿cuál es el argumento de $zw$?`,
+   o:[String.raw`$\frac{7\pi}{12}$`, String.raw`$\frac{\pi}{12}$`, String.raw`$\frac{\pi}{2}$`, String.raw`$\frac{5\pi}{12}$`], a:0,
+   ex:[String.raw`Los argumentos se suman: $\frac{\pi}{4}+\frac{\pi}{3}$.`, String.raw`$\frac{3\pi}{12}+\frac{4\pi}{12}=\frac{7\pi}{12}$.`]},
+  {n:2, q:String.raw`¿Cuál es $z+w$ si $z=1+2i$ y $w=3-i$?`,
+   o:[String.raw`$2+3i$`, String.raw`$-2+3i$`, String.raw`$4+i$`, String.raw`$4-3i$`], a:2,
+   ex:[String.raw`Suma vectorial: $(1,2)+(3,-1)$.`, String.raw`Resultado: $(4,1)$, es decir, $4+i$.`]},
+  {n:3, q:String.raw`Use De Moivre para calcular $(1+i)^2$.`,
+   o:[String.raw`$2$`, String.raw`$2i$`, String.raw`$-2i$`, String.raw`$-2$`], a:1,
+   ex:[String.raw`$1+i=\sqrt2\left(\cos\frac\pi4+i\sin\frac\pi4\right)$.`, String.raw`Elevando al cuadrado: $2\left(\cos\frac\pi2+i\sin\frac\pi2\right)=2i$.`]},
+  {n:3, q:String.raw`Calcule $(1+i)^8$.`,
+   o:[String.raw`$-16$`, String.raw`$16i$`, String.raw`$8$`, String.raw`$16$`], a:3,
+   ex:[String.raw`$(\sqrt2)^8=16$ y $8\cdot\frac\pi4=2\pi$.`, String.raw`Como $\cos 2\pi=1$ y $\sin 2\pi=0$, el resultado es $16$.`]},
+  {n:3, q:String.raw`Calcule $(\sqrt3+i)^6$.`,
+   o:[String.raw`$-64$`, String.raw`$64$`, String.raw`$-64i$`, String.raw`$8$`], a:0,
+   ex:[String.raw`$\sqrt3+i=2\left(\cos\frac\pi6+i\sin\frac\pi6\right)$, así que el módulo es $2^6=64$.`, String.raw`El argumento es $6\cdot\frac\pi6=\pi$: $64(\cos\pi+i\sin\pi)=-64$.`]},
+  {n:3, q:String.raw`Calcule $\left(2\left(\cos\frac{\pi}{4}+i\sin\frac{\pi}{4}\right)\right)^3$.`,
+   o:[String.raw`$4\sqrt2+4\sqrt2\,i$`, String.raw`$-8+8i$`, String.raw`$-4\sqrt2+4\sqrt2\,i$`, String.raw`$8$`], a:2,
+   ex:[String.raw`$2^3=8$ y el argumento es $3\cdot\frac{\pi}{4}=\frac{3\pi}{4}$.`, String.raw`$8\left(-\frac{\sqrt2}{2}+i\frac{\sqrt2}{2}\right)=-4\sqrt2+4\sqrt2\,i$.`]},
+  {n:3, q:String.raw`Según De Moivre, ¿cuál es $\cos3\theta$ en función de $\cos\theta$ y $\sin\theta$?`,
+   o:[String.raw`$\cos^3\theta+3\cos\theta\sin^2\theta$`, String.raw`$\cos^3\theta-3\cos\theta\sin^2\theta$`, String.raw`$3\cos\theta-\sin^3\theta$`, String.raw`$\cos\theta\sin\theta$`], a:1,
+   ex:[String.raw`Desarrolle $(\cos\theta+i\sin\theta)^3$ y tome la parte real.`, String.raw`Los términos reales son $\cos^3\theta$ y $-3\cos\theta\sin^2\theta$.`]},
+  {n:3, q:String.raw`Calcule $\left(\cos 20^\circ+i\sin 20^\circ\right)^{9}$.`,
+   o:[String.raw`$1$`, String.raw`$i$`, String.raw`$-i$`, String.raw`$-1$`], a:3,
+   ex:[String.raw`Por De Moivre, el resultado es $\cos(9\cdot 20^\circ)+i\sin(9\cdot 20^\circ)$.`, String.raw`$9\cdot 20^\circ=180^\circ$, así que el resultado es $-1$.`]},
+  {n:4, q:String.raw`¿Cuántas raíces cúbicas distintas tiene un complejo no nulo?`,
+   o:[String.raw`$3$`, String.raw`$2$`, String.raw`$1$`, String.raw`$6$`], a:0,
+   ex:[String.raw`Un complejo no nulo tiene exactamente $n$ raíces $n$-ésimas distintas.`, String.raw`Para $n=3$, son tres.`]},
+  {n:4, q:String.raw`¿Cuál es una raíz cúbica de $1$ distinta de $1$?`,
+   o:[String.raw`$\frac12+\frac{\sqrt3}{2}i$`, String.raw`$-1$`, String.raw`$-\frac12+\frac{\sqrt3}{2}i$`, String.raw`$i$`], a:2,
+   ex:[String.raw`$1=\cos 0+i\sin 0$; con $k=1$, el argumento es $\frac{2\pi}{3}$.`, String.raw`$\cos\frac{2\pi}{3}+i\sin\frac{2\pi}{3}=-\frac12+\frac{\sqrt3}{2}i$.`]},
+  {n:4, q:String.raw`¿Cuál es una raíz cuadrada de $i$?`,
+   o:[String.raw`$\frac{\sqrt2}{2}(1-i)$`, String.raw`$\frac{\sqrt2}{2}(1+i)$`, String.raw`$1+i$`, String.raw`$i-1$`], a:1,
+   ex:[String.raw`$i=\cos\frac\pi2+i\sin\frac\pi2$, así que las raíces tienen módulo $1$.`, String.raw`Los argumentos son $\frac\pi4$ y $\frac{5\pi}{4}$. La raíz $\frac{\sqrt2}{2}(1+i)$ corresponde a $\frac\pi4$.`]},
+  {n:4, q:String.raw`Resuelva $z^2=-4$ en $\mathbb{C}$.`,
+   o:[String.raw`$z=\pm 2$`, String.raw`$z=2i$`, String.raw`$\emptyset$`, String.raw`$z=\pm 2i$`], a:3,
+   ex:[String.raw`$-4=4(\cos\pi+i\sin\pi)$.`, String.raw`Las raíces son $2\left(\cos\frac\pi2+i\sin\frac\pi2\right)=2i$ y $2\left(\cos\frac{3\pi}{2}+i\sin\frac{3\pi}{2}\right)=-2i$.`]},
+  {n:4, q:String.raw`¿Cuál es el módulo de cada raíz cuarta de $16$?`,
+   o:[String.raw`$2$`, String.raw`$4$`, String.raw`$16$`, String.raw`$\sqrt2$`], a:0,
+   ex:[String.raw`El módulo de cada raíz $n$-ésima es $\sqrt[n]{r}$.`, String.raw`$\sqrt[4]{16}=2$.`]},
+  {n:4, q:String.raw`Resuelva $x^3=-1$. ¿Cuál es la raíz real?`,
+   o:[String.raw`$1$`, String.raw`$i$`, String.raw`$-1$`, String.raw`$-i$`], a:2,
+   ex:[String.raw`$-1=\cos\pi+i\sin\pi$; los argumentos son $\frac{\pi+2\pi k}{3}$.`, String.raw`Con $k=1$: $\frac{\pi+2\pi}{3}=\pi$, así que la raíz es $-1$.`]},
+  {n:5, q:String.raw`Factorice $x^4+4$ en $\mathbb{R}$. ¿Cuál es un factor?`,
+   o:[String.raw`$x^2+4$`, String.raw`$x^2+2x+2$`, String.raw`$x^2-2x+4$`, String.raw`$x-2$`], a:1,
+   ex:[String.raw`Las raíces de $x^4=-4$ son $\pm1\pm i$.`, String.raw`Agrupando conjugados: $(x+1-i)(x+1+i)=x^2+2x+2$.`]},
+  {n:5, q:String.raw`Un sistema trifásico balanceado tiene tensiones $1$, $-\frac12+\frac{\sqrt3}{2}i$ y $-\frac12-\frac{\sqrt3}{2}i$. ¿Cuál es su suma?`,
+   o:[String.raw`$3$`, String.raw`$-1$`, String.raw`$1+i$`, String.raw`$0$`], a:3,
+   ex:[String.raw`Las tres son las raíces cúbicas de $1$.`, String.raw`$1+\left(-\frac12+\frac{\sqrt3}{2}i\right)+\left(-\frac12-\frac{\sqrt3}{2}i\right)=0$.`]},
+  {n:5, q:String.raw`¿Cuál es el argumento de la raíz cúbica de $8i$ con menor argumento positivo?`,
+   o:[String.raw`$\frac{\pi}{6}$`, String.raw`$\frac{\pi}{2}$`, String.raw`$\frac{\pi}{3}$`, String.raw`$\frac{2\pi}{3}$`], a:0,
+   ex:[String.raw`$8i=8\left(\cos\frac\pi2+i\sin\frac\pi2\right)$.`, String.raw`Los argumentos son $\frac{\pi/2+2\pi k}{3}$; con $k=0$ se obtiene $\frac{\pi}{6}$.`]},
+  {n:5, q:String.raw`Resuelva $z^3=8$. ¿Cuál es la raíz real?`,
+   o:[String.raw`$-2$`, String.raw`$2i$`, String.raw`$2$`, String.raw`$1+\sqrt3\,i$`], a:2,
+   ex:[String.raw`$8=8(\cos 0+i\sin 0)$: las raíces tienen módulo $2$.`, String.raw`Con $k=0$, $\theta=0$, así que $z=2$.`]},
+  {n:5, q:String.raw`Si $z=1+i$, ¿cuál es $2i\,z$?`,
+   o:[String.raw`$2+2i$`, String.raw`$-2+2i$`, String.raw`$-2-2i$`, String.raw`$2-2i$`], a:1,
+   ex:[String.raw`$2i(1+i)=2i+2i^2$.`, String.raw`$=2i-2=-2+2i$. El módulo se duplica y el argumento suma $\frac\pi2$.`]},
+  {n:5, q:String.raw`¿Cuál es el módulo de $\frac{(1+i)^8}{(\sqrt3+i)^6}$?`,
+   o:[String.raw`$4$`, String.raw`$\frac12$`, String.raw`$16$`, String.raw`$\frac14$`], a:3,
+   ex:[String.raw`$|(1+i)^8|=(\sqrt2)^8=16$ y $|(\sqrt3+i)^6|=2^6=64$.`, String.raw`El cociente da $\frac{16}{64}=\frac14$.`]}
+];
+
+const NIVELES = {1:'Nivel 1 · Forma polar', 2:'Nivel 2 · Interpretación geométrica', 3:'Nivel 3 · De Moivre', 4:'Nivel 4 · Raíces', 5:'Nivel 5 · Aplicaciones'};
+const SLIDE_RETO = 13;
+let NOMBRE = '';
+
+function explicacion(p){
+  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+}
+
+// Convierte LaTeX a texto legible para el selector (un <select> no renderiza fórmulas)
+function aTexto(t){
+  return t.replace(/\$/g,'')
+    .replace(/\\not=/g,'≠').replace(/\\distinto/g,'≠').replace(/\\notin/g,'∉').replace(/\\in\b/g,'∈')
+    .replace(/\\geq?/g,'≥').replace(/\\leq?/g,'≤').replace(/\\subset/g,'⊂').replace(/\\cup/g,'∪').replace(/\\cap/g,'∩').replace(/\\emptyset/g,'∅')
+    .replace(/\\mathbb\{(\w)\}/g,'$1').replace(/\\sqrt\{(\w+)\}/g,'√$1').replace(/\\sqrt(\w)/g,'√$1')
+    .replace(/\\d?frac\{(\w+)\}\{(\w+)\}/g,'$1/$2').replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,'($1)/($2)').replace(/\\lt\b/g,'<').replace(/\\gt\b/g,'>').replace(/\\setminus/g,'∖')
+    .replace(/\\varepsilon/g,'ε').replace(/\\infty/g,'∞').replace(/\\mid/g,'|').replace(/\\cdot/g,'·')
+    .replace(/\\(l?dots)/g,'…').replace(/\\left|\\right/g,'').replace(/\\/g,'')
+    .replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+}
+// Selector de retos: se llena al final, cuando BANCO ya existe
+if (!esAlumno){
+  // Selector de preguntas del reto (todas las del banco)
+  BANCO.forEach((p, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${i + 1}. Nivel ${p.n}: ` + aTexto(p.q).slice(0, 70) + '…';
+    $('sel-reto').appendChild(o);
+  });
+
+}
+
+// Arranque
+if (!esAlumno && !CONTROL){ ir(0); }
+mates(document.body);
+</script>
+</body>
+</html>
