@@ -283,7 +283,10 @@
     <p id="ctrl-estado" class="msg"></p>
     <div style="margin-top:1.2rem;border-top:1px solid var(--borde);padding-top:.9rem">
       <p><b>Encuesta rápida</b> (diapositiva 4)</p>
-      <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos de la encuesta</button>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn" id="revelar-enc">👁 Revelar respuesta</button>
+        <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos y reiniciar encuesta</button>
+      </div>
     </div>
   </div>
 </section>
@@ -402,7 +405,7 @@ document.addEventListener('keydown', e => {
 $('reset').onclick = () => {
   if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
   db.ref(R).update({
-    votos: null, respuestas: null, nube: null, estado: {slide: k, reto: null},
+    votos: null, respuestas: null, nube: null, estado: {slide: k, reto: null, encuestaRevelada: false},
     ver: String(Date.now())
   });
 };
@@ -436,8 +439,11 @@ if (!esAlumno){
   };
   $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
   $('borrar-votos').onclick = () => {
-    if (confirm('¿Borrar los votos de la encuesta rápida?')) db.ref(R + '/votos').remove();
+    if (!confirm('¿Borrar los votos de la encuesta rápida?')) return;
+    db.ref(R + '/votos').remove();
+    db.ref(R + '/estado').update({encuestaRevelada: false});
   };
+  $('revelar-enc').onclick = () => db.ref(R + '/estado').update({encuestaRevelada: true});
 }
 
 // Barras: etiquetas (HTML/LaTeX), cuentas y marca opcional de correcta
@@ -480,7 +486,7 @@ function renderDocenteVivo(){
   // Encuesta
   if (k === 2 || document.querySelectorAll('#slides .slide')[2]){
     const c = contar(DATOS.votos, ENCUESTA.o.length);
-    barras($('enc-barras'), ENCUESTA.o, c, ENCUESTA.a);
+    barras($('enc-barras'), ENCUESTA.o, c, ESTADO.encuestaRevelada ? ENCUESTA.a : -1);
   }
 
   // Práctica en vivo (diapositiva 9): la respuesta solo aparece al revelarla
