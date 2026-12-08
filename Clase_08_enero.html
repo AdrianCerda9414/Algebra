@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra · Unidad 6 · Inducción matemática</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+  .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
+  .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+  .tabs button.on{background:var(--verde)}
+  .vista{display:none;padding:1rem;max-width:980px;margin:0 auto}
+  .vista.on{display:block}
+  body.alumno .docente-only{display:none!important}
+  body:not(.alumno) .alumno-only{display:none!important}
+  body.alumno #slides{display:none}
+
+  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+         background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
+  .slide.on{display:flex}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
+  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
+  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide ul,.slide ol{margin-left:1.4rem}
+  .centro{text-align:center}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .qr-box canvas,.qr-box img{display:block;margin:auto}
+
+  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  button.b:hover{filter:brightness(1.15)}
+  .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
+  .btn:hover:not(:disabled){filter:brightness(1.12)}
+  .btn:disabled{opacity:.4;cursor:default}
+  select{padding:.6rem;border-radius:12px;font-size:1rem;max-width:100%;width:min(640px,100%)}
+  input{width:100%;padding:.8rem 1rem;border-radius:12px;border:none;font-size:1.05rem;margin:.3rem 0}
+
+  .barra-fila{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr 60px;gap:.8rem;align-items:center;margin:.5rem 0;font-size:1.05rem}
+  .pista{background:rgba(255,255,255,.1);border-radius:999px;height:30px;overflow:hidden;border:1px solid var(--borde)}
+  .relleno{height:100%;width:0;transition:width .5s ease;border-radius:999px;background:var(--verde-claro)}
+  .conteo{font-weight:800;color:var(--amarillo);text-align:right}
+  .ok-fila .relleno{background:var(--ok)}
+  .ok-fila{color:var(--verde-claro)}
+
+  .ops{display:grid;gap:.6rem;margin-top:.6rem}
+  .op{text-align:left;padding:.75rem 1rem;border-radius:14px;border:2px solid var(--borde);background:rgba(255,255,255,.06);color:#fff;font-size:1.05rem;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--verde-claro)}
+  .op:disabled{cursor:default;opacity:.8}
+  .op.sel{border-color:var(--amarillo)}
+  .msg{min-height:1.4em;font-weight:700;color:var(--amarillo);margin-top:.5rem}
+
+  .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:700;margin-bottom:1rem;font-size:1.05rem}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:1.3rem 1.5rem}
+  .tag{display:inline-block;background:var(--azul-claro);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;font-weight:700;margin-bottom:.6rem}
+  .enun{font-size:1.15rem;line-height:1.5;margin-bottom:1rem}
+  .op.ok{background:var(--ok);border-color:var(--ok)}
+  .op.ko{background:var(--ko);border-color:var(--ko)}
+  .fb{margin-top:1rem}
+  .msg-ok{color:var(--verde-claro);font-weight:800;font-size:1.1rem}
+  .msg-ko{color:#fecaca;font-weight:800;font-size:1.1rem}
+  .exp{background:rgba(0,0,0,.25);border-radius:14px;padding:.9rem 1.1rem;margin-top:.7rem}
+  .exp li{margin:.35rem 0 .35rem 1.2rem;line-height:1.5}
+  .final{text-align:center;padding:2rem 1rem}
+  .final h2{font-size:1.9rem;margin-bottom:.8rem}
+  .final p{font-size:1.15rem;margin:.4rem 0}
+
+  .podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0;min-height:200px}
+  .puesto{border-radius:16px 16px 0 0;width:180px;padding:.8rem;display:flex;flex-direction:column;justify-content:flex-end;color:var(--azul);text-align:center}
+  .puesto b{font-size:2rem}
+  .p1{height:220px;background:#B9975B}.p2{height:170px;background:#cbd5e1}.p3{height:130px;background:#fdba74}
+  .nube{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.4rem;min-height:200px;align-items:center;margin-top:1rem}
+  .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
+
+  body.alumno .tabs{display:none}
+  body.control #clase{display:none!important}
+  body.control .tabs{display:none}
+  body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
+  .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
+  .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
+  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
+</nav>
+
+<section id="clase" class="vista on">
+
+  <img id="logo-up" class="logo-up docente-only" src="logo-up.png" alt="Universidad Panamericana">
+
+  <div id="slides">
+
+    <!-- 0 Portada -->
+    <article class="slide on">
+      <div class="centro">
+        <img class="logo-portada" src="logo-up.png" alt="Universidad Panamericana">
+        <p>Universidad Panamericana · MAT 0010 · Álgebra</p>
+        <h1>Unidad 6: Inducción matemática</h1>
+        <p><b>Temas 6.1 a 6.3</b></p>
+        <p style="opacity:.8;margin-top:1rem">Dr. Jesús Adrián Cerda Rodríguez</p>
+      </div>
+    </article>
+
+    <!-- 1 Objetivos -->
+    <article class="slide">
+      <h2>🎯 Objetivos de la sesión</h2>
+      <ol>
+        <li>Comprender el <b>principio de inducción matemática</b> y su estructura en cuatro pasos.</li>
+        <li>Demostrar <b>igualdades</b> que involucran sumas y productos por inducción.</li>
+        <li>Demostrar <b>desigualdades</b> por inducción usando cotas y monotonía.</li>
+        <li>Aplicar la inducción a problemas de <b>divisibilidad</b> usando el factor común apropiado.</li>
+      </ol>
+    </article>
+
+    <!-- 2 QR -->
+    <article class="slide">
+      <h2>📱 Escaneen para participar</h2>
+      <div class="centro">
+        <div class="qr-box"><div id="qr"></div></div>
+      </div>
+    </article>
+
+    <!-- 3 Encuesta -->
+    <article class="slide">
+      <h2>📊 Encuesta rápida</h2>
+      <p id="enc-pregunta"></p>
+      <div id="enc-barras" style="margin-top:.6rem"></div>
+      <p style="opacity:.8;margin-top:.8rem">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>
+    </article>
+
+    <!-- 4 · 6.1 Principio de inducción -->
+    <article class="slide">
+      <h2>6.1 Principio de inducción matemática</h2>
+      <p>Sea $P(n)$ una proposición que depende de un entero $n\geq n_0$. Si se cumplen las dos condiciones:</p>
+      <div class="caja">
+        <ol>
+          <li><b>Caso base.</b> $P(n_0)$ es verdadera.</li>
+          <li><b>Paso inductivo.</b> Para todo $k\geq n_0$, si $P(k)$ es verdadera, entonces $P(k+1)$ también lo es.</li>
+        </ol>
+      </div>
+      <p>Entonces <b>$P(n)$ es verdadera para todo entero $n\geq n_0$</b>.</p>
+      <div class="caja"><p><b>Analogía del dominó:</b> si la primera ficha cae (caso base) y cada ficha al caer tumba a la siguiente (paso inductivo), entonces <em>todas</em> caen.</p></div>
+    </article>
+
+    <!-- 5 · 6.1 Estructura -->
+    <article class="slide">
+      <h2>6.1 Estructura de una demostración por inducción</h2>
+      <div class="caja">
+        <ol>
+          <li><b>Caso base.</b> Verificar directamente que $P(n_0)$ es verdadera.</li>
+          <li><b>Hipótesis de inducción.</b> Suponer que $P(k)$ es verdadera para algún $k\geq n_0$.</li>
+          <li><b>Paso inductivo.</b> Usando la hipótesis, demostrar que $P(k+1)$ es verdadera.</li>
+          <li><b>Conclusión.</b> Por el principio de inducción, $P(n)$ es verdadera para todo $n\geq n_0$.</li>
+        </ol>
+      </div>
+      <div class="caja"><p><b>¡Atención!</b> La <em>hipótesis</em> de inducción no es "suponer lo que se quiere demostrar": se supone $P(k)$ para demostrar $P(k+1)$, no $P(n)$ en general.</p></div>
+      <p class="tenue">El valor $n_0$ depende del problema: puede ser $0$, $1$, $4$, etc.</p>
+    </article>
+
+    <!-- 6 · 6.1 Ejemplo suma naturales -->
+    <article class="slide">
+      <h2>6.1 Ejemplo resuelto: suma de los primeros naturales</h2>
+      <p>Demuestre que para todo $n\geq 1$:</p>
+      <div class="caja centro">$$1+2+3+\cdots+n=\frac{n(n+1)}{2}$$</div>
+      <div class="caja">
+        <ol>
+          <li><b>Caso base $n=1$:</b> lado izquierdo $=1$; lado derecho $=\dfrac{1\cdot 2}{2}=1$ ✓</li>
+          <li><b>Hipótesis:</b> $1+2+\cdots+k=\dfrac{k(k+1)}{2}$.</li>
+          <li><b>Paso inductivo:</b>
+            $$1+2+\cdots+k+(k+1)=\frac{k(k+1)}{2}+(k+1)$$
+            $$=(k+1)\left(\frac{k}{2}+1\right)=\frac{(k+1)(k+2)}{2}$$
+            que es exactamente la fórmula con $k+1$ ✓
+          </li>
+          <li><b>Conclusión:</b> la identidad vale para todo $n\geq 1$.</li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 7 · 6.1 Ejemplo suma impares -->
+    <article class="slide">
+      <h2>6.1 Ejemplo resuelto: suma de los primeros impares</h2>
+      <p>Demuestre que para todo $n\geq 1$:</p>
+      <div class="caja centro">$$1+3+5+\cdots+(2n-1)=n^2$$</div>
+      <div class="caja">
+        <ol>
+          <li><b>Caso base $n=1$:</b> $1=1^2$ ✓</li>
+          <li><b>Hipótesis:</b> $1+3+\cdots+(2k-1)=k^2$.</li>
+          <li><b>Paso inductivo:</b> se añade el siguiente impar, que es $2(k+1)-1=2k+1$:
+            $$[1+3+\cdots+(2k-1)]+(2k+1)=k^2+2k+1=(k+1)^2$$
+            ✓
+          </li>
+          <li><b>Conclusión:</b> la identidad vale para todo $n\geq 1$.</li>
+        </ol>
+      </div>
+      <div class="caja"><p><b>Interpretación geométrica:</b> sumar impares consecutivos construye cuadrados perfectos.</p></div>
+    </article>
+
+    <!-- 8 · 6.1 Ejemplo suma cuadrados -->
+    <article class="slide">
+      <h2>6.1 Ejemplo resuelto: suma de los primeros cuadrados</h2>
+      <p>Demuestre que para todo $n\geq 1$:</p>
+      <div class="caja centro">$$1^2+2^2+\cdots+n^2=\frac{n(n+1)(2n+1)}{6}$$</div>
+      <div class="caja">
+        <ol>
+          <li><b>Caso base $n=1$:</b> LHS $=1$; RHS $=\dfrac{1\cdot 2\cdot 3}{6}=1$ ✓</li>
+          <li><b>Hipótesis:</b> $1^2+\cdots+k^2=\dfrac{k(k+1)(2k+1)}{6}$.</li>
+          <li><b>Paso inductivo:</b> se añade $(k+1)^2$:
+            $$\frac{k(k+1)(2k+1)}{6}+(k+1)^2=(k+1)\left[\frac{k(2k+1)}{6}+(k+1)\right]$$
+            $$=(k+1)\cdot\frac{2k^2+k+6k+6}{6}=(k+1)\cdot\frac{(k+2)(2k+3)}{6}$$
+            $$=\frac{(k+1)(k+2)\bigl(2(k+1)+1\bigr)}{6}\ \checkmark$$
+          </li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 9 · RETO -->
+    <article class="slide">
+      <h2>🧠 Ejercicio para la clase</h2>
+      <div id="reto-vista"></div>
+    </article>
+
+    <!-- 10 · 6.2 Desigualdades -->
+    <article class="slide">
+      <h2>6.2 Desigualdades por inducción</h2>
+      <p>El esquema es el mismo que en las igualdades, pero ahora hay que <b>comparar expresiones</b>. Herramientas habituales:</p>
+      <ul>
+        <li><b>Transitividad:</b> si $A\leq B$ y $B\leq C$, entonces $A\leq C$.</li>
+        <li><b>Monotonía del producto:</b> si $a\leq b$ y $c\gt 0$, entonces $ac\leq bc$.</li>
+        <li><b>Sumar desigualdades:</b> si $a\leq b$ y $c\leq d$, entonces $a+c\leq b+d$.</li>
+        <li><b>Acotar un factor:</b> por ejemplo, $k\geq 1\Rightarrow k+1\leq 2k$.</li>
+      </ul>
+      <div class="caja"><p><b>Clave del paso inductivo.</b> Se parte del lado izquierdo de $P(k+1)$, se usa la hipótesis $P(k)$ para acotar una parte, y se verifica que la cota alcanza para llegar al lado derecho de $P(k+1)$.</p></div>
+    </article>
+
+    <!-- 11 · 6.2 Ejemplo 2^n > n -->
+    <article class="slide">
+      <h2>6.2 Ejemplo resuelto: $2^n\gt n$</h2>
+      <p>Demuestre que $2^n\gt n$ para todo entero $n\geq 1$.</p>
+      <div class="caja">
+        <ol>
+          <li><b>Caso base $n=1$:</b> $2^1=2\gt 1$ ✓</li>
+          <li><b>Hipótesis:</b> $2^k\gt k$ para algún $k\geq 1$.</li>
+          <li><b>Paso inductivo:</b>
+            $$2^{k+1}=2\cdot 2^k\gt 2k$$
+            y como $k\geq 1$ se tiene $2k=k+k\geq k+1$. Por transitividad:
+            $$2^{k+1}\gt k+1\ \checkmark$$
+          </li>
+          <li><b>Conclusión:</b> $2^n\gt n$ para todo $n\geq 1$.</li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 12 · 6.2 Ejemplo 2^n >= n^2 -->
+    <article class="slide">
+      <h2>6.2 Ejemplo resuelto: $2^n\geq n^2$</h2>
+      <p>Demuestre que $2^n\geq n^2$ para todo entero $n\geq 4$.</p>
+      <div class="caja">
+        <ol>
+          <li><b>Caso base $n=4$:</b> $2^4=16=4^2$ ✓ (aquí se alcanza la igualdad).</li>
+          <li><b>Hipótesis:</b> $2^k\geq k^2$ para algún $k\geq 4$.</li>
+          <li><b>Paso inductivo:</b> se quiere llegar a $(k+1)^2$.
+            $$2^{k+1}=2\cdot 2^k\geq 2k^2$$
+            Basta verificar $2k^2\geq (k+1)^2$. En efecto,
+            $$2k^2-(k+1)^2=k^2-2k-1$$
+            y para $k\geq 3$ se tiene $k^2-2k-1=(k-1)^2-2\geq 2\gt 0$. Como $k\geq 4$:
+            $$2^{k+1}\geq 2k^2\geq (k+1)^2\ \checkmark$$
+          </li>
+          <li><b>Conclusión:</b> $2^n\geq n^2$ para todo $n\geq 4$.</li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 13 · 6.3 Divisibilidad: definición -->
+    <article class="slide">
+      <h2>6.3 Divisibilidad</h2>
+      <div class="caja destacada">
+        <p><b>Definición.</b> Sean $a,b\in\mathbb{Z}$ con $a\distinto 0$. Se dice que $a$ <b>divide</b> a $b$, y se escribe $a\mid b$, si existe un entero $c$ tal que</p>
+        $$b=ac$$
+      </div>
+      <ul>
+        <li>$3\mid 12$ porque $12=3\cdot 4$.</li>
+        <li>$6\nmid 15$ porque no existe entero $c$ con $15=6c$.</li>
+        <li>Todo entero $a$ cumple $a\mid 0$ (basta tomar $c=0$).</li>
+      </ul>
+      <div class="caja">
+        <p><b>Propiedades útiles:</b></p>
+        <ul>
+          <li>Si $a\mid b$ y $a\mid c$, entonces $a\mid(mb+nc)$ para cualesquiera enteros $m,n$.</li>
+          <li>Si $a\mid b$, entonces $a\mid (b\cdot k)$ para todo entero $k$.</li>
+          <li>Si $a\mid b$ y $b\mid c$, entonces $a\mid c$.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 14 · 6.3 Ejemplo n^3 - n divisible por 6 -->
+    <article class="slide">
+      <h2>6.3 Ejemplo resuelto: $6\mid(n^3-n)$</h2>
+      <p>Demuestre que $6$ divide a $n^3-n$ para todo $n\geq 1$.</p>
+      <div class="caja">
+        <ol>
+          <li><b>Caso base $n=1$:</b> $1^3-1=0=6\cdot 0$ ✓</li>
+          <li><b>Hipótesis:</b> $6\mid(k^3-k)$, es decir, existe $m$ entero con $k^3-k=6m$.</li>
+          <li><b>Paso inductivo:</b> desarrollamos para $k+1$:
+            $$(k+1)^3-(k+1)=k^3+3k^2+3k+1-k-1$$
+            $$=(k^3-k)+3k^2+3k=(k^3-k)+3k(k+1)$$
+            El primer sumando es múltiplo de $6$ por hipótesis. El segundo, $3k(k+1)$, también lo es: $k(k+1)$ es producto de dos enteros consecutivos, luego par, así que $3k(k+1)$ es múltiplo de $6$. Su suma es múltiplo de $6$ ✓
+          </li>
+          <li><b>Conclusión:</b> $6\mid (n^3-n)$ para todo $n\geq 1$.</li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 15 · 6.3 Ejemplo 2 | n^2 + n -->
+    <article class="slide">
+      <h2>6.3 Ejemplo resuelto: $2\mid(n^2+n)$</h2>
+      <p>Demuestre que $n^2+n$ es par para todo $n\geq 1$.</p>
+      <div class="caja">
+        <ol>
+          <li><b>Caso base $n=1$:</b> $1^2+1=2=2\cdot 1$ ✓</li>
+          <li><b>Hipótesis:</b> $2\mid(k^2+k)$, es decir, $k^2+k=2m$ para algún entero $m$.</li>
+          <li><b>Paso inductivo:</b>
+            $$(k+1)^2+(k+1)=k^2+2k+1+k+1=k^2+3k+2$$
+            $$=(k^2+k)+2k+2=(k^2+k)+2(k+1)$$
+            El primer sumando es par por hipótesis; el segundo, $2(k+1)$, también lo es. Su suma es par ✓
+          </li>
+          <li><b>Conclusión:</b> $2\mid (n^2+n)$ para todo $n\geq 1$.</li>
+        </ol>
+      </div>
+      <div class="caja"><p><b>Observación.</b> Como $n^2+n=n(n+1)$ es producto de dos enteros consecutivos, siempre es par. La inducción ofrece una demostración alternativa.</p></div>
+    </article>
+
+    <!-- 16 · 6.3 Ejemplo 4 | 5^n - 1 -->
+    <article class="slide">
+      <h2>6.3 Ejemplo resuelto: $4\mid(5^n-1)$</h2>
+      <p>Demuestre que $4$ divide a $5^n-1$ para todo $n\geq 1$.</p>
+      <div class="caja">
+        <ol>
+          <li><b>Caso base $n=1$:</b> $5^1-1=4=4\cdot 1$ ✓</li>
+          <li><b>Hipótesis:</b> $4\mid(5^k-1)$, es decir, $5^k-1=4m$ para algún entero $m$.</li>
+          <li><b>Paso inductivo:</b> manipulamos el término para que aparezca la hipótesis:
+            $$5^{k+1}-1=5\cdot 5^k-1=5\cdot 5^k-5+5-1$$
+            $$=5(5^k-1)+4$$
+            El primer sumando es múltiplo de $4$ por hipótesis; el segundo es $4$. Por lo tanto, la suma es múltiplo de $4$ ✓
+          </li>
+          <li><b>Conclusión:</b> $4\mid(5^n-1)$ para todo $n\geq 1$.</li>
+        </ol>
+      </div>
+      <div class="caja"><p><b>Truco típico.</b> Se "suma y resta" un término conveniente ($5$) para que aparezca la expresión de la hipótesis más un múltiplo evidente del divisor.</p></div>
+    </article>
+
+    <!-- 17 · Errores y resumen -->
+    <article class="slide">
+      <h2>Errores comunes y resumen</h2>
+      <div class="caja">
+        <p><b>Errores frecuentes:</b></p>
+        <ul>
+          <li>Omitir el <b>caso base</b>: sin él la inducción no arranca.</li>
+          <li>Confundir la <b>hipótesis</b> con la <b>tesis</b>: no se puede suponer lo que se quiere demostrar.</li>
+          <li>No usar la <b>hipótesis de inducción</b> en el paso inductivo.</li>
+          <li>Olvidar el <b>rango de validez</b>: hay que revisar para qué $n_0$ empieza a valer la proposición.</li>
+          <li>En desigualdades, usar cotas que no se cumplen para todo $k\geq n_0$.</li>
+          <li>En divisibilidad, no verificar que el "resto" también sea múltiplo del divisor.</li>
+        </ul>
+      </div>
+      <div class="caja"><p><b>Método general:</b> 1) identificar $P(n)$ y el valor inicial $n_0$; 2) verificar el caso base; 3) escribir la hipótesis $P(k)$; 4) manipular $P(k+1)$ hasta usar la hipótesis; 5) concluir.</p></div>
+    </article>
+
+    <!-- 18 · Palabras -->
+    <article class="slide">
+      <h2>☁️ ¿Qué te llevas de la clase de hoy?</h2>
+      <p>Una palabra o una frase corta. Aparecerá en vivo.</p>
+      <div class="nube" id="nube"></div>
+    </article>
+
+    <!-- 19 · Podio -->
+    <article class="slide">
+      <h2>🏅 Podio de aciertos en retos</h2>
+      <div class="podio" id="podio"></div>
+      <p class="centro" id="podio-aviso" style="opacity:.8"></p>
+    </article>
+
+    <!-- 20 · Bibliografía -->
+    <article class="slide">
+      <h2>📖 Bibliografía sugerida</h2>
+      <ul>
+        <li><b>Álgebra:</b> Swokowski, E. W. y Cole, J. A., <i>Álgebra y trigonometría con geometría analítica</i> (sucesiones, sumas e inducción).</li>
+        <li><b>Álgebra:</b> Baldor, J. A., <i>Álgebra</i> (demostraciones y problemas de inducción).</li>
+        <li><b>Matemáticas discretas:</b> Rosen, K. H., <i>Matemáticas discretas y sus aplicaciones</i> (inducción matemática, divisibilidad).</li>
+        <li><b>Álgebra superior:</b> Hungerford, T. W., <i>Álgebra</i> (divisibilidad en los enteros).</li>
+      </ul>
+      <p style="opacity:.75;font-size:1rem;margin-top:.8rem">Verifique edición y numeración de capítulos antes de citarlos en material formal.</p>
+    </article>
+
+  </div>
+
+  <div class="ctrl docente-only">
+    <button class="b" id="prev">◀</button>
+    <span id="cnt"></span>
+    <button class="b" id="next">▶</button>
+    <button class="b" id="ctrl-abrir" title="Abrir el control de práctica en una ventana aparte">🎛 Control</button>
+    <button class="b" id="reset" title="Borrar participaciones y empezar de nuevo">⟲ Reiniciar</button>
+  </div>
+
+  <div class="card alumno-only" id="vivo">
+    <h2 id="v-titulo" style="color:var(--verde-claro);margin-bottom:.6rem">Conectando…</h2>
+    <div id="v-cuerpo"></div>
+  </div>
+</section>
+
+<section id="practica" class="vista">
+  <div class="card">
+    <h2 style="color:var(--verde-claro);margin-bottom:.6rem">Control de práctica en vivo</h2>
+    <p>Los alumnos ven el mismo ejercicio en su celular. La respuesta correcta no aparece en la pantalla hasta que usted la revele.</p>
+    <p style="margin-top:.8rem"><b>1.</b> Elija un ejercicio y pulse <b>Abrir</b>. La pantalla pasa a la diapositiva de práctica.</p>
+    <p><b>2.</b> Cuando los alumnos hayan respondido, pulse <b>Revelar respuesta</b>.</p>
+    <p><b>3.</b> Pulse <b>Cerrar</b> para volver a la espera.</p>
+    <select id="sel-reto" style="margin-top:.8rem"></select>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn" id="abrir">▶ Abrir ejercicio</button>
+      <button class="btn" id="revelar">👁 Revelar respuesta</button>
+      <button class="btn" id="cerrar" style="background:#b91c1c">■ Cerrar</button>
+    </div>
+    <p id="ctrl-estado" class="msg"></p>
+    <div style="margin-top:1.2rem;border-top:1px solid var(--borde);padding-top:.9rem">
+      <p><b>Encuesta rápida</b> (diapositiva 3)</p>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn" id="revelar-enc">👁 Revelar respuesta</button>
+        <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos y reiniciar encuesta</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ==================== CONFIGURACIÓN ==================== */
+const SALA = 'algebra-u6-induccion';
+const CONFIG = {
+  firebase: {
+    apiKey: "",
+    authDomain: "clases-algebra-slides.firebaseapp.com",
+    databaseURL: "https://clases-algebra-slides-default-rtdb.firebaseio.com",
+    projectId: "clases-algebra-slides",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  }
+};
+const R = 'sala/' + SALA;
+const esAlumno = new URLSearchParams(location.search).has('p');
+if (esAlumno) document.body.classList.add('alumno');
+const CONTROL = new URLSearchParams(location.search).has('control');
+if (CONTROL) document.body.classList.add('control');
+const $ = id => document.getElementById(id);
+const linkAlumno = location.href.split('?')[0] + '?p=1';
+
+/* Diapositivas con actividad en vivo (índice → tipo) */
+const TIPO = {2:'qr', 3:'encuesta', 9:'reto', 18:'palabras', 19:'podio'};
+
+const ENCUESTA = {
+  q: String.raw`En el paso inductivo de una demostración por inducción, ¿qué se supone?`,
+  o: [String.raw`Que la proposición es verdadera para todo $n$`,
+      String.raw`Que la proposición es verdadera para $n=1$`,
+      String.raw`Que la proposición es verdadera para un $k$ arbitrario con $k\geq n_0$`,
+      String.raw`Que la proposición es falsa para $k+1$`],
+  a: 2
+};
+
+/* ==================== UTILIDADES ==================== */
+function mates(el){
+  if(typeof renderMathInElement!=='function') return;
+  renderMathInElement(el,{
+    macros:{'\\distinto':'\\mathrel{\\mathrlap{\\,/}{=}}'},
+    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  });
+}
+function barajar(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function aArray(v){ return Array.isArray(v) ? v : Object.values(v || {}); }
+const VERSION_KEY = () => `${SALA}-${VER}-`;
+let VER = '0';
+const flag = k => localStorage.getItem(VERSION_KEY() + k) === '1';
+const setFlag = k => localStorage.setItem(VERSION_KEY() + k, '1');
+const lsGet = k => { try { return localStorage.getItem(VERSION_KEY() + k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(VERSION_KEY() + k, v); } catch(e){} };
+
+let ESTADO = {slide:0, reto:null};
+let DATOS = {votos:{}, respuestas:{}, nube:{}};
+
+/* ==================== FIREBASE ==================== */
+const FB_OK = typeof firebase !== 'undefined';
+const STUB_REF = {on(){}, once(){ return Promise.resolve({val: () => null}); }, push(){ return {}; }, set(){ return Promise.resolve(); },
+                  update(){ return Promise.resolve(); }, remove(){ return Promise.resolve(); }};
+let db = {ref(){ return STUB_REF; }};
+if (FB_OK){
+  try { firebase.initializeApp(CONFIG.firebase); db = firebase.database(); }
+  catch(e){ console.error('Firebase: ', e); }
+} else {
+  console.warn('Firebase no cargó: la clase funciona, sin conexión en vivo.');
+}
+
+db.ref(R + '/ver').on('value', s => { VER = s.val() || '0'; renderAlumno(); });
+db.ref(R + '/estado').on('value', s => {
+  ESTADO = s.val() || {slide:0, reto:null};
+  if (esAlumno){ renderAlumno(); return; }
+  if (!CONTROL && typeof ESTADO.slide === 'number' && ESTADO.slide !== k) mostrar(ESTADO.slide);
+  renderDocenteVivo();
+});
+db.ref(R + '/votos').on('value', s => { DATOS.votos = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/respuestas').on('value', s => { DATOS.respuestas = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/nube').on('value', s => { DATOS.nube = s.val() || {}; renderDocenteVivo(); });
+
+/* ==================== CLASE: DIAPOSITIVAS (docente) ==================== */
+const slides = [...document.querySelectorAll('#slides .slide')];
+let k = 0;
+
+function mostrar(n){
+  k = Math.max(0, Math.min(n, slides.length - 1));
+  slides.forEach((s, i) => s.classList.toggle('on', i === k));
+  $('cnt').textContent = (k + 1) + ' / ' + slides.length;
+  $('logo-up').style.display = k === 0 ? 'none' : 'block';
+  mates($('clase'));
+}
+function ir(n){
+  mostrar(n);
+  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
+  renderDocenteVivo();
+}
+$('next').onclick = () => ir(k + 1);
+$('prev').onclick = () => ir(k - 1);
+document.addEventListener('keydown', e => {
+  if (esAlumno || CONTROL || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!$('clase').classList.contains('on')) return;
+  if (['ArrowRight',' ','PageDown'].includes(e.key)){ e.preventDefault(); ir(k + 1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
+});
+
+function vaciarColeccion(ruta){
+  return db.ref(R + '/' + ruta).once('value').then(s => {
+    const v = s.val() || {};
+    return Promise.all(Object.keys(v).map(c => db.ref(R + '/' + ruta + '/' + c).remove()));
+  });
+}
+function vaciarRespuestas(){
+  return db.ref(R + '/respuestas').once('value').then(s => {
+    const v = s.val() || {};
+    const tareas = [];
+    Object.keys(v).forEach(t => Object.keys(v[t] || {}).forEach(n =>
+      tareas.push(db.ref(R + '/respuestas/' + t + '/' + n).remove())));
+    return Promise.all(tareas);
+  });
+}
+function avisarError(e){ alert('No se pudo completar. Revise la conexión o las reglas de Firebase.\n' + (e && e.message ? e.message : e)); }
+
+$('reset').onclick = () => {
+  if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
+  Promise.all([vaciarColeccion('votos'), vaciarColeccion('nube'), vaciarRespuestas()])
+    .then(() => db.ref(R + '/estado').update({slide: k, reto: null, encuestaRevelada: false}))
+    .then(() => db.ref(R + '/ver').set(String(Date.now())))
+    .catch(avisarError);
+};
+
+$('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
+    mates($(b.dataset.v));
+  };
+});
+if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
+
+if (!esAlumno){
+  if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
+  $('enc-pregunta').innerHTML = ENCUESTA.q;
+
+  $('abrir').onclick = () => {
+    const i = +$('sel-reto').value;
+    const perm = barajar([...Array(BANCO[i].o.length).keys()]);
+    ir(SLIDE_RETO);
+    db.ref(R + '/estado/reto').set({i, perm, t: Date.now(), revelada: false});
+  };
+  $('revelar').onclick = () => {
+    if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
+  };
+  $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
+  $('borrar-votos').onclick = () => {
+    if (!confirm('¿Borrar los votos de la encuesta rápida?')) return;
+    vaciarColeccion('votos')
+      .then(() => db.ref(R + '/estado').update({encuestaRevelada: false}))
+      .catch(avisarError);
+  };
+  $('revelar-enc').onclick = () => db.ref(R + '/estado').update({encuestaRevelada: true});
+}
+
+function barras(cont, etiquetas, cuentas, correcta){
+  cont.innerHTML = '';
+  const total = cuentas.reduce((a, b) => a + b, 0) || 1;
+  etiquetas.forEach((t, j) => {
+    const f = document.createElement('div');
+    f.className = 'barra-fila' + (j === correcta ? ' ok-fila' : '');
+    f.innerHTML = `<div class="etq">${t}</div>
+      <div class="pista"><div class="relleno" style="width:${cuentas[j] / total * 100}%"></div></div>
+      <div class="conteo">${cuentas[j]}</div>`;
+    cont.appendChild(f);
+  });
+  mates(cont);
+}
+
+function contar(obj, n){
+  const c = Array(n).fill(0);
+  Object.values(obj || {}).forEach(v => { if (c[v.op] !== undefined) c[v.op]++; });
+  return c;
+}
+
+function ranking(){
+  const agg = {};
+  Object.values(DATOS.respuestas || {}).forEach(reto => {
+    Object.values(reto || {}).forEach(v => {
+      agg[v.n] = agg[v.n] || {n: v.n, ok: 0, tot: 0};
+      agg[v.n].tot++;
+      if (v.ok) agg[v.n].ok++;
+    });
+  });
+  return Object.values(agg).sort((a, b) => b.ok - a.ok || a.tot - b.tot || a.n.localeCompare(b.n)).slice(0, 3);
+}
+
+function renderDocenteVivo(){
+  if (esAlumno) return;
+
+  const c = contar(DATOS.votos, ENCUESTA.o.length);
+  barras($('enc-barras'), ENCUESTA.o, c, ESTADO.encuestaRevelada ? ENCUESTA.a : -1);
+
+  if (ESTADO.reto){
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const correcta = perm.indexOf(p.a);
+    const ops = aArray(perm).map(orig => p.o[orig]);
+    const entradas = DATOS.respuestas[abierto] || {};
+    const lista = Object.values(entradas);
+    const aciertos = lista.filter(v => v.ok).length;
+    $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
+      `<div id="reto-bar"></div>` +
+      `<p class="centro" style="margin-top:.6rem">Respuestas: ${lista.length}${revelada ? ' · Correctas: ' + aciertos : ''}</p>` +
+      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>');
+    barras($('reto-bar'), ops, contar(entradas, ops.length), revelada ? correcta : -1);
+    mates($('reto-vista'));
+    $('ctrl-estado').textContent = `Ejercicio ${i + 1} abierto · Respuestas: ${lista.length} · ${revelada ? 'Respuesta revelada' : 'Sin revelar'}`;
+    $('revelar').disabled = revelada;
+  } else {
+    $('reto-vista').innerHTML = '<p class="centro" style="opacity:.8">Abra un ejercicio desde la pestaña Práctica.</p>';
+    $('ctrl-estado').textContent = 'No hay ejercicio abierto.';
+    $('revelar').disabled = true;
+  }
+
+  const colores = ['#e7c99a','#B9975B','#ffffff','#ffffff','#c9a0ad'];
+  $('nube').innerHTML = '';
+  Object.values(DATOS.nube).forEach((v, n) => {
+    const s = document.createElement('span');
+    s.className = 'palabra';
+    s.style.color = colores[n % colores.length];
+    s.textContent = v.t;
+    $('nube').appendChild(s);
+  });
+
+  const top = ranking();
+  $('podio').innerHTML = '';
+  if (!top.length){
+    $('podio-aviso').textContent = 'Aún no hay respuestas con nombre en los retos.';
+  } else {
+    $('podio-aviso').textContent = '';
+    [1, 0, 2].forEach(j => {
+      const r = top[j];
+      if (!r) return;
+      const d = document.createElement('div');
+      d.className = 'puesto p' + (j + 1);
+      d.innerHTML = `<b>${['🥇','🥈','🥉'][j]}</b><h3>${r.n}</h3><small>${r.ok} de ${r.tot} correctas</small>`;
+      $('podio').appendChild(d);
+    });
+  }
+}
+
+/* ==================== ALUMNO ==================== */
+function renderAlumno(){
+  if (!esAlumno) return;
+  const s = ESTADO.slide ?? 0;
+  const tipo = TIPO[s];
+  const t = $('v-titulo'), c = $('v-cuerpo');
+  c.innerHTML = '';
+
+  if (tipo === 'encuesta'){
+    t.textContent = '📊 Encuesta rápida';
+    c.innerHTML = `<p>${ENCUESTA.q}</p>`;
+    if (flag('enc')){
+      c.insertAdjacentHTML('beforeend', '<p class="msg">Ya respondiste ✅</p>');
+    } else {
+      const ops = document.createElement('div');
+      ops.className = 'ops';
+      ENCUESTA.o.forEach((txt, j) => {
+        const b = document.createElement('button');
+        b.className = 'op';
+        b.innerHTML = txt;
+        b.onclick = () => {
+          db.ref(R + '/votos').push({op: j, t: Date.now()});
+          setFlag('enc');
+          renderAlumno();
+        };
+        ops.appendChild(b);
+      });
+      c.appendChild(ops);
+    }
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'reto'){
+    t.textContent = '🧠 Ejercicio para la clase';
+    if (!ESTADO.reto){
+      c.innerHTML = '<p>Esperando que el docente abra un ejercicio…</p>';
+      return;
+    }
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const clave = 'reto-' + abierto;
+    const previa = lsGet(clave);
+    const elegida = lsGet(clave + '-op');
+    c.innerHTML = `<div class="enun">${p.q}</div>
+      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${NOMBRE.replace(/"/g,'')}">
+      <div class="ops"></div><div class="msg" id="msg-reto"></div><div id="res-reto"></div>`;
+    const cont = c.querySelector('.ops');
+    const bloqueado = previa !== null || revelada;
+    aArray(perm).forEach((orig, j) => {
+      const b = document.createElement('button');
+      b.className = 'op';
+      b.innerHTML = p.o[orig];
+      b.disabled = bloqueado;
+      if (revelada && orig === p.a) b.classList.add('ok');
+      if (elegida === String(j) && previa === '0') b.classList.add('ko');
+      b.onclick = () => {
+        const n = NOMBRE.trim();
+        if (!n){ $('msg-reto').textContent = 'Escribe tu nombre antes de responder.'; return; }
+        const key = n.replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
+        const ok = orig === p.a;
+        db.ref(`${R}/respuestas/${abierto}/${key}`).set({n, op: j, ok, t: Date.now()});
+        lsSet(clave, ok ? '1' : '0');
+        lsSet(clave + '-op', String(j));
+        renderAlumno();
+      };
+      cont.appendChild(b);
+    });
+    $('nombre-alumno').oninput = e => { NOMBRE = e.target.value; };
+    let msg = '';
+    if (previa === '1') msg = '¡Correcta! ✅';
+    else if (previa === '0') msg = 'Incorrecta ❌';
+    else if (revelada) msg = 'La respuesta ya fue revelada.';
+    $('msg-reto').textContent = msg;
+    if (revelada) $('res-reto').innerHTML = explicacion(p);
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'palabras'){
+    t.textContent = '☁️ ¿Qué te llevas de hoy?';
+    c.innerHTML = `<input id="palabra" placeholder="Una palabra o una frase corta" maxlength="120">
+      <button class="btn" id="btn-palabra">Enviar</button><div class="msg" id="msg-palabra"></div>`;
+    if (flag('palabra')){
+      $('msg-palabra').textContent = 'Ya enviaste tu respuesta ✅';
+      $('btn-palabra').disabled = true;
+    }
+    $('btn-palabra').onclick = () => {
+      const txt = $('palabra').value.trim().slice(0, 120);
+      if (!txt) return;
+      db.ref(R + '/nube').push({t: txt});
+      setFlag('palabra');
+      renderAlumno();
+    };
+    return;
+  }
+
+  if (tipo === 'podio'){
+    t.textContent = '🏅 Podio';
+    c.innerHTML = '<p>Mira el podio en la pantalla del docente 👀</p>';
+    return;
+  }
+
+  t.textContent = s === 0 ? 'Bienvenidos' : 'Mira la pantalla 👀';
+  c.innerHTML = `<p>Sigue la clase en la pantalla. La actividad aparecerá aquí cuando el docente la abra.</p>`;
+}
+
+/* ==================== PRÁCTICA: banco de ejercicios ==================== */
+/* n = nivel, a = índice de la opción correcta antes de barajar
+   Niveles: 1) estructura y caso base
+            2) igualdades
+            3) desigualdades
+            4) divisibilidad
+            5) aplicaciones y mixtos */
+const BANCO=[
+  /* ─────────── NIVEL 1 · Estructura y caso base ─────────── */
+  {n:1, q:String.raw`¿Cuál es el primer paso en una demostración por inducción?`,
+   o:[String.raw`Aplicar el paso inductivo`,
+      String.raw`Verificar el caso base $P(n_0)$`,
+      String.raw`Suponer $P(k)$`,
+      String.raw`Concluir $P(n)$`], a:1,
+   ex:[String.raw`El principio de inducción exige primero verificar que $P(n_0)$ es verdadera.`,
+       String.raw`Sin caso base, el argumento inductivo no arranca.`]},
+  {n:1, q:String.raw`Al demostrar $1+2+\cdots+n=\dfrac{n(n+1)}{2}$ para $n\geq 1$, ¿cuál es el caso base?`,
+   o:[String.raw`$n=1$: $1=\dfrac{1\cdot 2}{2}=1$`,
+      String.raw`$n=0$: $0=0$`,
+      String.raw`$n=2$: $3=3$`,
+      String.raw`$n=5$: $15=15$`], a:0,
+   ex:[String.raw`La proposición está planteada para $n\geq 1$, así que el caso base es $n=1$.`,
+       String.raw`Se verifica sustituyendo: lado izquierdo $=1$, lado derecho $=1$. ✓`]},
+  {n:1, q:String.raw`¿Qué se supone en la hipótesis de inducción al demostrar $P(n)$ para $n\geq n_0$?`,
+   o:[String.raw`Que $P(n)$ es falsa`,
+      String.raw`Que $P(n)$ es verdadera para todo $n$`,
+      String.raw`Que $P(k)$ es verdadera para algún $k\geq n_0$`,
+      String.raw`Que $P(k+1)$ es falsa`], a:2,
+   ex:[String.raw`Se supone $P(k)$ verdadera para un $k$ arbitrario mayor o igual que $n_0$.`,
+       String.raw`Con esa hipótesis se demuestra $P(k+1)$.`]},
+  {n:1, q:String.raw`En el paso inductivo se debe demostrar:`,
+   o:[String.raw`$P(n_0)$`,
+      String.raw`$\neg P(k)$`,
+      String.raw`$P(n)$ para todo $n$ directamente`,
+      String.raw`$P(k)\Rightarrow P(k+1)$`], a:3,
+   ex:[String.raw`El paso inductivo es la implicación $P(k)\to P(k+1)$.`,
+       String.raw`Se parte de $P(k)$ (hipótesis) y se llega a $P(k+1)$ (tesis).`]},
+  {n:1, q:String.raw`Si $P(1)$ es verdadera y $P(k)\Rightarrow P(k+1)$ para todo $k\geq 1$, ¿qué se concluye?`,
+   o:[String.raw`$P(n)$ es verdadera solo para $n=1$`,
+      String.raw`$P(n)$ es verdadera para todo entero $n\geq 1$`,
+      String.raw`Nada, $P(n)$ puede ser falsa para $n=5$`,
+      String.raw`$P(n)$ es verdadera solo para $n$ par`], a:1,
+   ex:[String.raw`Caso base verdadero + paso inductivo válido: se concluye $P(n)$ para todo $n\geq 1$.`,
+       String.raw`Esa es la conclusión del principio de inducción.`]},
+  {n:1, q:String.raw`En la inducción matemática, el parámetro $n$ recorre:`,
+   o:[String.raw`Los enteros $n\geq n_0$`,
+      String.raw`Los números reales`,
+      String.raw`Los números complejos`,
+      String.raw`Las matrices`], a:0,
+   ex:[String.raw`La inducción es una propiedad de los enteros mayores o iguales que $n_0$.`,
+       String.raw`No aplica directamente a los reales, donde el argumento no tiene un "siguiente".`]},
+
+  /* ─────────── NIVEL 2 · Igualdades ─────────── */
+  {n:2, q:String.raw`En la suma $1+2+\cdots+n=\dfrac{n(n+1)}{2}$, al añadir $(k+1)$ se obtiene:`,
+   o:[String.raw`$\dfrac{(k+1)(k+2)}{2}$`,
+      String.raw`$\dfrac{k(k+2)}{2}$`,
+      String.raw`$\dfrac{(k+1)(k+1)}{2}$`,
+      String.raw`$\dfrac{(k+2)(k+3)}{2}$`], a:0,
+   ex:[String.raw`Por hipótesis $1+\cdots+k=\dfrac{k(k+1)}{2}$.`,
+       String.raw`Se añade $k+1$: $\dfrac{k(k+1)}{2}+(k+1)=\dfrac{(k+1)(k+2)}{2}$.`]},
+  {n:2, q:String.raw`Para $1+3+5+\cdots+(2n-1)=n^2$, el paso inductivo da:`,
+   o:[String.raw`$k^2+(2k-1)=(k+1)^2$`,
+      String.raw`$k^2+(2k+1)=(k+1)^2$`,
+      String.raw`$k^2+2=(k+1)^2$`,
+      String.raw`$k+(2k+1)=(k+1)^2$`], a:1,
+   ex:[String.raw`El siguiente impar después de $2k-1$ es $2(k+1)-1=2k+1$.`,
+       String.raw`$k^2+(2k+1)=k^2+2k+1=(k+1)^2$. ✓`]},
+  {n:2, q:String.raw`En $1+2+4+\cdots+2^{n-1}=2^n-1$, el paso inductivo da:`,
+   o:[String.raw`$2^k-1$`,
+      String.raw`$2^{k+1}+1$`,
+      String.raw`$2^{k+1}-1$`,
+      String.raw`$2k$`], a:2,
+   ex:[String.raw`Se añade $2^k$ al lado derecho: $(2^k-1)+2^k=2\cdot 2^k-1=2^{k+1}-1$.`,
+       String.raw`Es la fórmula con $k+1$ ✓`]},
+  {n:2, q:String.raw`En $1^2+2^2+\cdots+n^2=\dfrac{n(n+1)(2n+1)}{6}$, se añade al lado izquierdo:`,
+   o:[String.raw`$k^2$`,
+      String.raw`$(k+1)$`,
+      String.raw`$2k+1$`,
+      String.raw`$(k+1)^2$`], a:3,
+   ex:[String.raw`Al pasar de $k$ a $k+1$ se añade el término $(k+1)^2$.`,
+       String.raw`$1^2+\cdots+k^2+(k+1)^2$.`]},
+  {n:2, q:String.raw`Al sumar $(k+1)^2$ a $\dfrac{k(k+1)(2k+1)}{6}$ se obtiene:`,
+   o:[String.raw`$\dfrac{(k+1)(k+2)(2k+3)}{6}$`,
+      String.raw`$\dfrac{(k+1)(k+2)(2k+1)}{6}$`,
+      String.raw`$\dfrac{k(k+1)(2k+3)}{6}$`,
+      String.raw`$\dfrac{(k+1)^2(2k+3)}{6}$`], a:0,
+   ex:[String.raw`Factor común $(k+1)$: $(k+1)\left[\dfrac{k(2k+1)}{6}+(k+1)\right]$.`,
+       String.raw`$=(k+1)\cdot\dfrac{2k^2+7k+6}{6}=(k+1)\cdot\dfrac{(k+2)(2k+3)}{6}$.`]},
+  {n:2, q:String.raw`¿Cuál es la hipótesis de inducción en la suma $1+2+\cdots+n=\dfrac{n(n+1)}{2}$?`,
+   o:[String.raw`$1+2+\cdots+n=\dfrac{n(n+1)}{2}$`,
+      String.raw`$1+2+\cdots+k=\dfrac{k(k+1)}{2}$`,
+      String.raw`$1+2+\cdots+(k+1)=\dfrac{(k+1)(k+2)}{2}$`,
+      String.raw`$1+2+\cdots+k=k^2$`], a:1,
+   ex:[String.raw`La hipótesis es la proposición $P(k)$ para un $k$ arbitrario.`,
+       String.raw`Por eso es $1+2+\cdots+k=\dfrac{k(k+1)}{2}$.`]},
+
+  /* ─────────── NIVEL 3 · Desigualdades ─────────── */
+  {n:3, q:String.raw`Al demostrar $2^n\gt n$ para $n\geq 1$, ¿cuál es el caso base?`,
+   o:[String.raw`$n=0$`,
+      String.raw`$n=1$`,
+      String.raw`$n=2$`,
+      String.raw`$n=5$`], a:1,
+   ex:[String.raw`La proposición se plantea para $n\geq 1$.`,
+       String.raw`Caso base $n=1$: $2^1=2\gt 1$ ✓`]},
+  {n:3, q:String.raw`En el paso inductivo de $2^n\gt n$, se usa como cota:`,
+   o:[String.raw`$2^k\gt k$ (hipótesis)`,
+      String.raw`$2^{k+1}\gt k+1$ (lo que se quiere probar)`,
+      String.raw`$2^k=k$`,
+      String.raw`$k=1$`], a:0,
+   ex:[String.raw`La hipótesis de inducción es $2^k\gt k$.`,
+       String.raw`Con ella: $2^{k+1}=2\cdot 2^k\gt 2k\geq k+1$, porque $k\geq 1$.`]},
+  {n:3, q:String.raw`Para $2^n\geq n^2$ con $n\geq 4$, el caso base es:`,
+   o:[String.raw`$n=1$`,
+      String.raw`$n=2$`,
+      String.raw`$n=4$`,
+      String.raw`$n=5$`], a:2,
+   ex:[String.raw`La proposición está planteada para $n\geq 4$.`,
+       String.raw`Caso base $n=4$: $2^4=16=4^2$ ✓ (aquí se alcanza la igualdad).`]},
+  {n:3, q:String.raw`En el paso inductivo de $2^n\geq n^2$ hay que probar:`,
+   o:[String.raw`$2k^2\geq k^2$`,
+      String.raw`$k^2\geq (k+1)^2$`,
+      String.raw`$2k\geq k+1$`,
+      String.raw`$2k^2\geq (k+1)^2$`], a:3,
+   ex:[String.raw`$2^{k+1}=2\cdot 2^k\geq 2k^2$ (por hipótesis).`,
+       String.raw`Falta asegurar $2k^2\geq (k+1)^2$, que vale para $k\geq 3$ (y aquí $k\geq 4$).`]},
+  {n:3, q:String.raw`La desigualdad de Bernoulli afirma que, para $x\gt -1$ y $n\geq 1$:`,
+   o:[String.raw`$(1+x)^n=1+nx$`,
+      String.raw`$(1+x)^n\geq 1+nx$`,
+      String.raw`$(1+x)^n\leq 1+nx$`,
+      String.raw`$(1+x)^n\gt n$`], a:1,
+   ex:[String.raw`Bernoulli: $(1+x)^n\geq 1+nx$ para $x\gt -1$ y $n\geq 1$.`,
+       String.raw`En el caso base $n=1$: $(1+x)^1=1+x$ (igualdad).`]},
+  {n:3, q:String.raw`¿Para qué valores de $k$ es verdadera la desigualdad $2k^2\geq (k+1)^2$?`,
+   o:[String.raw`Solo para $k=0$`,
+      String.raw`Para todo $k$ entero`,
+      String.raw`Para $k\geq 3$`,
+      String.raw`Para ningún $k$`], a:2,
+   ex:[String.raw`$2k^2\geq (k+1)^2\iff k^2-2k-1\geq 0$.`,
+       String.raw`Las raíces son $1\pm\sqrt{2}$, así que la desigualdad vale desde $k=1+\sqrt{2}\approx 2.41$, es decir, $k\geq 3$.`]},
+
+  /* ─────────── NIVEL 4 · Divisibilidad ─────────── */
+  {n:4, q:String.raw`En la demostración de $3\mid(n^3-n)$, el caso base $n=1$ da:`,
+   o:[String.raw`$0=3\cdot 0$ ✓`,
+      String.raw`$1=3\cdot 1$ ✗`,
+      String.raw`$2=3\cdot 0$ ✗`,
+      String.raw`$3=3\cdot 1$ ✓`], a:0,
+   ex:[String.raw`$1^3-1=0=3\cdot 0$.`,
+       String.raw`Por eso $3\mid 0$ y el caso base se cumple.`]},
+  {n:4, q:String.raw`En el paso inductivo de $3\mid(n^3-n)$ se factoriza:`,
+   o:[String.raw`$(k^3+k)+3(k^2-k)$`,
+      String.raw`$(k^3-k)+2k$`,
+      String.raw`$(k^3-k)+3(k^2+k)$`,
+      String.raw`$k^3+3k^2+2k$`], a:2,
+   ex:[String.raw`$(k+1)^3-(k+1)=k^3+3k^2+3k+1-k-1=k^3+3k^2+2k$.`,
+       String.raw`$=(k^3-k)+3k^2+3k=(k^3-k)+3(k^2+k)$. ✓`]},
+  {n:4, q:String.raw`En la demostración de $2\mid(n^2+n)$, el caso base $n=1$ da:`,
+   o:[String.raw`$0=2\cdot 0$ ✓ (aunque no aplica aquí)`,
+      String.raw`$1=2\cdot 1$ ✗`,
+      String.raw`$3=2\cdot 1$ ✗`,
+      String.raw`$2=2\cdot 1$ ✓`], a:3,
+   ex:[String.raw`$1^2+1=2=2\cdot 1$, divisible por $2$.`,
+       String.raw`El caso base se cumple.`]},
+  {n:4, q:String.raw`En el paso inductivo de $2\mid(n^2+n)$ se obtiene:`,
+   o:[String.raw`$(k^2+k)+k$`,
+      String.raw`$(k^2+k)+2(k+1)$`,
+      String.raw`$k^2+3k$`,
+      String.raw`$(k^2+k)\cdot 2$`], a:1,
+   ex:[String.raw`$(k+1)^2+(k+1)=k^2+2k+1+k+1=k^2+3k+2$.`,
+       String.raw`$=(k^2+k)+2(k+1)$. Ambos sumandos son pares. ✓`]},
+  {n:4, q:String.raw`En la demostración de $4\mid(5^n-1)$ se reescribe:`,
+   o:[String.raw`$5(5^k-1)+4$`,
+      String.raw`$5(5^k+1)-4$`,
+      String.raw`$5(5^k-1)-4$`,
+      String.raw`$5^k\cdot 5-1$ (sin manipular)`], a:0,
+   ex:[String.raw`$5^{k+1}-1=5\cdot 5^k-1=5\cdot 5^k-5+5-1$.`,
+       String.raw`$=5(5^k-1)+4$. El primer término es múltiplo de $4$ por hipótesis; el segundo es $4$. ✓`]},
+  {n:4, q:String.raw`¿Cuál es el residuo de $n^3-n$ módulo $3$ cuando $n=4$?`,
+   o:[String.raw`$1$`,
+      String.raw`$2$`,
+      String.raw`$0$`,
+      String.raw`$3$`], a:2,
+   ex:[String.raw`$4^3-4=64-4=60$.`,
+       String.raw`$60=3\cdot 20$, así que el residuo es $0$. ✓`]},
+
+  /* ─────────── NIVEL 5 · Aplicaciones y mixtos ─────────── */
+  {n:5, q:String.raw`Torres de Hanói: el número mínimo de movimientos para $n$ discos es $2^n-1$. Para $n=1$ el número es:`,
+   o:[String.raw`$4$`,
+      String.raw`$3$`,
+      String.raw`$2$`,
+      String.raw`$1$`], a:3,
+   ex:[String.raw`$2^1-1=2-1=1$.`,
+       String.raw`Con un solo disco basta un movimiento.`]},
+  {n:5, q:String.raw`Torres de Hanói: para $5$ discos, el número mínimo de movimientos es:`,
+   o:[String.raw`$15$`,
+      String.raw`$31$`,
+      String.raw`$63$`,
+      String.raw`$32$`], a:1,
+   ex:[String.raw`$2^5-1=32-1=31$.`,
+       String.raw`El patrón $2^n-1$ se demuestra por inducción.`]},
+  {n:5, q:String.raw`El número de diagonales de un polígono de $n$ lados es $\dfrac{n(n-3)}{2}$. Para un cuadrado ($n=4$) es:`,
+   o:[String.raw`$1$`,
+      String.raw`$4$`,
+      String.raw`$2$`,
+      String.raw`$6$`], a:2,
+   ex:[String.raw`$\dfrac{4(4-3)}{2}=\dfrac{4\cdot 1}{2}=2$.`,
+       String.raw`Un cuadrado tiene $2$ diagonales. ✓`]},
+  {n:5, q:String.raw`Al demostrar $n!\gt 2^n$ para $n\geq 4$, el caso base $n=4$ da:`,
+   o:[String.raw`$24\gt 16$ ✓`,
+      String.raw`$6\gt 8$ ✗`,
+      String.raw`$24=16$ ✗`,
+      String.raw`$4\gt 16$ ✗`], a:0,
+   ex:[String.raw`$4!=24$ y $2^4=16$.`,
+       String.raw`$24\gt 16$ ✓, el caso base se cumple.`]},
+  {n:5, q:String.raw`En la demostración de $7\mid(8^n-1)$, el paso inductivo permite escribir:`,
+   o:[String.raw`$8(8^k+1)-7$`,
+      String.raw`$8(8^k-1)+7$`,
+      String.raw`$8(8^k-1)-7$`,
+      String.raw`$8^k\cdot 8-1$ (sin manipular)`], a:1,
+   ex:[String.raw`$8^{k+1}-1=8\cdot 8^k-1=8\cdot 8^k-8+7$.`,
+       String.raw`$=8(8^k-1)+7$. El primer sumando es múltiplo de $7$ por hipótesis; el segundo es $7$. ✓`]},
+  {n:5, q:String.raw`Al demostrar $3\mid(n^3+2n)$ con $n\geq 1$, el caso base $n=1$ da:`,
+   o:[String.raw`$1=3\cdot 0$ ✗`,
+      String.raw`$4=3\cdot 1$ ✗`,
+      String.raw`$0=3\cdot 0$ (no aplica aquí)`,
+      String.raw`$3=3\cdot 1$ ✓`], a:3,
+   ex:[String.raw`$1^3+2(1)=1+2=3=3\cdot 1$.`,
+       String.raw`$3\mid 3$ ✓, el caso base se cumple.`]}
+];
+
+const NIVELES = {1:'Nivel 1 · Estructura y caso base', 2:'Nivel 2 · Igualdades', 3:'Nivel 3 · Desigualdades', 4:'Nivel 4 · Divisibilidad', 5:'Nivel 5 · Aplicaciones y mixtos'};
+const SLIDE_RETO = 9;
+let NOMBRE = '';
+
+function explicacion(p){
+  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+}
+
+function aTexto(t){
+  return t.replace(/\$/g,'')
+    .replace(/\\not=/g,'≠').replace(/\\distinto/g,'≠').replace(/\\notin/g,'∉').replace(/\\in\b/g,'∈')
+    .replace(/\\mid/g,'|').replace(/\\nmid/g,'∤')
+    .replace(/\\geq?/g,'≥').replace(/\\leq?/g,'≤').replace(/\\gt\b/g,'>').replace(/\\lt\b/g,'<')
+    .replace(/\\mathbb\{(\w)\}/g,'$1').replace(/\\sqrt\{(\w+)\}/g,'√$1').replace(/\\sqrt(\w)/g,'√$1')
+    .replace(/\\d?frac\{(\w+)\}\{(\w+)\}/g,'$1/$2').replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,'($1)/($2)')
+    .replace(/\\cdot/g,'·').replace(/\\times/g,'×').replace(/\\infty/g,'∞')
+    .replace(/\\to/g,'→').replace(/\\Rightarrow/g,'⇒').replace(/\\iff/g,'⇔')
+    .replace(/\\cdots/g,'…').replace(/\\ldots/g,'…').replace(/\\dots/g,'…')
+    .replace(/\\left|\\right/g,'').replace(/\\/g,'')
+    .replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+}
+
+if (!esAlumno){
+  BANCO.forEach((p, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${i + 1}. Nivel ${p.n}: ` + aTexto(p.q).slice(0, 70) + '…';
+    $('sel-reto').appendChild(o);
+  });
+}
+
+if (!esAlumno && !CONTROL){ ir(0); }
+mates(document.body);
+
+/* ==========================================================================
+   LISTA DE COMPROBACIÓN PARA EL DOCENTE
+   --------------------------------------------------------------------------
+   [ ] Navegar entre diapositivas con botones y teclas (← →, Av Pág,
+       Re Pág, Espacio) incluso sin conexión.
+   [ ] El QR aparece en la diapositiva 2 sin texto de enlace debajo.
+   [ ] La encuesta empieza en cero votos y sin opción marcada; al revelar
+       se marca en verde la correcta (hipótesis P(k) para algún k ≥ n₀).
+   [ ] Al abrir un ejercicio, el alumno ve las mismas opciones y en el
+       mismo orden que el proyector.
+   [ ] Al revelar, el proyector marca la opción correcta y muestra la
+       explicación paso a paso; el alumno también la ve.
+   [ ] "Reiniciar" borra respuestas, votos y nube, cierra el ejercicio y
+       regresa a la portada.
+   [ ] La ventana de control se abre con el botón y controla la
+       diapositiva de práctica.
+   [ ] Ningún $...$ muestra código crudo; \distinto se ve correcto.
+   [ ] En pantallas ≤ 640 px el logotipo mide 32 px y no hay scroll
+       horizontal.
+   ========================================================================== */
+</script>
+</body>
+</html>
