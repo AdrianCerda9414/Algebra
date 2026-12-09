@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra · Unidad 3 · Polinomios (3.6 a 3.8)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+  .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
+  .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
+  .tabs button.on{background:var(--verde)}
+  .vista{display:none;padding:1rem;max-width:980px;margin:0 auto}
+  .vista.on{display:block}
+  body.alumno .docente-only{display:none!important}
+  body:not(.alumno) .alumno-only{display:none!important}
+  body.alumno #slides{display:none}
+
+  /* Diapositivas */
+  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+         background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
+  .slide.on{display:flex}
+  @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
+  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
+  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide ul,.slide ol{margin-left:1.4rem}
+  .centro{text-align:center}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .qr-box canvas,.qr-box img{display:block;margin:auto}
+
+  /* Controles */
+  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  button.b:hover{filter:brightness(1.15)}
+  .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
+  .btn:hover:not(:disabled){filter:brightness(1.12)}
+  .btn:disabled{opacity:.4;cursor:default}
+  select{padding:.6rem;border-radius:12px;font-size:1rem;max-width:100%;width:min(640px,100%)}
+  input{width:100%;padding:.8rem 1rem;border-radius:12px;border:none;font-size:1.05rem;margin:.3rem 0}
+
+  /* Barras de resultados */
+  .barra-fila{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr 60px;gap:.8rem;align-items:center;margin:.5rem 0;font-size:1.05rem}
+  .pista{background:rgba(255,255,255,.1);border-radius:999px;height:30px;overflow:hidden;border:1px solid var(--borde)}
+  .relleno{height:100%;width:0;transition:width .5s ease;border-radius:999px;background:var(--verde-claro)}
+  .conteo{font-weight:800;color:var(--amarillo);text-align:right}
+  .ok-fila .relleno{background:var(--ok)}
+  .ok-fila{color:var(--verde-claro)}
+
+  /* Alumno: opciones */
+  .ops{display:grid;gap:.6rem;margin-top:.6rem}
+  .op{text-align:left;padding:.75rem 1rem;border-radius:14px;border:2px solid var(--borde);background:rgba(255,255,255,.06);color:#fff;font-size:1.05rem;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--verde-claro)}
+  .op:disabled{cursor:default;opacity:.8}
+  .op.sel{border-color:var(--amarillo)}
+  .msg{min-height:1.4em;font-weight:700;color:var(--amarillo);margin-top:.5rem}
+
+  /* Práctica */
+  .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:700;margin-bottom:1rem;font-size:1.05rem}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:1.3rem 1.5rem}
+  .tag{display:inline-block;background:var(--azul-claro);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;font-weight:700;margin-bottom:.6rem}
+  .enun{font-size:1.15rem;line-height:1.5;margin-bottom:1rem}
+  .op.ok{background:var(--ok);border-color:var(--ok)}
+  .op.ko{background:var(--ko);border-color:var(--ko)}
+  .fb{margin-top:1rem}
+  .msg-ok{color:var(--verde-claro);font-weight:800;font-size:1.1rem}
+  .msg-ko{color:#fecaca;font-weight:800;font-size:1.1rem}
+  .exp{background:rgba(0,0,0,.25);border-radius:14px;padding:.9rem 1.1rem;margin-top:.7rem}
+  .exp li{margin:.35rem 0 .35rem 1.2rem;line-height:1.5}
+  .final{text-align:center;padding:2rem 1rem}
+  .final h2{font-size:1.9rem;margin-bottom:.8rem}
+  .final p{font-size:1.15rem;margin:.4rem 0}
+
+  /* Podio y nube */
+  .podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0;min-height:200px}
+  .puesto{border-radius:16px 16px 0 0;width:180px;padding:.8rem;display:flex;flex-direction:column;justify-content:flex-end;color:var(--azul);text-align:center}
+  .puesto b{font-size:2rem}
+  .p1{height:220px;background:#B9975B}.p2{height:170px;background:#cbd5e1}.p3{height:130px;background:#fdba74}
+  .nube{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 1.4rem;min-height:200px;align-items:center;margin-top:1rem}
+  .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
+
+  body.alumno .tabs{display:none}
+  body.control #clase{display:none!important}
+  body.control .tabs{display:none}
+  body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
+  .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
+  .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
+  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+</style>
+</head>
+<body>
+
+<!-- ================= CLASE (docente) ================= -->
+<section id="clase" class="vista on">
+
+  <img id="logo-up" class="logo-up docente-only" src="logo-up.png" alt="Universidad Panamericana">
+
+  <div id="slides">
+
+<article class="slide on">
+      <div class="centro">
+        <img class="logo-portada" src="logo-up.png" alt="Universidad Panamericana">
+        <p>Álgebra · Bloque básico · MAT 0010</p>
+        <h1>Unidad 3: Polinomios</h1>
+        <p class="temas">Temas 3.6 a 3.8</p>
+        <p style="opacity:.8;margin-top:1rem">Dr. J. Adrián Cerda R.</p>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>🎯 Objetivos de la sesión</h2>
+      <ol>
+        <li>Aplicar el teorema del factor para factorizar polinomios y determinarlos a partir de sus raíces.</li>
+        <li>Enunciar el teorema fundamental del álgebra y sus consecuencias en $\mathbb{C}$ y en $\mathbb{R}$.</li>
+        <li>Usar el teorema de las raíces racionales para hallar candidatos y raíces de un polinomio de grado $n$.</li>
+        <li>Aplicar estos resultados a dimensiones de un prisma y a un polinomio característico.</li>
+      </ol>
+    </article>
+
+<article class="slide">
+      <h2>📱 Escaneen para participar</h2>
+      <div class="centro">
+        <div class="qr-box"><div id="qr"></div></div>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>🗳️ Encuesta rápida</h2>
+      <div class="caja" id="encuesta-card">
+        <div id="enc-pregunta"></div>
+        <div id="enc-opciones" class="opciones"></div>
+        <div id="enc-barras" class="barras"></div>
+      </div>
+    </article>
+
+    <article class="slide">
+      <h2>3.6 Teorema del factor</h2>
+      <div class="caja destacada centro">$c$ es raíz de $p(x)$ $\iff$ $(x-c)$ es factor de $p(x)$</div>
+      <p><b>Demostración.</b> Por el teorema del residuo, $p(x)=(x-c)\,q(x)+p(c)$.</p>
+      <ul>
+        <li>Si $p(c)=0$, entonces $p(x)=(x-c)\,q(x)$: $x-c$ es factor.</li>
+        <li>Si $p(x)=(x-c)\,q(x)$, al evaluar en $c$ se obtiene $p(c)=0$.</li>
+      </ul>
+      <p>$\blacksquare$</p>
+    </article>
+
+    <article class="slide">
+      <h2>3.6 Consecuencias: número de raíces</h2>
+      <p>Si $c_1,\dots,c_k$ son raíces distintas de $p$, entonces $(x-c_1)(x-c_2)\cdots(x-c_k)$ divide a $p(x)$.</p>
+      <div class="caja"><p><b>Consecuencia.</b> Un polinomio de grado $n$ tiene a lo más $n$ raíces distintas. Cada raíz distinta aporta un factor lineal, y el grado no alcanza para más.</p></div>
+      <p>Si $p$ tiene $n$ raíces distintas $c_1,\dots,c_n$, entonces $p(x)=a_n(x-c_1)\cdots(x-c_n)$.</p>
+    </article>
+
+    <article class="slide">
+      <h2>3.6 Ejemplo: determinar un polinomio</h2>
+      <p>Un polinomio de grado $3$ tiene raíces $1$, $-2$ y $3$, y además $p(0)=6$. Halle $p$.</p>
+      <div class="caja"><p>Por el teorema del factor: $p(x)=a(x-1)(x+2)(x-3)$.</p>
+        <p>Con $p(0)=6$: $a(-1)(2)(-3)=6a=6$, así que $a=1$.</p>
+        <p>Resultado: $p(x)=x^3-2x^2-5x+6$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>3.7 Teorema fundamental del álgebra</h2>
+      <div class="caja destacada centro">Todo polinomio de grado $n\geq 1$ con coeficientes complejos tiene al menos una raíz en $\mathbb{C}$.</div>
+      <ul>
+        <li>Aplicando repetidamente el teorema del factor, tiene exactamente $n$ raíces en $\mathbb{C}$, contadas con multiplicidad.</li>
+        <li>Por tanto, $p(x)=a_n(x-r_1)(x-r_2)\cdots(x-r_n)$, con $r_i\in\mathbb{C}$.</li>
+      </ul>
+      <p class="tenue">Es un teorema de existencia: garantiza la raíz, pero no dice cómo calcularla.</p>
+    </article>
+
+    <article class="slide">
+      <h2>3.7 Factorización en $\mathbb{C}$ y en $\mathbb{R}$</h2>
+      <ul>
+        <li>En $\mathbb{C}$, todo polinomio se factoriza en factores lineales.</li>
+        <li>Si los coeficientes son reales, las raíces no reales vienen en pares $a\pm bi$. Cada par da un factor cuadrático real: $(x-a)^2+b^2$.</li>
+        <li>Por eso, en $\mathbb{R}$, todo polinomio se factoriza en factores lineales y cuadráticos sin raíces reales.</li>
+      </ul>
+      <div class="caja"><p>Ejemplo: las raíces de $x^2-2x+5$ son $1\pm 2i$, y $(x-1)^2+4=x^2-2x+5$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>3.7 Ejemplos de factorización</h2>
+      <div class="caja"><p><b>(a)</b> $x^3-1=(x-1)\left(x^2+x+1\right)$. Las tres raíces son $1$ y $-\frac12\pm\frac{\sqrt3}{2}i$.</p></div>
+      <div class="caja"><p><b>(b)</b> $x^4-1=(x-1)(x+1)(x-i)(x+i)$. Las cuatro raíces son $\pm1$ y $\pm i$.</p></div>
+      <div class="caja"><p><b>(c)</b> $x^4+1$ no tiene raíces reales, pero tiene cuatro raíces complejas: $\frac{\pm1\pm i}{\sqrt2}$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>3.7 Alcance del teorema</h2>
+      <ul>
+        <li>No indica cómo encontrar las raíces. Para grado $2$ existe la fórmula general; para grados $3$ y $4$ existen fórmulas por radicales, aunque son largas.</li>
+        <li>Para grado $5$ o mayor no existe fórmula general por radicales (teorema de Abel-Ruffini). Por eso se usan métodos numéricos o de factorización.</li>
+      </ul>
+      <p class="tenue">La demostración del teorema requiere análisis complejo; aquí se usa como herramienta.</p>
+    </article>
+
+    <article class="slide">
+      <h2>🧠 Ejercicio para la clase</h2>
+      <div id="reto-vista"></div>
+    </article>
+
+    <article class="slide">
+      <h2>3.8 Teorema de las raíces racionales</h2>
+      <div class="caja destacada centro">Sea $p(x)=a_nx^n+\dots+a_1x+a_0$ con coeficientes enteros y $a_0\distinto 0$. Si $\frac pq$, con $\gcd(p,q)=1$, es raíz de $p$, entonces $p\mid a_0$ y $q\mid a_n$.</div>
+      <ul>
+        <li>Los candidatos racionales son los números $\pm\frac pq$, con $p$ divisor de $a_0$ y $q$ divisor de $a_n$.</li>
+        <li>Es una lista finita: cada candidato se verifica en $p(x)$.</li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>3.8 Demostración</h2>
+      <ol>
+        <li>Sea $\frac pq$ raíz. Multiplique $p\left(\frac pq\right)=0$ por $q^n$: $a_np^n+a_{n-1}p^{n-1}q+\dots+a_1pq^{n-1}+a_0q^n=0$.</li>
+        <li>Despeje $a_0q^n=-p\,(a_np^{n-1}+\dots+a_1q^{n-1})$. Así $p\mid a_0q^n$. Como $\gcd(p,q)=1$, se concluye $p\mid a_0$.</li>
+        <li>Despeje $a_np^n=-q\,(a_{n-1}p^{n-1}+\dots+a_0q^{n-1})$. Así $q\mid a_np^n$. Como $\gcd(p,q)=1$, se concluye $q\mid a_n$. $\blacksquare$</li>
+      </ol>
+    </article>
+
+    <article class="slide">
+      <h2>3.8 Procedimiento</h2>
+      <ol>
+        <li>Liste los divisores $p$ de $a_0$ y los divisores $q$ de $a_n$.</li>
+        <li>Forme los candidatos $\pm\frac pq$, sin repetir.</li>
+        <li>Pruebe cada candidato con el teorema del residuo o con división sintética.</li>
+        <li>Si $r$ es raíz, divida entre $x-r$ y repita con el cociente.</li>
+        <li>Cuando el cociente sea de grado $2$, use la fórmula general.</li>
+      </ol>
+    </article>
+
+    <article class="slide">
+      <h2>3.8 Ejemplo resuelto: $2x^3-3x^2-11x+6=0$</h2>
+      <div class="caja"><p>$a_0=6$ y $a_n=2$. Candidatos: $\pm1,\pm2,\pm3,\pm6,\pm\frac12,\pm\frac32$.</p>
+        <p>$p(2)=16-12-22+6=-12\distinto 0$. $p(-2)=-16-12+22+6=0$ ✓.</p>
+        <p>División sintética con $c=-2$ sobre $2,\,-3,\,-11,\,6$: $2$; $2(-2)-3=-7$; $-7(-2)-11=3$; $3(-2)+6=0$.</p>
+        <p>Cociente: $2x^2-7x+3=(2x-1)(x-3)$.</p>
+        <p>Raíces: $x=-2$, $x=\frac12$ y $x=3$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>3.8 Ejemplo: sin raíces racionales</h2>
+      <div class="caja"><p>$x^3-2x-5$ es mónico con $a_0=-5$. Candidatos: $\pm1$ y $\pm5$.</p>
+        <p>$p(1)=-6$, $p(-1)=-4$, $p(5)=110$, $p(-5)=-120$. Ninguno es $0$.</p>
+        <p>Conclusión: no tiene raíces racionales. Sí tiene una raíz real irracional entre $2$ y $3$ (aproximadamente $2.09$).</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>3.8 Caso mónico</h2>
+      <div class="caja destacada centro">Si $a_n=1$, todas las raíces racionales son enteras y dividen a $a_0$.</div>
+      <p>Ejemplo: en $x^4-5x^2+4$, las raíces racionales son divisores de $4$.</p>
+      <div class="caja"><p>Con $u=x^2$: $u^2-5u+4=(u-1)(u-4)$. Así $x=\pm1$ y $x=\pm2$.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>3.8 Errores comunes</h2>
+      <ul>
+        <li>El teorema da <b>candidatos</b>, no raíces: cada uno debe verificarse.</li>
+        <li>Si $a_n\distinto 1$, no olvide los denominadores $q$ ($\frac12$, $\frac32$, etc.).</li>
+        <li>El teorema solo busca raíces racionales: una raíz irracional o compleja no aparece en la lista.</li>
+        <li>Al dividir, siga buscando con el cociente, no con el polinomio original.</li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>Aplicación: dimensiones de un prisma</h2>
+      <p>Un prisma tiene lados $x$, $x+1$ y $x+2$ metros, y volumen $120$ m³. ¿Cuáles son sus dimensiones?</p>
+      <div class="caja"><p>$x(x+1)(x+2)=120 \Rightarrow x^3+3x^2+2x-120=0$.</p>
+        <p>Candidatos: divisores de $120$. $p(4)=64+48+8-120=0$ ✓.</p>
+        <p>División sintética: cociente $x^2+7x+30$, con $\Delta=49-120\lt 0$. No hay más raíces reales.</p>
+        <p>Dimensiones: $4$ m, $5$ m y $6$ m.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>Aplicación: polinomio característico de un sistema</h2>
+      <p>Un sistema lineal tiene polinomio característico $s^3+3s^2+4s+2$. En sistemas lineales continuos, si todas las raíces tienen parte real negativa, el sistema es estable.</p>
+      <div class="caja"><p>Candidatos: $\pm1$, $\pm2$. $p(-1)=-1+3-4+2=0$ ✓.</p>
+        <p>División sintética con $c=-1$: cociente $s^2+2s+2$, con $\Delta=4-8=-4\lt 0$.</p>
+        <p>Raíces: $s=-1$ (real) y $s=-1\pm i$ (complejas, con parte real $-1$).</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>3.8 Método general</h2>
+      <ol>
+        <li>Identifique $a_0$ y $a_n$.</li>
+        <li>Liste los candidatos $\pm\frac pq$.</li>
+        <li>Pruebe cada candidato con división sintética.</li>
+        <li>Divida y repita con el cociente.</li>
+        <li>Con grado $2$, use la fórmula general. Verifique reconstruyendo el producto.</li>
+      </ol>
+    </article>
+
+    <article class="slide">
+      <h2>☁️ ¿Qué te llevas de la clase de hoy?</h2>
+      <p>Una palabra o una frase corta. Aparecerá en vivo.</p>
+      <div class="nube" id="nube"></div>
+    </article>
+
+    <article class="slide">
+      <h2>🏅 Podio de aciertos en retos</h2>
+      <div class="podio" id="podio"></div>
+      <p class="centro" id="podio-aviso" style="opacity:.8"></p>
+    </article>
+
+    <article class="slide">
+      <h2>📖 Bibliografía sugerida</h2>
+      <ul>
+        <li><b>Álgebra:</b> Baldor, A., <i>Álgebra</i> (polinomios, teorema del factor y raíces racionales).</li>
+        <li><b>Álgebra y trigonometría:</b> Swokowski, E. W. y Cole, J. A., <i>Álgebra y trigonometría con geometría analítica</i> (ecuaciones polinomiales).</li>
+        <li><b>Álgebra superior:</b> Hungerford, T. W., <i>Álgebra</i> (anillos de polinomios y el teorema fundamental del álgebra).</li>
+      </ul>
+      <p style="opacity:.75;font-size:1rem;margin-top:.8rem">Verifique edición y numeración de capítulos antes de citarlos en material formal.</p>
+    </article>
+
+  </div>
+
+  <div class="ctrl docente-only">
+    <button class="b" id="prev">◀</button>
+    <span id="cnt"></span>
+    <button class="b" id="next">▶</button>
+    <button class="b" id="ctrl-abrir" title="Abrir el control de práctica en una ventana aparte">🎛 Control</button>
+    <button class="b" id="reset" title="Borrar participaciones y empezar de nuevo">⟲ Reiniciar</button>
+  </div>
+
+  <!-- Vista del alumno: lo que se muestra según la diapositiva actual -->
+  <div class="card alumno-only" id="vivo">
+    <h2 id="v-titulo" style="color:var(--verde-claro);margin-bottom:.6rem">Conectando…</h2>
+    <div id="v-cuerpo"></div>
+  </div>
+</section>
+
+<!-- ================= PRÁCTICA ================= -->
+<section id="practica" class="vista">
+  <div class="card">
+    <h2 style="color:var(--verde-claro);margin-bottom:.6rem">Control de práctica en vivo</h2>
+    <p>Los alumnos ven el mismo ejercicio en su celular. La respuesta correcta no aparece en la pantalla hasta que usted la revele.</p>
+    <p style="margin-top:.8rem"><b>1.</b> Elija un ejercicio y pulse <b>Abrir</b>. La pantalla pasa a la diapositiva de práctica.</p>
+    <p><b>2.</b> Cuando los alumnos hayan respondido, pulse <b>Revelar respuesta</b>.</p>
+    <p><b>3.</b> Pulse <b>Cerrar</b> para volver a la espera.</p>
+    <select id="sel-reto" style="margin-top:.8rem"></select>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn" id="abrir">▶ Abrir ejercicio</button>
+      <button class="btn" id="revelar">👁 Revelar respuesta</button>
+      <button class="btn" id="cerrar" style="background:#b91c1c">■ Cerrar</button>
+    </div>
+    <p id="ctrl-estado" class="msg"></p>
+    <div style="margin-top:1.2rem;border-top:1px solid var(--borde);padding-top:.9rem">
+      <p><b>Encuesta rápida</b> (diapositiva 4)</p>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn" id="revelar-enc">👁 Revelar respuesta</button>
+        <button class="btn" id="borrar-votos" style="background:#b91c1c">🗑 Borrar votos y reiniciar encuesta</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ==================== CONFIGURACIÓN ==================== */
+const SALA = 'algebra-u3-c2';
+const CONFIG = {
+  firebase: {
+    apiKey: "",            // Opcional: copiar de Configuración del proyecto → Tus apps (si la conexión falla)
+    authDomain: "clases-algebra-slides.firebaseapp.com",
+    databaseURL: "https://clases-algebra-slides-default-rtdb.firebaseio.com",
+    projectId: "clases-algebra-slides",
+    storageBucket: "",     // Opcional: solo lo usa Storage
+    messagingSenderId: "", // Opcional: solo lo usa Cloud Messaging
+    appId: ""              // Opcional: copiar de Configuración del proyecto → Tus apps
+  }
+};
+const R = 'sala/' + SALA;
+const esAlumno = new URLSearchParams(location.search).has('p');
+if (esAlumno) document.body.classList.add('alumno');
+const CONTROL = new URLSearchParams(location.search).has('control');
+if (CONTROL) document.body.classList.add('control');
+const $ = id => document.getElementById(id);
+const linkAlumno = location.href.split('?')[0] + '?p=1';
+
+// Diapositivas que son actividades en vivo (índice → tipo)
+const TIPO = {2:'qr', 3:'encuesta', 11:'reto', 22:'palabras', 23:'podio'};
+
+const ENCUESTA = {
+  q: String.raw`¿Cuál es el residuo de dividir $x^2+3x+2$ entre $x+1$?`,
+  o: [String.raw`$0$`, String.raw`$2$`, String.raw`$1$`, String.raw`$-1$`],
+  a: 0
+};
+
+/* ==================== UTILIDADES ==================== */
+function mates(el){
+  if(typeof renderMathInElement!=='function') return;
+  renderMathInElement(el,{
+
+    macros:{'\\distinto':'\\mathrel{\\mathrlap{\\,/}{=}}'},    delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+    throwOnError:false
+  });
+}
+function barajar(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function aArray(v){ return Array.isArray(v) ? v : Object.values(v || {}); }
+const VERSION_KEY = () => `${SALA}-${VER}-`;
+let VER = '0';
+const flag = k => localStorage.getItem(VERSION_KEY() + k) === '1';
+const setFlag = k => localStorage.setItem(VERSION_KEY() + k, '1');
+const lsGet = k => { try { return localStorage.getItem(VERSION_KEY() + k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(VERSION_KEY() + k, v); } catch(e){} };
+
+// Estado compartido y datos en vivo
+let ESTADO = {slide:0, reto:null};
+let DATOS = {votos:{}, respuestas:{}, nube:{}};
+
+/* ==================== FIREBASE ==================== */
+const FB_OK = typeof firebase !== 'undefined';
+const STUB_REF = {on(){}, once(){}, push(){ return {}; }, set(){ return Promise.resolve(); },
+                  update(){ return Promise.resolve(); }, remove(){ return Promise.resolve(); }};
+let db = {ref(){ return STUB_REF; }};
+if (FB_OK){
+  try { firebase.initializeApp(CONFIG.firebase); db = firebase.database(); }
+  catch(e){ console.error('Firebase: ', e); }
+} else {
+  console.warn('Firebase no cargó: la clase funciona, sin conexión en vivo.');
+}
+
+db.ref(R + '/ver').on('value', s => {
+  VER = s.val() || '0';
+  renderAlumno();
+});
+db.ref(R + '/estado').on('value', s => {
+  ESTADO = s.val() || {slide:0, reto:null};
+  if (esAlumno){ renderAlumno(); return; }
+  // La ventana principal sigue la diapositiva que marque el control de práctica
+  if (!CONTROL && typeof ESTADO.slide === 'number' && ESTADO.slide !== k) mostrar(ESTADO.slide);
+  renderDocenteVivo();
+});
+db.ref(R + '/votos').on('value', s => { DATOS.votos = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/respuestas').on('value', s => { DATOS.respuestas = s.val() || {}; renderDocenteVivo(); });
+db.ref(R + '/nube').on('value', s => { DATOS.nube = s.val() || {}; renderDocenteVivo(); });
+
+/* ==================== CLASE: DIAPOSITIVAS (docente) ==================== */
+const slides = [...document.querySelectorAll('#slides .slide')];
+let k = 0;
+
+function mostrar(n){
+  k = Math.max(0, Math.min(n, slides.length - 1));
+  slides.forEach((s, i) => s.classList.toggle('on', i === k));
+  $('cnt').textContent = (k + 1) + ' / ' + slides.length;
+  $('logo-up').style.display = k === 0 ? 'none' : 'block';
+  mates($('clase'));
+}
+function ir(n){
+  mostrar(n);
+  if (!esAlumno) db.ref(R + '/estado').update({slide: k});
+  renderDocenteVivo();
+}
+$('next').onclick = () => ir(k + 1);
+$('prev').onclick = () => ir(k - 1);
+document.addEventListener('keydown', e => {
+  if (esAlumno || CONTROL || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!$('clase').classList.contains('on')) return;
+  if (['ArrowRight',' ','PageDown'].includes(e.key)){ e.preventDefault(); ir(k + 1); }
+  if (['ArrowLeft','PageUp'].includes(e.key)) ir(k - 1);
+});
+
+/* Borra registros uno por uno. Así no depende de permisos sobre el nodo padre
+   (en las reglas suele permitirse escribir solo en votos/$id, nube/$id, respuestas/$reto/$nombre). */
+function vaciarColeccion(ruta){
+  return db.ref(R + '/' + ruta).once('value').then(s => {
+    const v = s.val() || {};
+    return Promise.all(Object.keys(v).map(c => db.ref(R + '/' + ruta + '/' + c).remove()));
+  });
+}
+function vaciarRespuestas(){
+  return db.ref(R + '/respuestas').once('value').then(s => {
+    const v = s.val() || {};
+    const tareas = [];
+    Object.keys(v).forEach(t => Object.keys(v[t] || {}).forEach(n =>
+      tareas.push(db.ref(R + '/respuestas/' + t + '/' + n).remove())));
+    return Promise.all(tareas);
+  });
+}
+function avisarError(e){ alert('No se pudo completar. Revise la conexión o las reglas de Firebase.\n' + (e && e.message ? e.message : e)); }
+
+$('reset').onclick = () => {
+  if (!confirm('¿Borrar todas las participaciones y empezar de nuevo?')) return;
+  Promise.all([vaciarColeccion('votos'), vaciarColeccion('nube'), vaciarRespuestas()])
+    .then(() => db.ref(R + '/estado').update({slide: k, reto: null, encuestaRevelada: false}))
+    .then(() => db.ref(R + '/ver').set(String(Date.now())))
+    .catch(avisarError);
+};
+
+$('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
+
+/* ==================== DOCENTE: QR, retos y resultados ==================== */
+if (!esAlumno){
+  if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
+  $('enc-pregunta').innerHTML = ENCUESTA.q;
+
+  $('abrir').onclick = () => {
+    const i = +$('sel-reto').value;
+    const perm = barajar([...Array(BANCO[i].o.length).keys()]);
+    ir(SLIDE_RETO);
+    db.ref(R + '/estado/reto').set({i, perm, t: Date.now(), revelada: false});
+  };
+  $('revelar').onclick = () => {
+    if (ESTADO.reto) db.ref(R + '/estado/reto').update({revelada: true});
+  };
+  $('cerrar').onclick = () => db.ref(R + '/estado/reto').set(null);
+  $('borrar-votos').onclick = () => {
+    if (!confirm('¿Borrar los votos de la encuesta rápida?')) return;
+    vaciarColeccion('votos')
+      .then(() => db.ref(R + '/estado').update({encuestaRevelada: false}))
+      .catch(avisarError);
+  };
+  $('revelar-enc').onclick = () => db.ref(R + '/estado').update({encuestaRevelada: true});
+}
+
+// Barras: etiquetas (HTML/LaTeX), cuentas y marca opcional de correcta
+function barras(cont, etiquetas, cuentas, correcta){
+  cont.innerHTML = '';
+  const total = cuentas.reduce((a, b) => a + b, 0) || 1;
+  etiquetas.forEach((t, j) => {
+    const f = document.createElement('div');
+    f.className = 'barra-fila' + (j === correcta ? ' ok-fila' : '');
+    f.innerHTML = `<div class="etq">${t}</div>
+      <div class="pista"><div class="relleno" style="width:${cuentas[j] / total * 100}%"></div></div>
+      <div class="conteo">${cuentas[j]}</div>`;
+    cont.appendChild(f);
+  });
+  mates(cont);
+}
+
+function contar(obj, n){
+  const c = Array(n).fill(0);
+  Object.values(obj || {}).forEach(v => { if (c[v.op] !== undefined) c[v.op]++; });
+  return c;
+}
+
+// Podio: aciertos de cada alumno en todos los retos
+function ranking(){
+  const agg = {};
+  Object.values(DATOS.respuestas || {}).forEach(reto => {
+    Object.values(reto || {}).forEach(v => {
+      agg[v.n] = agg[v.n] || {n: v.n, ok: 0, tot: 0};
+      agg[v.n].tot++;
+      if (v.ok) agg[v.n].ok++;
+    });
+  });
+  return Object.values(agg).sort((a, b) => b.ok - a.ok || a.tot - b.tot || a.n.localeCompare(b.n)).slice(0, 3);
+}
+
+function renderDocenteVivo(){
+  if (esAlumno) return;
+
+  // Encuesta
+  if (k === 2 || document.querySelectorAll('#slides .slide')[2]){
+    const c = contar(DATOS.votos, ENCUESTA.o.length);
+    barras($('enc-barras'), ENCUESTA.o, c, ESTADO.encuestaRevelada ? ENCUESTA.a : -1);
+  }
+
+  // Práctica en vivo (diapositiva 9): la respuesta solo aparece al revelarla
+  if (ESTADO.reto){
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const correcta = perm.indexOf(p.a);
+    const ops = aArray(perm).map(orig => p.o[orig]);
+    const entradas = DATOS.respuestas[abierto] || {};
+    const lista = Object.values(entradas);
+    const aciertos = lista.filter(v => v.ok).length;
+    $('reto-vista').innerHTML = `<div class="caja"><div class="enun">${p.q}</div></div>` +
+      `<div id="reto-bar"></div>` +
+      `<p class="centro" style="margin-top:.6rem">Respuestas: ${lista.length}${revelada ? ' · Correctas: ' + aciertos : ''}</p>` +
+      (revelada ? explicacion(p) : '<p class="centro" style="opacity:.8">Resuelve este ejercicio en tu cuaderno y confirma tu respuesta desde tu celular.</p>');
+    barras($('reto-bar'), ops, contar(entradas, ops.length), revelada ? correcta : -1);
+    mates($('reto-vista'));
+    $('ctrl-estado').textContent = `Ejercicio ${i + 1} abierto · Respuestas: ${lista.length} · ${revelada ? 'Respuesta revelada' : 'Sin revelar'}`;
+    $('revelar').disabled = revelada;
+  } else {
+    $('reto-vista').innerHTML = '<p class="centro" style="opacity:.8">Abra un ejercicio desde la pestaña Práctica.</p>';
+    $('ctrl-estado').textContent = 'No hay ejercicio abierto.';
+    $('revelar').disabled = true;
+  }
+
+  // Nube de palabras (diapositiva 9)
+  const colores = ['#e7c99a','#B9975B','#ffffff','#ffffff','#c9a0ad'];
+  $('nube').innerHTML = '';
+  Object.values(DATOS.nube).forEach((v, n) => {
+    const s = document.createElement('span');
+    s.className = 'palabra';
+    s.style.color = colores[n % colores.length];
+    s.textContent = v.t;
+    $('nube').appendChild(s);
+  });
+
+  // Podio (diapositiva 11)
+  const top = ranking();
+  $('podio').innerHTML = '';
+  if (!top.length){
+    $('podio-aviso').textContent = 'Aún no hay respuestas con nombre en los retos.';
+  } else {
+    $('podio-aviso').textContent = '';
+    [1, 0, 2].forEach(j => {
+      const r = top[j];
+      if (!r) return;
+      const d = document.createElement('div');
+      d.className = 'puesto p' + (j + 1);
+      d.innerHTML = `<b>${['🥇','🥈','🥉'][j]}</b><h3>${r.n}</h3><small>${r.ok} de ${r.tot} correctas</small>`;
+      $('podio').appendChild(d);
+    });
+  }
+}
+
+/* ==================== ALUMNO: vista en vivo ==================== */
+function renderAlumno(){
+  if (!esAlumno) return;
+  const s = ESTADO.slide ?? 0;
+  const tipo = TIPO[s];
+  const t = $('v-titulo'), c = $('v-cuerpo');
+  c.innerHTML = '';
+
+  if (tipo === 'encuesta'){
+    t.textContent = '📊 Encuesta rápida';
+    c.innerHTML = `<p>${ENCUESTA.q}</p>`;
+    if (flag('enc')){
+      c.insertAdjacentHTML('beforeend', '<p class="msg">Ya respondiste ✅</p>');
+    } else {
+      const ops = document.createElement('div');
+      ops.className = 'ops';
+      ENCUESTA.o.forEach((txt, j) => {
+        const b = document.createElement('button');
+        b.className = 'op';
+        b.innerHTML = txt;
+        b.onclick = () => {
+          db.ref(R + '/votos').push({op: j, t: Date.now()});
+          setFlag('enc');
+          renderAlumno();
+        };
+        ops.appendChild(b);
+      });
+      c.appendChild(ops);
+    }
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'reto'){
+    t.textContent = '🧠 Ejercicio para la clase';
+    if (!ESTADO.reto){
+      c.innerHTML = '<p>Esperando que el docente abra un ejercicio…</p>';
+      return;
+    }
+    const {i, perm, t: abierto, revelada} = ESTADO.reto;
+    const p = BANCO[i];
+    const clave = 'reto-' + abierto;
+    const previa = lsGet(clave);
+    const elegida = lsGet(clave + '-op');
+    c.innerHTML = `<div class="enun">${p.q}</div>
+      <input id="nombre-alumno" placeholder="Tu nombre (para el podio)" maxlength="30" value="${NOMBRE.replace(/"/g,'')}">
+      <div class="ops"></div><div class="msg" id="msg-reto"></div><div id="res-reto"></div>`;
+    const cont = c.querySelector('.ops');
+    const bloqueado = previa !== null || revelada;
+    aArray(perm).forEach((orig, j) => {
+      const b = document.createElement('button');
+      b.className = 'op';
+      b.innerHTML = p.o[orig];
+      b.disabled = bloqueado;
+      if (revelada && orig === p.a) b.classList.add('ok');
+      if (elegida === String(j) && previa === '0') b.classList.add('ko');
+      b.onclick = () => {
+        const n = NOMBRE.trim();
+        if (!n){ $('msg-reto').textContent = 'Escribe tu nombre antes de responder.'; return; }
+        const key = n.replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
+        const ok = orig === p.a;
+        db.ref(`${R}/respuestas/${abierto}/${key}`).set({n, op: j, ok, t: Date.now()});
+        lsSet(clave, ok ? '1' : '0');
+        lsSet(clave + '-op', String(j));
+        renderAlumno();
+      };
+      cont.appendChild(b);
+    });
+    $('nombre-alumno').oninput = e => { NOMBRE = e.target.value; };
+    let msg = '';
+    if (previa === '1') msg = '¡Correcta! ✅';
+    else if (previa === '0') msg = 'Incorrecta ❌';
+    else if (revelada) msg = 'La respuesta ya fue revelada.';
+    $('msg-reto').textContent = msg;
+    if (revelada) $('res-reto').innerHTML = explicacion(p);
+    mates(c);
+    return;
+  }
+
+  if (tipo === 'palabras'){
+    t.textContent = '☁️ ¿Qué te llevas de hoy?';
+    c.innerHTML = `<input id="palabra" placeholder="Una palabra o una frase corta" maxlength="120">
+      <button class="btn" id="btn-palabra">Enviar</button><div class="msg" id="msg-palabra"></div>`;
+    if (flag('palabra')){
+      $('msg-palabra').textContent = 'Ya enviaste tu respuesta ✅';
+      $('btn-palabra').disabled = true;
+    }
+    $('btn-palabra').onclick = () => {
+      const txt = $('palabra').value.trim().slice(0, 120);
+      if (!txt) return;
+      db.ref(R + '/nube').push({t: txt});
+      setFlag('palabra');
+      renderAlumno();
+    };
+    return;
+  }
+
+  if (tipo === 'podio'){
+    t.textContent = '🏅 Podio';
+    c.innerHTML = '<p>Mira el podio en la pantalla del docente 👀</p>';
+    return;
+  }
+
+  t.textContent = s === 0 ? 'Bienvenidos' : 'Mira la pantalla 👀';
+  c.innerHTML = `<p>Sigue la clase en la pantalla. La actividad aparecerá aquí cuando el docente la abra.</p>`;
+}
+
+/* ==================== PRÁCTICA: banco de ejercicios ==================== */
+/* n = nivel, a = índice de la opción correcta antes de barajar */
+const BANCO=[
+  {n:1, q:String.raw`¿Es $x-2$ factor de $x^2-4$?`,
+   o:[String.raw`No, porque $p(-2)=0$`, String.raw`Sí, porque $p(2)=0$`, String.raw`Solo si $p(0)=0$`, String.raw`No, porque el término constante es $-4$`], a:1,
+   ex:[String.raw`$p(2)=4-4=0$.`, String.raw`Por el teorema del factor, $x-2$ es factor.`]},
+  {n:1, q:String.raw`¿Cuál es el residuo de dividir $x^3-x+5$ entre $x+1$?`,
+   o:[String.raw`$-5$`, String.raw`$4$`, String.raw`$0$`, String.raw`$5$`], a:3,
+   ex:[String.raw`El divisor es $x-(-1)$, así que $c=-1$.`, String.raw`$p(-1)=-1+1+5=5$.`]},
+  {n:1, q:String.raw`¿Para qué valor de $k$ es $x-2$ factor de $x^2+kx-6$?`,
+   o:[String.raw`$k=1$`, String.raw`$k=2$`, String.raw`$k=-1$`, String.raw`$k=3$`], a:0,
+   ex:[String.raw`$p(2)=4+2k-6=0$.`, String.raw`$2k=2$, así que $k=1$.`]},
+  {n:1, q:String.raw`¿Cuál es el polinomio mónico de menor grado con raíces $1$ y $-2$?`,
+   o:[String.raw`$x^2-x+2$`, String.raw`$x^2+2x-1$`, String.raw`$x^2+x-2$`, String.raw`$x^2-x-2$`], a:2,
+   ex:[String.raw`Cada raíz $c$ aporta el factor $(x-c)$.`, String.raw`$(x-1)(x+2)=x^2+x-2$.`]},
+  {n:1, q:String.raw`¿Cuál es el valor de $a$ si $x+1$ divide a $x^3+ax^2+1$?`,
+   o:[String.raw`$a=1$`, String.raw`$a=0$`, String.raw`$a=-1$`, String.raw`$a=2$`], a:1,
+   ex:[String.raw`$x+1$ divide si $p(-1)=0$.`, String.raw`$p(-1)=-1+a+1=a$, así que $a=0$.`]},
+  {n:1, q:String.raw`¿Cuántas raíces reales distintas, como máximo, tiene un polinomio real de grado $3$?`,
+   o:[String.raw`$2$`, String.raw`$4$`, String.raw`$6$`, String.raw`$3$`], a:3,
+   ex:[String.raw`Cada raíz distinta aporta un factor lineal $x-c$.`, String.raw`Como el grado es $3$, son a lo más $3$.`]},
+  {n:2, q:String.raw`Un polinomio mónico de grado $3$ tiene raíces $1$, $-2$ y $3$. ¿Cuál es $p(0)$?`,
+   o:[String.raw`$6$`, String.raw`$-6$`, String.raw`$0$`, String.raw`$3$`], a:0,
+   ex:[String.raw`$p(0)=(0-1)(0+2)(0-3)$.`, String.raw`$=(-1)(2)(-3)=6$.`]},
+  {n:2, q:String.raw`Un polinomio de grado $2$ tiene raíces $2$ y $3$ y $p(0)=12$. ¿Cuál es su coeficiente principal?`,
+   o:[String.raw`$1$`, String.raw`$6$`, String.raw`$2$`, String.raw`$-2$`], a:2,
+   ex:[String.raw`$p(x)=a(x-2)(x-3)$.`, String.raw`$p(0)=6a=12$, así que $a=2$.`]},
+  {n:2, q:String.raw`Por el teorema fundamental del álgebra, ¿cuántas raíces complejas, contadas con multiplicidad, tiene $x^5-1$?`,
+   o:[String.raw`$4$`, String.raw`$5$`, String.raw`$1$`, String.raw`$6$`], a:1,
+   ex:[String.raw`Su grado es $5$.`, String.raw`Tiene exactamente $5$ raíces en $\mathbb{C}$, contadas con multiplicidad.`]},
+  {n:2, q:String.raw`¿Cuál es la factorización de $x^4-1$ en factores lineales sobre $\mathbb{C}$?`,
+   o:[String.raw`$(x-1)^2(x+1)^2$`, String.raw`$(x-1)(x+1)(x-2i)(x+2i)$`, String.raw`$(x^2-1)(x^2+4)$`, String.raw`$(x-1)(x+1)(x-i)(x+i)$`], a:3,
+   ex:[String.raw`$x^4-1=(x^2-1)(x^2+1)$.`, String.raw`$x^2+1=(x-i)(x+i)$ y $x^2-1=(x-1)(x+1)$.`]},
+  {n:2, q:String.raw`¿Cuántas raíces reales tiene $x^4+1$?`,
+   o:[String.raw`$0$`, String.raw`$2$`, String.raw`$4$`, String.raw`$1$`], a:0,
+   ex:[String.raw`$x^4\geq 0$, así que $x^4+1\geq 1$.`, String.raw`No tiene raíces reales; tiene cuatro complejas.`]},
+  {n:2, q:String.raw`Si un polinomio real de grado $3$ tiene la raíz $2+i$, ¿qué otra raíz compleja debe tener?`,
+   o:[String.raw`$-2+i$`, String.raw`$2+2i$`, String.raw`$2-i$`, String.raw`$-i$`], a:2,
+   ex:[String.raw`Con coeficientes reales, las raíces no reales vienen en pares conjugados.`, String.raw`Entonces $2-i$ también es raíz.`]},
+  {n:3, q:String.raw`¿Cuál NO es candidato racional de $x^2-5x+6$?`,
+   o:[String.raw`$2$`, String.raw`$4$`, String.raw`$-3$`, String.raw`$6$`], a:1,
+   ex:[String.raw`Para un polinomio mónico, los candidatos son los divisores enteros de $6$.`, String.raw`$4$ no divide a $6$.`]},
+  {n:3, q:String.raw`¿Cuál es un candidato racional de $2x^2-x-1$?`,
+   o:[String.raw`$2$`, String.raw`$\frac13$`, String.raw`$3$`, String.raw`$\frac12$`], a:3,
+   ex:[String.raw`$p\mid -1$ y $q\mid 2$.`, String.raw`Entre las opciones, solo $\frac12$ tiene $p=1$ y $q=2$.`]},
+  {n:3, q:String.raw`Resuelva $x^3-6x^2+11x-6=0$ con raíces racionales. ¿Cuál es la raíz mayor?`,
+   o:[String.raw`$3$`, String.raw`$6$`, String.raw`$1$`, String.raw`$-2$`], a:0,
+   ex:[String.raw`Los candidatos son los divisores de $6$.`, String.raw`$p(3)=0$, y las otras raíces son $1$ y $2$. La mayor es $3$.`]},
+  {n:3, q:String.raw`¿Cuál es una raíz racional de $2x^3-3x^2-11x+6$?`,
+   o:[String.raw`$2$`, String.raw`$1$`, String.raw`$-2$`, String.raw`$5$`], a:2,
+   ex:[String.raw`Pruebe los candidatos en el polinomio.`, String.raw`$p(-2)=-16-12+22+6=0$.`]},
+  {n:3, q:String.raw`¿Cuál es la factorización de $2x^2-7x+3$?`,
+   o:[String.raw`$(2x+1)(x-3)$`, String.raw`$(2x-1)(x-3)$`, String.raw`$(x-1)(2x-3)$`, String.raw`$(2x-3)(x+1)$`], a:1,
+   ex:[String.raw`Busque $a,b$ con $ab=6$ y $a+b=-7$, sobre los coeficientes $2$ y $3$.`, String.raw`$(2x-1)(x-3)=2x^2-7x+3$.`]},
+  {n:3, q:String.raw`¿Tiene $x^3-2x-5$ raíces racionales?`,
+   o:[String.raw`Sí, $x=5$`, String.raw`Sí, $x=-1$`, String.raw`Sí, $x=1$`, String.raw`No`], a:3,
+   ex:[String.raw`Candidatos: $\pm1$ y $\pm5$.`, String.raw`$p(1)=-6$, $p(-1)=-4$, $p(5)=110$, $p(-5)=-120$. Ninguno es $0$.`]},
+  {n:4, q:String.raw`¿Cuál NO es candidato racional de $3x^3+x-2$?`,
+   o:[String.raw`$\frac12$`, String.raw`$\frac23$`, String.raw`$-\frac13$`, String.raw`$-2$`], a:0,
+   ex:[String.raw`$p\mid -2$ y $q\mid 3$.`, String.raw`$\frac12$ tiene $q=2$, y $2$ no divide a $3$.`]},
+  {n:4, q:String.raw`Resuelva $2x^3-3x^2-11x+6=0$. ¿Cuál es la raíz negativa?`,
+   o:[String.raw`$3$`, String.raw`$\frac12$`, String.raw`$-2$`, String.raw`$6$`], a:2,
+   ex:[String.raw`Candidatos: $\pm1,\pm2,\pm3,\pm6,\pm\frac12,\pm\frac32$.`, String.raw`$p(-2)=0$. El cociente $2x^2-7x+3=(2x-1)(x-3)$ da las otras raíces $\frac12$ y $3$.`]},
+  {n:4, q:String.raw`Para $2x^3-3x^2-11x+6$, ¿cuál es la factorización completa?`,
+   o:[String.raw`$(x+2)(2x+1)(x-3)$`, String.raw`$(x+2)(2x-1)(x-3)$`, String.raw`$(x-2)(2x-1)(x-3)$`, String.raw`$(x+2)(x-1)(2x-3)$`], a:1,
+   ex:[String.raw`Use $x=-2$ y el cociente $2x^2-7x+3$.`, String.raw`$(x+2)(2x^2-7x+3)=2x^3-3x^2-11x+6$.`]},
+  {n:4, q:String.raw`¿Cuántos candidatos racionales distintos tiene $x^2+3x+2$?`,
+   o:[String.raw`$2$`, String.raw`$6$`, String.raw`$8$`, String.raw`$4$`], a:3,
+   ex:[String.raw`Los divisores de $2$ son $1$ y $2$, con signo $\pm$.`, String.raw`Como $q=1$, hay cuatro candidatos: $\pm1$ y $\pm2$.`]},
+  {n:4, q:String.raw`Si $\frac pq$ es raíz de $a_nx^n+\dots+a_0$ con coeficientes enteros, ¿qué divide a qué?`,
+   o:[String.raw`$p\mid a_0$ y $q\mid a_n$`, String.raw`$p\mid a_n$ y $q\mid a_0$`, String.raw`$p$ y $q$ dividen a $a_0$`, String.raw`$q\mid a_0$ y $p\mid a_n$`], a:0,
+   ex:[String.raw`Multiplique $p\left(\frac pq\right)=0$ por $q^n$.`, String.raw`$a_0q^n$ es múltiplo de $p$, y $a_np^n$ es múltiplo de $q$. Con $\gcd(p,q)=1$, se concluye.`]},
+  {n:4, q:String.raw`Resuelva $x^4-5x^2+4=0$.`,
+   o:[String.raw`$x=\pm1$ solamente`, String.raw`$x=\pm2$ y $x=\pm\sqrt2$`, String.raw`$x=\pm1$ y $x=\pm2$`, String.raw`$x=\pm4$`], a:2,
+   ex:[String.raw`Sustituya $u=x^2$: $u^2-5u+4=0$.`, String.raw`$(u-1)(u-4)=0$: $u=1$ o $u=4$, así que $x=\pm1$ o $x=\pm2$.`]},
+  {n:5, q:String.raw`Un prisma tiene lados $x$, $x+1$ y $x+2$, y volumen $120$. ¿Cuál es $x$?`,
+   o:[String.raw`$3$`, String.raw`$4$`, String.raw`$5$`, String.raw`$6$`], a:1,
+   ex:[String.raw`Plantee $x^3+3x^2+2x-120=0$.`, String.raw`$p(4)=64+48+8-120=0$. El cociente $x^2+7x+30$ no tiene raíces reales.`]},
+  {n:5, q:String.raw`En el prisma anterior, ¿cuántas raíces reales tiene $x^3+3x^2+2x-120=0$?`,
+   o:[String.raw`$2$`, String.raw`$3$`, String.raw`$0$`, String.raw`$1$`], a:3,
+   ex:[String.raw`Las otras raíces vienen de $x^2+7x+30=0$.`, String.raw`$\Delta=49-120\lt 0$: no son reales. Solo hay una raíz real.`]},
+  {n:5, q:String.raw`Si un polinomio mónico con coeficientes enteros tiene una raíz racional $r$, ¿qué se concluye?`,
+   o:[String.raw`$r$ es entero y divide al término constante`, String.raw`$r$ es una fracción con denominador $a_n$`, String.raw`$r$ es siempre $0$`, String.raw`$r$ es irracional`], a:0,
+   ex:[String.raw`Con $a_n=1$, todo candidato $\frac pq$ tiene $q\mid 1$.`, String.raw`Así $r=\pm p$ con $p\mid a_0$: es un entero divisor del término constante.`]},
+  {n:5, q:String.raw`Un polinomio con coeficientes enteros tiene $a_0=-12$ y $a_n=1$. ¿Cuántos candidatos racionales positivos tiene?`,
+   o:[String.raw`$12$`, String.raw`$4$`, String.raw`$6$`, String.raw`$3$`], a:2,
+   ex:[String.raw`Como $a_n=1$, los candidatos son los divisores de $12$.`, String.raw`Los positivos son $1,2,3,4,6,12$: seis.`]},
+  {n:5, q:String.raw`Un sistema tiene polinomio característico $s^3+3s^2+4s+2$. ¿Cuál es una raíz real?`,
+   o:[String.raw`$1$`, String.raw`$-1$`, String.raw`$2$`, String.raw`$-2$`], a:1,
+   ex:[String.raw`Candidatos: $\pm1,\pm2$. Pruebe en el polinomio.`, String.raw`$p(-1)=0$. El cociente $s^2+2s+2$ tiene $\Delta\lt 0$: las otras raíces son complejas.`]},
+  {n:5, q:String.raw`¿Cuál es el polinomio mónico de grado $3$ con raíces $\frac12$, $-1$ y $2$?`,
+   o:[String.raw`$2x^3-3x^2-3x+2$`, String.raw`$x^3+\frac32x^2-\frac32x-1$`, String.raw`$x^3-\frac32x^2+\frac32x+1$`, String.raw`$x^3-\frac32x^2-\frac32x+1$`], a:3,
+   ex:[String.raw`Forme $\left(x-\frac12\right)(x+1)(x-2)$.`, String.raw`Expanda: $x^3-\frac32x^2-\frac32x+1$. La opción $2x^3-3x^2-3x+2$ es el doble y no es mónica.`]}
+];
+
+const NIVELES = {1:'Nivel 1 · Teorema del factor', 2:'Nivel 2 · Factorización y TFA', 3:'Nivel 3 · Raíces racionales básicas', 4:'Nivel 4 · Raíces racionales de grado n', 5:'Nivel 5 · Aplicaciones'};
+const SLIDE_RETO = 11;
+let NOMBRE = '';
+
+function explicacion(p){
+  return `<div class="exp"><b>Solución paso a paso:</b><ol>${p.ex.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+}
+
+// Convierte LaTeX a texto legible para el selector (un <select> no renderiza fórmulas)
+function aTexto(t){
+  return t.replace(/\$/g,'')
+    .replace(/\\not=/g,'≠').replace(/\\distinto/g,'≠').replace(/\\notin/g,'∉').replace(/\\in\b/g,'∈')
+    .replace(/\\geq?/g,'≥').replace(/\\leq?/g,'≤').replace(/\\subset/g,'⊂').replace(/\\cup/g,'∪').replace(/\\cap/g,'∩').replace(/\\emptyset/g,'∅')
+    .replace(/\\mathbb\{(\w)\}/g,'$1').replace(/\\sqrt\{(\w+)\}/g,'√$1').replace(/\\sqrt(\w)/g,'√$1')
+    .replace(/\\d?frac\{(\w+)\}\{(\w+)\}/g,'$1/$2').replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g,'($1)/($2)').replace(/\\lt\b/g,'<').replace(/\\gt\b/g,'>').replace(/\\setminus/g,'∖')
+    .replace(/\\varepsilon/g,'ε').replace(/\\infty/g,'∞').replace(/\\mid/g,'|').replace(/\\cdot/g,'·')
+    .replace(/\\(l?dots)/g,'…').replace(/\\left|\\right/g,'').replace(/\\/g,'')
+    .replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+}
+// Selector de retos: se llena al final, cuando BANCO ya existe
+if (!esAlumno){
+  // Selector de preguntas del reto (todas las del banco)
+  BANCO.forEach((p, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${i + 1}. Nivel ${p.n}: ` + aTexto(p.q).slice(0, 70) + '…';
+    $('sel-reto').appendChild(o);
+  });
+
+}
+
+// Arranque
+if (!esAlumno && !CONTROL){ ir(0); }
+mates(document.body);
+</script>
+</body>
+</html>
