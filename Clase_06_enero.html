@@ -93,10 +93,6 @@
 </head>
 <body>
 
-<nav class="tabs">
-  <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
-</nav>
-
 <section id="clase" class="vista on">
 
   <img id="logo-up" class="logo-up docente-only" src="logo-up.png" alt="Universidad Panamericana">
@@ -568,15 +564,6 @@ $('reset').onclick = () => {
 };
 
 $('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
-
-document.querySelectorAll('.tabs button').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-    document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
-    mates($(b.dataset.v));
-  };
-});
-if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
 
 if (!esAlumno){
   if (typeof QRCode !== 'undefined') new QRCode($('qr'), {text: linkAlumno, width: 260, height: 260, colorDark: '#4a0f22', colorLight: '#ffffff'});
