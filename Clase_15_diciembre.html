@@ -99,10 +99,6 @@
 </head>
 <body>
 
-<nav class="tabs">
-  <button data-v="clase" class="on" id="tab-clase">📚 Clase</button>
-</nav>
-
 <!-- ================= CLASE (docente) ================= -->
 <section id="clase" class="vista on">
 
@@ -367,7 +363,7 @@
 
 <script>
 /* ==================== CONFIGURACIÓN ==================== */
-const SALA = 'algebra-u1';
+const SALA = 'algebra-u2-c2-5-9';
 const CONFIG = {
   firebase: {
     apiKey: "",            // Opcional: copiar de Configuración del proyecto → Tus apps (si la conexión falla)
@@ -504,16 +500,6 @@ $('reset').onclick = () => {
 };
 
 $('ctrl-abrir').onclick = () => window.open(location.href.split('?')[0] + '?control=1', 'control_practica', 'width=560,height=760');
-
-/* ==================== PESTAÑAS ==================== */
-document.querySelectorAll('.tabs button').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-    document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === b.dataset.v));
-    mates($(b.dataset.v));
-  };
-});
-if (esAlumno) $('tab-clase').textContent = '📡 En vivo';
 
 /* ==================== DOCENTE: QR, retos y resultados ==================== */
 if (!esAlumno){
