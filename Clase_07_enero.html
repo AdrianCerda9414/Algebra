@@ -14,7 +14,7 @@
   :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
-       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed;padding-bottom:64px}
   .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
   .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
   .tabs button.on{background:var(--verde)}
@@ -24,28 +24,37 @@
   body:not(.alumno) .alumno-only{display:none!important}
   body.alumno #slides{display:none}
 
-  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+  /* Diapositivas: recuadro de tamaño fijo, contenido ordenado y con scroll interno si excede */
+  #slides{position:relative;height:calc(100vh - 104px);min-height:420px;margin-top:.5rem}
+  .slide{display:none;position:absolute;inset:0;flex-direction:column;justify-content:flex-start;
+         padding:1.6rem 2.2rem 1.2rem;overflow:auto;
          background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
   .slide.on{display:flex}
+  .slide > *{margin-bottom:.7rem}
+  .slide > *:last-child{margin-bottom:0}
   @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
-  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
-  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide h2{font-size:clamp(1.4rem,3.2vw,2.1rem);margin-bottom:.8rem;color:var(--verde-claro);padding-right:4.5rem}
+  .slide p,.slide li{font-size:clamp(.95rem,1.8vw,1.2rem);line-height:1.5;margin:.3rem 0}
   .slide ul,.slide ol{margin-left:1.4rem}
   .centro{text-align:center}
-  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
-  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:.8rem 1.1rem;margin:.5rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1rem;display:inline-block;margin:.6rem auto}
   .qr-box canvas,.qr-box img{display:block;margin:auto}
 
-  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
-  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  /* Controles: fijos al pie, discretos */
+  .ctrl{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:.4rem;align-items:center;justify-content:center;
+        padding:.35rem .6rem;background:rgba(42,8,18,.85);backdrop-filter:blur(4px);border-top:1px solid var(--borde);flex-wrap:wrap}
+  button.b{padding:.25rem .6rem;border-radius:8px;border:1px solid var(--borde);background:rgba(255,255,255,.1);color:#fff;font-size:.8rem;cursor:pointer}
   button.b:hover{filter:brightness(1.15)}
+  #cnt{font-size:.8rem;opacity:.85;min-width:3.5rem;text-align:center}
   .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
   .btn:hover:not(:disabled){filter:brightness(1.12)}
   .btn:disabled{opacity:.4;cursor:default}
   select{padding:.6rem;border-radius:12px;font-size:1rem;max-width:100%;width:min(640px,100%)}
   input{width:100%;padding:.8rem 1rem;border-radius:12px;border:none;font-size:1.05rem;margin:.3rem 0}
 
+  /* Barras de resultados */
   .barra-fila{display:grid;grid-template-columns:minmax(0,1.2fr) 2fr 60px;gap:.8rem;align-items:center;margin:.5rem 0;font-size:1.05rem}
   .pista{background:rgba(255,255,255,.1);border-radius:999px;height:30px;overflow:hidden;border:1px solid var(--borde)}
   .relleno{height:100%;width:0;transition:width .5s ease;border-radius:999px;background:var(--verde-claro)}
@@ -53,6 +62,7 @@
   .ok-fila .relleno{background:var(--ok)}
   .ok-fila{color:var(--verde-claro)}
 
+  /* Alumno: opciones */
   .ops{display:grid;gap:.6rem;margin-top:.6rem}
   .op{text-align:left;padding:.75rem 1rem;border-radius:14px;border:2px solid var(--borde);background:rgba(255,255,255,.06);color:#fff;font-size:1.05rem;cursor:pointer}
   .op:hover:not(:disabled){border-color:var(--verde-claro)}
@@ -60,6 +70,7 @@
   .op.sel{border-color:var(--amarillo)}
   .msg{min-height:1.4em;font-weight:700;color:var(--amarillo);margin-top:.5rem}
 
+  /* Práctica */
   .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:700;margin-bottom:1rem;font-size:1.05rem}
   .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:1.3rem 1.5rem}
   .tag{display:inline-block;background:var(--azul-claro);border-radius:999px;padding:.2rem .8rem;font-size:.9rem;font-weight:700;margin-bottom:.6rem}
@@ -75,6 +86,7 @@
   .final h2{font-size:1.9rem;margin-bottom:.8rem}
   .final p{font-size:1.15rem;margin:.4rem 0}
 
+  /* Podio y nube */
   .podio{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:1rem 0;min-height:200px}
   .puesto{border-radius:16px 16px 0 0;width:180px;padding:.8rem;display:flex;flex-direction:column;justify-content:flex-end;color:var(--azul);text-align:center}
   .puesto b{font-size:2rem}
@@ -83,12 +95,14 @@
   .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
 
   body.alumno .tabs{display:none}
+  body.alumno .ctrl{display:none}
   body.control #clase{display:none!important}
   body.control .tabs{display:none}
+  body.control .ctrl{display:none}
   body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
   .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
   .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
-  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.1rem}.slide h2{padding-right:3rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
 </style>
 </head>
 <body>
@@ -871,7 +885,7 @@ const BANCO=[
       String.raw`$\dfrac{x+x_0}{a}=\dfrac{y+y_0}{b}=\dfrac{z+z_0}{c}$`,
       String.raw`$ax+by+cz=0$`,
       String.raw`$\dfrac{x}{a}+\dfrac{y}{b}+\dfrac{z}{c}=0$`], a:0,
-   ex:[String.raw`Se despeja $t$ de cada ecuación paramétrica e se igualan.`,
+   ex:[String.raw`Se despeja $t$ de cada ecuación paramétrica y se igualan.`,
        String.raw`Resultado: $\dfrac{x-x_0}{a}=\dfrac{y-y_0}{b}=\dfrac{z-z_0}{c}$.`]},
   {n:4, q:String.raw`¿El punto $(4,1,1)$ pertenece a la recta $\vec{r}(t)=(1,0,2)+t(3,1,-1)$?`,
    o:[String.raw`No`, String.raw`Sí, con $t=0$`, String.raw`Sí, con $t=1$`, String.raw`No se puede determinar`], a:2,
