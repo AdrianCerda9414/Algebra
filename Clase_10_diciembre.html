@@ -14,7 +14,8 @@
   :root{--verde:#7a1a37;--verde-claro:#B9975B;--azul:#4a0f22;--azul-claro:#B9975B;--tarjeta:rgba(255,255,255,.08);--borde:rgba(255,255,255,.18);--ok:#16a34a;--ko:#b91c1c;--amarillo:#B9975B}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;
-       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed}
+       background:linear-gradient(135deg,#2a0812 0%,#4a0f22 55%,#7a1a37 100%);background-attachment:fixed;
+       padding-bottom:64px}
   .tabs{display:flex;gap:.5rem;justify-content:center;padding:1rem}
   .tabs button{padding:.6rem 1.2rem;border-radius:999px;border:1px solid var(--borde);background:transparent;color:#fff;font-weight:700;cursor:pointer;font-size:1rem}
   .tabs button.on{background:var(--verde)}
@@ -24,24 +25,31 @@
   body:not(.alumno) .alumno-only{display:none!important}
   body.alumno #slides{display:none}
 
-  /* Diapositivas */
-  .slide{display:none;min-height:70vh;flex-direction:column;justify-content:center;padding:2rem 3rem;
+  /* Diapositivas: recuadro de tamaño fijo, contenido ordenado y con scroll interno si excede */
+  #slides{position:relative;height:min(78vh,720px);margin-top:.5rem}
+  .slide{display:none;position:absolute;inset:0;flex-direction:column;justify-content:flex-start;
+         padding:1.6rem 2.2rem 1.2rem;overflow:auto;
          background:var(--tarjeta);border:1px solid var(--borde);border-radius:24px;animation:entrar .4s ease}
   .slide.on{display:flex}
+  .slide > *{margin-bottom:.7rem}
+  .slide > *:last-child{margin-bottom:0}
   @keyframes entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   .slide h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.15;margin-bottom:.6rem;text-align:center}
-  .slide h2{font-size:clamp(1.5rem,3.4vw,2.2rem);margin-bottom:.8rem;color:var(--verde-claro)}
-  .slide p,.slide li{font-size:clamp(1rem,2vw,1.25rem);line-height:1.5;margin:.35rem 0}
+  .slide h2{font-size:clamp(1.4rem,3.2vw,2.1rem);margin-bottom:.8rem;color:var(--verde-claro);padding-right:4.5rem}
+  .slide p,.slide li{font-size:clamp(.95rem,1.8vw,1.2rem);line-height:1.5;margin:.3rem 0}
   .slide ul,.slide ol{margin-left:1.4rem}
+  .slide .caja{margin:.5rem 0}
   .centro{text-align:center}
-  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:1rem 1.2rem;margin:.6rem 0}
-  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1.2rem;display:inline-block;margin:1rem auto}
+  .caja{background:rgba(0,0,0,.25);border-radius:16px;padding:.8rem 1.1rem;margin:.5rem 0}
+  .qr-box{background:#fff;color:var(--azul);border-radius:24px;padding:1rem;display:inline-block;margin:.6rem auto}
   .qr-box canvas,.qr-box img{display:block;margin:auto}
 
-  /* Controles */
-  .ctrl,.nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
-  button.b{padding:.5rem 1rem;border-radius:12px;border:1px solid var(--borde);background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+  /* Controles: fijos al pie, discretos */
+  .ctrl{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:.4rem;align-items:center;justify-content:center;
+        padding:.35rem .6rem;background:rgba(42,8,18,.85);backdrop-filter:blur(4px);border-top:1px solid var(--borde);flex-wrap:wrap}
+  button.b{padding:.25rem .6rem;border-radius:8px;border:1px solid var(--borde);background:rgba(255,255,255,.1);color:#fff;font-size:.8rem;cursor:pointer}
   button.b:hover{filter:brightness(1.15)}
+  #cnt{font-size:.8rem;opacity:.85;min-width:3.5rem;text-align:center}
   .btn{padding:.7rem 1.3rem;border-radius:999px;border:none;background:var(--verde);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.6rem}
   .btn:hover:not(:disabled){filter:brightness(1.12)}
   .btn:disabled{opacity:.4;cursor:default}
@@ -89,12 +97,14 @@
   .palabra{font-size:clamp(1.2rem,2.6vw,2rem);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45);animation:entrar .5s ease}
 
   body.alumno .tabs{display:none}
+  body.alumno .ctrl{display:none}
   body.control #clase{display:none!important}
   body.control .tabs{display:none}
+  body.control .ctrl{display:none}
   body.control #practica{display:block!important;max-width:760px;margin:1.5rem auto}
   .logo-up{position:fixed;top:14px;right:18px;height:44px;z-index:20;display:block}
   .logo-portada{height:110px;max-width:80%;object-fit:contain;display:block;margin:0 auto 1.2rem}
-  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.2rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
+  @media (max-width:640px){.logo-up{height:32px}.logo-portada{height:80px}.slide{padding:1.1rem}.slide h2{padding-right:3rem}.barra-fila{grid-template-columns:1fr 50px}.barra-fila .etq{grid-column:1/-1}.puesto{width:110px}}
 </style>
 </head>
 <body>
@@ -162,11 +172,15 @@
     </article>
 
     <article class="slide">
-      <h2>1.11 Ejemplos resueltos</h2>
+      <h2>1.11 Ejemplos resueltos (1/2)</h2>
       <div class="caja"><p><b>(a)</b> $|2x-3|=5$.</p>
         <p>Caso 1: $2x-3=5 \Rightarrow x=4$. Caso 2: $2x-3=-5 \Rightarrow x=-1$.</p>
         <p>Verificación: $|2(4)-3|=5$ y $|2(-1)-3|=5$ ✓.</p></div>
       <div class="caja"><p><b>(b)</b> $|x+4|=-3$. Un valor absoluto nunca es negativo: no hay solución.</p></div>
+    </article>
+
+    <article class="slide">
+      <h2>1.11 Ejemplos resueltos (2/2)</h2>
       <div class="caja"><p><b>(c)</b> $|x-2|=|x+4|$. Si $x-2=x+4$, no hay solución. Si $x-2=-(x+4)$, entonces $2x=-2$ y $x=-1$.</p></div>
     </article>
 
@@ -225,6 +239,10 @@
         <tr><td style="padding:.3rem;border-bottom:1px solid #8884">$|u|\gt c$</td><td style="padding:.3rem;border-bottom:1px solid #8884">$u\lt -c$ o $u\gt c$</td></tr>
         <tr><td style="padding:.3rem">$|u|\geq c$</td><td style="padding:.3rem">$u\leq -c$ o $u\geq c$</td></tr>
       </table>
+    </article>
+
+    <article class="slide">
+      <h2>1.13 Reglas básicas: casos especiales</h2>
       <div class="caja"><p>Si $c\lt 0$: $|u|\lt c$ no tiene solución, y $|u|\gt c$ se cumple siempre: el conjunto es $\mathbb{R}$. Si $c=0$, $|u|\leq 0$ solo ocurre cuando $u=0$.</p></div>
     </article>
 
@@ -236,23 +254,29 @@
     </article>
 
     <article class="slide">
-      <h2>1.13 Ejemplos: mayor que y dos casos</h2>
+      <h2>1.13 Ejemplos: mayor que y dos casos (1/2)</h2>
       <div class="caja"><p><b>(a)</b> $|x-2|\geq 3$: $x-2\geq 3$ o $x-2\leq -3$. Solución: $x\geq 5$ o $x\leq -1$, es decir $(-\infty,-1]\cup[5,\infty)$.</p></div>
       <div class="caja"><p><b>(b)</b> $|3x+1|\gt 2$: $3x+1\gt 2$ o $3x+1\lt -2$. Solución: $x\gt \frac13$ o $x\lt -1$, es decir $(-\infty,-1)\cup(\frac13,\infty)$.</p></div>
     </article>
 
     <article class="slide">
-      <h2>1.13 Técnicas: cuadrados y expresiones cuadráticas</h2>
+      <h2>1.13 Técnicas: cuadrados y expresiones cuadráticas (2/2)</h2>
       <div class="caja"><p><b>(c)</b> $|x^2-4|\lt 5$: $-5\lt x^2-4\lt 5$, así $-1\lt x^2\lt 9$. Como $x^2\gt -1$ siempre, queda $x^2\lt 9$. Solución: $(-3,3)$.</p></div>
       <div class="caja"><p><b>(d)</b> $|x-1|\lt|x+2|$: ambos lados son $\geq 0$, así que se puede elevar al cuadrado: $(x-1)^2\lt(x+2)^2$.</p>
         <p>Desarrolle: $-6x\lt 3$, así $x\gt -\frac12$.</p></div>
     </article>
 
     <article class="slide">
-      <h2>1.13 Errores comunes</h2>
+      <h2>1.13 Errores comunes (1/2)</h2>
       <ul>
         <li>$|a+b|\distinto |a|+|b|$ en general. Con $a=3$, $b=-5$: $2\distinto 8$.</li>
         <li>$|u|\lt c$ no equivale a $u\lt c$: se pierde la cota inferior. Escriba siempre $-c\lt u\lt c$.</li>
+      </ul>
+    </article>
+
+    <article class="slide">
+      <h2>1.13 Errores comunes (2/2)</h2>
+      <ul>
         <li>$|u|\gt c$ produce <b>dos</b> intervalos unidos, no uno solo.</li>
         <li>Elevar al cuadrado una desigualdad solo es válido si <b>ambos</b> lados son $\geq 0$.</li>
       </ul>
@@ -266,18 +290,28 @@
     </article>
 
     <article class="slide">
-      <h2>Aplicación: sensor de proximidad y control de error</h2>
+      <h2>Aplicación: sensor de proximidad</h2>
       <p><b>Sensor.</b> Un sensor detecta objetos a menos de $3$ m de la posición $5$ m. Si $x$ es la posición del objeto: $|x-5|\lt 3$, así $2\lt x\lt 8$.</p>
+    </article>
+
+    <article class="slide">
+      <h2>Aplicación: control de error</h2>
       <p><b>Control de error.</b> ¿Qué tan cerca de $2$ debe estar $x$ para que $|2x+1-5|\lt 0.1$?</p>
       <div class="caja"><p>$|2x-4|=2|x-2|\lt 0.1$, así $|x-2|\lt 0.05$. Con $\delta=0.05$, la salida $2x+1$ queda a menos de $0.1$ de $5$.</p></div>
     </article>
 
     <article class="slide">
-      <h2>1.13 Método general</h2>
+      <h2>1.13 Método general (1/2)</h2>
       <ol>
         <li>Identifique la forma: $|u|\lt c$, $|u|\gt c$, $|u|=|v|$ o una combinación.</li>
         <li>Si $c\lt 0$, decida de inmediato: $\emptyset$ o $\mathbb{R}$.</li>
         <li>Quite el valor absoluto: $-c\lt u\lt c$, o bien dos casos $u\lt -c$ y $u\gt c$.</li>
+      </ol>
+    </article>
+
+    <article class="slide">
+      <h2>1.13 Método general (2/2)</h2>
+      <ol start="4">
         <li>Despeje. Si $u$ es cuadrática, use la tabla de signos del tema 1.9.</li>
         <li>Reúna las soluciones: intersección para "y", unión para "o". Verifique un punto de cada tramo.</li>
       </ol>
@@ -370,7 +404,7 @@ const $ = id => document.getElementById(id);
 const linkAlumno = location.href.split('?')[0] + '?p=1';
 
 // Diapositivas que son actividades en vivo (índice → tipo)
-const TIPO = {2:'qr', 3:'encuesta', 11:'reto', 20:'palabras', 21:'podio'};
+const TIPO = {2:'qr', 3:'encuesta', 12:'reto', 25:'palabras', 26:'podio'};
 
 const ENCUESTA = {
   q: String.raw`¿Cuál es el conjunto solución de $|x-3|\lt 2$?`,
@@ -554,7 +588,7 @@ function renderDocenteVivo(){
     barras($('enc-barras'), ENCUESTA.o, c, ESTADO.encuestaRevelada ? ENCUESTA.a : -1);
   }
 
-  // Práctica en vivo (diapositiva 9): la respuesta solo aparece al revelarla
+  // Práctica en vivo (diapositiva 13, índice 12): la respuesta solo aparece al revelarla
   if (ESTADO.reto){
     const {i, perm, t: abierto, revelada} = ESTADO.reto;
     const p = BANCO[i];
@@ -577,7 +611,7 @@ function renderDocenteVivo(){
     $('revelar').disabled = true;
   }
 
-  // Nube de palabras (diapositiva 9)
+  // Nube de palabras (diapositiva 26, índice 25)
   const colores = ['#e7c99a','#B9975B','#ffffff','#ffffff','#c9a0ad'];
   $('nube').innerHTML = '';
   Object.values(DATOS.nube).forEach((v, n) => {
@@ -588,7 +622,7 @@ function renderDocenteVivo(){
     $('nube').appendChild(s);
   });
 
-  // Podio (diapositiva 11)
+  // Podio (diapositiva 27, índice 26)
   const top = ranking();
   $('podio').innerHTML = '';
   if (!top.length){
@@ -809,7 +843,7 @@ const BANCO=[
 ];
 
 const NIVELES = {1:'Nivel 1 · Valor absoluto', 2:'Nivel 2 · Propiedades y desigualdad triangular', 3:'Nivel 3 · Ecuaciones y desigualdades básicas', 4:'Nivel 4 · Desigualdades por casos', 5:'Nivel 5 · Aplicaciones'};
-const SLIDE_RETO = 11;
+const SLIDE_RETO = 12;
 let NOMBRE = '';
 
 function explicacion(p){
